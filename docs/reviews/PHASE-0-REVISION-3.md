@@ -6,6 +6,7 @@
 | Date | 2026-12-31 |
 | Based on commit | `eccea98e7416448020fb3daba70fffa116ac305f` |
 | Input | Product Owner's final consolidated requirements of 2026-12-31, then the operational refinements ([section 8](#8-operational-refinements)) |
+| Later | [Response to the FIRST review](PHASE-0-FIRST-REVIEW-RESPONSE.md). Estimates below include it |
 | Pull request | [enazari7/exchange_platform#1](https://github.com/enazari7/exchange_platform/pull/1) |
 
 ## 1. Verdict
@@ -21,25 +22,25 @@
 Keycloak for sign-in, and shadcn-admin-kit for about 25 admin lists and forms. After them pg-boss, next-intl, grammY and ExcelJS. No ready-made exchange or accounting product fits. [Matrix](../PLATFORM-EVALUATION.md#1-build-or-reuse-by-module)
 
 **3. Earliest realistic working release?**
-A useful sandbox shown on Day 10 and merged on **Day 11**. The finished first release on **Day 13**. Day 5 if every review comes back within hours. Day 35 if reviews are slow and need two rounds.
+A useful sandbox shown on Day 10 and merged on **Day 11**. The finished first release on **Day 13**. Day 5 if every review comes back within hours. Day 37 if reviews are slow and need two rounds.
 
 **4. What exists within ten days?**
 Registration, manual KYC, bank accounts, wallets on the real ledger with test money, price levels, and a purchase from request to one single credit, with Telegram alerts, in three languages and both themes. [List](../DELIVERY-PLAN.md#3-the-first-ten-days)
 
 **5. How long for the complete workflow?**
-All five customer services on **Day 15**. Feature-complete test system on **Day 18**, between 8 and 51.
+All five customer services on **Day 16**. Feature-complete test system on **Day 19**, between 8 and 53.
 
 **6. How long is each phase, with both reviews?**
-Expected finish: phase 1 Day 13, phase 2 Day 15, phase 3 Day 17, phase 4 Day 18, phase 5 Day 20. [Table](../DELIVERY-PLAN.md#per-phase-expected-case)
+Expected finish: phase 1 Day 13, phase 2 Day 16, phase 3 Day 18, phase 4 Day 19, phase 5 Day 21. [Table](../DELIVERY-PLAN.md#per-phase-expected-case)
 
 **7. How many pull requests are needed?**
 17. Ten are critical and stay alone.
 
 **8. How many tokens?**
-About 393 million in total, of which 4.8 million are written. Most of the rest is cached text read again. [By phase](../TOKEN-BUDGET.md#4-usage-by-phase)
+About 412 million in total, of which 5.1 million are written. Most of the rest is cached text read again. [By phase](../TOKEN-BUDGET.md#4-usage-by-phase)
 
 **9. What would that cost at API prices?**
-About **$410**, between $220 and $920. About $360 if Sonnet does the ordinary work.
+About **$433**, between $234 and $965. About $375 if Sonnet does the ordinary work.
 
 **10. Does it fit a Claude subscription?**
 Probably with Max. It cannot be proven, because the limits are not published in tokens. We need the plan name and the weekly usage bar before and after PR 1.
@@ -126,7 +127,7 @@ Added after commit `984bb025f9e0222ae1f601823e44ecd4a9f469cb`. The architecture 
 | Email | Keycloak links, Resend by SMTP, three languages | [Email](../SECURITY.md#8-email-verification-and-recovery) |
 | Support button | Own small component, safe links only | [Button](../UI-UX.md#9-support-and-social-button) |
 | Reports | Margin, commission, free transactions, exemptions and bank costs apart | [Reports](../REPORTING.md#2-reports) |
-| Time and cost | About 4.5 hours, 27 million tokens and $27 more. First release two days later, complete test system one day later | [Plan](../DELIVERY-PLAN.md#1-summary-expected-case) |
+| Time and cost of the refinements alone | About 4.5 hours, 27 million tokens and $27 more. First release two days later, complete test system one day later | [Plan](../DELIVERY-PLAN.md#1-summary-expected-case) |
 
 **What the reviewers should know**
 

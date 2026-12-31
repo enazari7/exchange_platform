@@ -10,20 +10,29 @@ This describes the model. It is not a migration.
 | Settings | `config_revisions` (kind, key, version, state, content, author, approver, reason, times) | 3 |
 | Audit and jobs | `audit_log`, `outbox`, `idempotency_keys`, pg-boss tables | 1, 3 |
 | Company accounts | `company_accounts`, `company_account_usage` | 3 |
+| Publications | `config_publications`: one rising number for each publication, and the revisions in it | 3 |
 | Ledger | Section 2 | 4 |
 | Rates and prices | `rate_observations`, `rate_snapshots`, `price_levels`, `customer_price_level` (with history) | 5 |
 | KYC | `kyc_cases`, `kyc_documents`, `kyc_decisions`, `document_views` | 6 |
 | Customer accounts | `customer_bank_accounts`, `bank_account_checks` | 6 |
-| Requests | `quotes`, `requests`, `request_claims`, `request_commissions`, `request_events`, `approvals`, `payment_instructions`, `receipts`, `settlements` | 7 |
-| Payouts | `payouts` for withdrawals and crypto, with claim, reference and proof | 10, 11 |
+| Requests | `quotes`, `requests`, `request_terms`, `request_claims`, `commission_calculations`, `request_events`, `approvals`, `payment_instructions`, `receipts`, `settlements` | 7 |
+| Exposure | `exposure_counters`, `exposure_holds` | 7 |
+| Incoming money | `bank_transactions`, `payment_allocations` | 7 |
+| Restrictions | `customer_restrictions` (what is blocked, reason, case, start, end) | 7 |
+| Outgoing money | `payouts` (withdrawal, refund, crypto), `payout_attempts` | Refund records 7, sending 10, crypto 11 |
+| Recalls | `recall_cases`, `debt_actions` | 10 |
 | Email | `email_deliveries` (template, state, attempts, no content) | 2 |
 | Telegram | `notification_destinations`, `notification_deliveries`, `channel_posts` | 8, 12 |
 | Reports | `bank_balances`, `reconciliation_items`, `expenses`, `stock_lots`, `profit_rules` | 13 |
 | Compliance | `screening_results`, `monitoring_alerts` | 16 |
 
-Currencies, pairs, sources, price rules, commission rules, validity rules, market calendars, refresh schedules, approval rules, support links, limits, templates, KYC rules, account field lists, FAQ and banners are kinds of `config_revisions`. There is no separate settings table to keep in step.
+Currencies, pairs, sources, price rules, commission rules, validity rules, exposure and payout limits, market calendars, refresh schedules, approval rules, support links, limits, templates, KYC rules, account field lists, FAQ and banners are kinds of `config_revisions`. There is no separate settings table to keep in step.
 
-**A request stores its price evidence:** source, market, reference buy and sell, snapshot number, price level, rule version, adjustments, accepted price, time of acceptance, validity rule and version, market condition, deadline with its limits, any later price the customer accepted, and settlement price. Its commission is one row in `request_commissions` with the [fields listed there](COMMISSIONS.md#7-charged-once), also when it is zero.
+**Terms are versioned.** Each accepted or proposed version is one unchangeable row in `request_terms`, with its state and the customer's [acceptance evidence](WORKFLOWS.md#terms-and-proposals). Version 1 is what the customer first accepted.
+
+**Each version stores its price evidence:** source, market, reference buy and sell, snapshot number, price level, rule version, adjustments, accepted price, time of acceptance, validity rule and version, market condition, deadline with its limits and the end of the transit period. Its commission is one row in `commission_calculations` with the [fields listed there](COMMISSIONS.md#7-charged-once), also when it is zero. `settlements` names the final version and its calculation.
+
+**Times are separate columns:** quote expiry, payment deadline, sent (with its basis), booked, checked, end of transit. [Meaning](WORKFLOWS.md#six-different-times)
 
 Identity credentials live in Keycloak's own database. Files live on the encrypted volume. The database keeps a random file name, a checksum and the encryption key reference. Bank account numbers are encrypted, with only the last digits readable in lists.
 
@@ -32,13 +41,13 @@ Identity credentials live in Keycloak's own database. Files live on the encrypte
 | Table | Key rules |
 |---|---|
 | `assets` | Decimals never change once used. IRR has none and is stored in rial |
-| `ledger_accounts` | One owner, one asset, one purpose: customer available, customer reserved, company bank, currency position, commission income, expense, rounding, unmatched money |
-| `ledger_journals` | One event, unique key per request and step, immutable |
+| `ledger_accounts` | One owner, one asset, one purpose: [full list](LEDGER.md#1-accounts) |
+| `ledger_journals` | One event, unique key made of kind and source record (settlement, allocation, attempt, recall), immutable |
 | `ledger_entries` | Sum per journal and asset is zero, checked at commit |
 | `ledger_balances` | Written only by the posting function |
 | `reservations` | Active, used or released. Each change points to a journal |
 
-Enforced by the database: `NUMERIC(38,0)`, no negative customer balance, no direct writes by the application, no duplicate key, one reversal per journal.
+Enforced by the database: `NUMERIC(38,0)`, no wallet and no customer debt below zero, no direct writes by the application, no duplicate key, one **full** reversal per journal. [No partial reversals](LEDGER.md#7-corrections).
 
 There are **no** tables for crypto balances, deposit addresses or keys.
 
@@ -47,24 +56,28 @@ There are **no** tables for crypto balances, deposit addresses or keys.
 | Rule | Mechanism |
 |---|---|
 | A quote is accepted once | Unique `requests.quote_id` |
-| A wallet is credited once per request | Unique journal key on request and step, plus the request lock |
-| One bank payment settles one request | Unique company account and bank reference. Near duplicates go to a person |
+| A wallet is credited once per request | One row in `settlements` per request, unique journal key, plus the request lock |
+| A bank transaction exists once | Unique company account, direction and bank ID, or the [replacement identity](LEDGER.md#2-bank-transactions-and-allocation). Near duplicates go to a person |
+| Money from a bank transaction is used once | Allocated total never above its amount, checked by the database under a lock |
+| Refunds, returns and recalls never exceed their source | Running total on the source row, with a check |
+| Accepted promises stay within limits | [Counters](WORKFLOWS.md#10-exposure-limits) locked and raised in the acceptance transaction |
 | A receipt is not used twice | Unique file checksum, warning to staff |
-| One person sends a payout | One active payout per request, taken under a row lock. It has no expiry |
+| One person sends a payout | One open row in `payout_attempts` per payout, taken under a row lock. It has no expiry |
 | Two people do not work on one request | One active claim per request, with expiry. A claim never replaces the other rules |
-| Commission is charged once | One commission row per request, posted in the settlement journal |
-| One commission rule per case | No two active rules for the same service, person, currency and time |
+| Commission is charged once | One calculation per terms version. Only the final one is posted, in the settlement journal |
+| One rule per case | Exclusion constraint: no two active rules for the same service, person, pair or currency, side, amount range and time. For commission and validity rules |
+| One active version per setting | Partial unique index on kind and key |
 | A transaction serves one request | Unique network and transaction reference |
-| Terms never change after acceptance | Columns not updatable by the application role |
+| Terms never change after acceptance | No update right, except the state of a proposal. One open proposal per request |
 | A deadline is only ever moved later | Each move is a new row in `request_events` with reason and person or rule. Extensions stop at the stored limit |
-| Approval matches what was seen | Stored fingerprint of the terms |
+| Approval matches what was seen | Fingerprint of terms version, destination, amount and approval rule version. [Checked again](WORKFLOWS.md#11-when-something-changes-while-a-request-is-open) before execution |
 | Second approval, where switched on | Check that the two people differ |
 | Published settings and snapshots never change | No update right on those rows, except the state column of revisions |
 | One post per channel and slot | Unique destination and slot |
 
 ## 4. Concurrency
 
-Lock accounts in ascending order, check, then write. Retry only on deadlock or serialization failure, with a limit. Test the first use of a new account under load.
+Isolation, lock order and retries: [LEDGER.md](LEDGER.md#8-database-transactions-and-locks). Publishing settings: [ADMIN-CONFIGURATION.md](ADMIN-CONFIGURATION.md#publishing-at-the-same-time). Test the first use of a new account under load.
 
 ## 5. Sandbox and production
 

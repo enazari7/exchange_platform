@@ -165,9 +165,10 @@ A rate is information. A **quote** is an offer to one customer: both amounts, ra
 | `NOT_ENOUGH_FUNDS` | What is available |
 | `QUOTE_EXPIRED` | Nothing charged. Here is a new price |
 | `QUOTES_SUSPENDED` | No new prices right now. Open requests continue |
+| `LIMIT_REACHED` | Not available for this amount right now |
 | `QUOTE_USED` | Shows the first request. No second one is made |
 
-Staff can refuse a request for a listed reason. They can never change its price, amount or address.
+Staff can refuse a request for a listed reason. They can never change its price, amount or address. They can propose [new terms](WORKFLOWS.md#terms-and-proposals), which only the customer can accept.
 
 ## 7. Channel posts
 
@@ -219,6 +220,14 @@ Wanted by the owner, not in v1. It is added only when all of these exist, with i
 Being a member of the group never gives permission. What happens when two people act at the same moment is in [WORKFLOWS.md](WORKFLOWS.md#9-website-and-telegram-at-the-same-moment).
 
 ## 9. Delivery and uncertain results
+
+| | Inside the platform | Outside, at Telegram or by email |
+|---|---|---|
+| Guarantee | Each event is saved **once**, by a unique key in the database | None from the provider. A lost answer stays unknown |
+| Repeats | Not possible | Admin alert: at most **one** possible repeat, and it says so. Channel post: never by itself |
+
+**The number of tries is counted in our database, before each send.** Automatic retry in the job system is off for these jobs, so a crash, a restart or two workers cannot add tries. Once the count is used up, only a person can send again. Alerts of one kind are combined when many arrive at once.
+
 
 1. The event and its outbox row are saved together.
 2. A worker sends it. Its unique key is destination plus event, or destination plus scheduled slot.

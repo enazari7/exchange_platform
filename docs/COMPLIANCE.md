@@ -11,7 +11,7 @@ Licensing takes roughly 6 to 18 months [S] and is likely to outlast the software
 | Feature | Question for counsel |
 |---|---|
 | Selling crypto delivered to an external wallet | Licence, Travel Rule data for the transfer, screening of the destination |
-| **Holding customers' fiat balances, now the centre of v1** | Whether this is a payment, e-money or deposit activity, and how the money must be kept apart |
+| **Holding customers' fiat balances, now the centre of v1** | Whether this is a payment, e-money or deposit activity, and how the money must be kept apart. Also whether [debts after a bank recall](LEDGER.md#4-when-a-bank-takes-money-back) may be taken from the wallet, and what happens to money nobody claims |
 | Exchanging currency for the public | Exchange office licence in the chosen country. Some countries allow it only in person |
 | Rial or toman wallets | Sanctions, in almost every banking relationship |
 
@@ -63,3 +63,17 @@ Country eligibility is **deny by default**. A country is opened only with a reco
 | GX | Iranian IP work of any kind | Written opinion from sanctions counsel and a separate entity |
 
 Until G2, staging stays behind access control. Until G4, there are no live deposits, withdrawals, purchases or exchanges.
+
+**Seven separate stages.** Reaching one never opens the next by itself.
+
+| Stage | People and data | Money | Repository | Opens with |
+|---|---|---|---|---|
+| Software development | Invented only | None | Public | G1 |
+| Private sandbox, on existing servers behind a login | Invented only | Test money | Public | G1 |
+| Public marketing pages | No accounts, no customer data | None | Public | G2 |
+| Real personal data | Real, with consent and purpose | None | **Private** | G3 |
+| Real customer money | Real | Real, only inside the pilot | Private | G4 |
+| Limited pilot | Few chosen customers | Real, low limits | Private | G3 and G4 |
+| General launch | Public | Real | Private | G5 |
+
+At every stage: no secret, real document, bank detail or server login in Git history. Rate sources and providers with open permission or sanctions questions stay switched off until GR.

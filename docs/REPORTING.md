@@ -15,11 +15,13 @@ The report list is **confirmed**. The profit formula is open (D-24) and must com
 |---|---|---|
 | Operations | New, waiting, completed, refused, by type and age | 9 |
 | Purchases, deposits | Count and volume per currency | 9 |
-| What we owe customers | Available and reserved per currency | 9 |
+| What we owe customers | Available, reserved, refunds and unallocated money per currency | 9 |
+| Exposure | Locked amounts against each limit | 9 |
+| Customer debts and payout errors | Amount, age, recovered, written off. Never subtracted from what we owe | 13. Simple list in 10 |
 | Conversions, withdrawals | Count, volume, commission | 13 |
 | Crypto deliveries | Coin, network, amount, price, delivery cost, reference | 13 |
 | Company accounts | Money in, out and expected balance per account | 13 |
-| Bank check | Ledger against the bank balance staff enter, with differences | 13 |
+| Bank check | Every outgoing line against a payout attempt (simple version in PR 10). Ledger against the bank balance staff enter, with differences | 13 |
 | Currency position | What we hold against what we owe, per currency | 13 |
 | Income sources | Exchange margin, commission, and bank and transfer costs, each on its own | 9 simple, 13 full |
 | Commission | Charged, free by threshold, exempt, no rule: count and volume, by service, price level and partner level | 13 |
@@ -46,7 +48,7 @@ What we save from the first request, because it cannot be rebuilt later:
 | Source, reference buy and sell price, time | Rate snapshot |
 | Price level, rule version, adjustments | Request |
 | [Commission record](COMMISSIONS.md#7-charged-once), also when it is zero | Request |
-| Accepted price, any later accepted price, settlement price | Request |
+| Every version of the terms, and which one was final | Request |
 | Reference price at the moment of settlement | Settlement |
 | What the company paid for the currency or coin, when staff enter it | Position record |
 | Bank and network costs | Expense linked to the request |

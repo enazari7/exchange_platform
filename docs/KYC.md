@@ -23,6 +23,8 @@ stateDiagram-v2
   restricted --> in_review: re-check
 ```
 
+**Sanctions screening before PR 16:** the reviewer checks by hand and records result, list, date and evidence. Without that record a case cannot be approved. Until gate G3 this is done with invented people only. PR 16 adds automatic screening.
+
 ## 2. Customer bank accounts
 
 An account is its own record with its own check. Approving a person does not approve their accounts, and changing an account does not reopen the identity check.

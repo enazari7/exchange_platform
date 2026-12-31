@@ -41,7 +41,7 @@ Proposed defaults. An administrator can choose the other side of the pair in a r
 | Withdraw | The amount sent out | The same | Added to the amount taken |
 | Buy crypto | The amount of coin | The currency paid | Added to the total |
 
-Partner transactions use the same services with rules for the partner's price level. **A service without a rule has no commission.** The admin page lists such services in words, so that this is a choice and not an accident.
+Partner transactions use the same services with rules for the partner's price level. **One measured side for each service or pair.** It is a setting, with the table as its first value. **A service without a rule has no commission.** The admin page lists such services in words, so that this is a choice and not an accident.
 
 ## 4. Which rule applies
 
@@ -54,10 +54,24 @@ Exactly **one** rule is used, as a whole. Rules are never added together. The se
 | Everyone | 7 | 8 | 9 |
 | No match | No commission | | |
 
-- "Currency" means the currency that is measured in section 3.
+- **Pair rules** (1, 4, 7) say themselves which side they measure. There is one per cell.
+- **Currency rules** (2, 5, 8) are looked up **only** for the currency on the measured side from section 3. A rule for the other side is not considered.
+- **Any-currency rules** (3, 6, 9) have no threshold, because a threshold needs a currency. They always charge, or never.
+- So at most one rule fits each cell, and the first cell with a rule wins. The preview also lists rules that were not considered and why.
 - Two active rules for the same cell and time are **refused when publishing**.
 - A special exemption is a rule for one customer that says "no commission", with a reason and an end date.
 - Price levels and commission rules are chosen separately. A Gold rate does not bring a Gold commission unless a rule says so.
+
+### Both sides have a rule
+
+A customer buys 300 USD for 13,164.00 TRY. There is a TRY rule (free from 10,000) and a USD rule (free from 1,000).
+
+| Measured side | Rule used | Result |
+|---|---|---|
+| Bought, the first value | USD | 300 is below 1,000: **commission** |
+| Paid | TRY | 13,164 is above 10,000: **free** |
+
+The two never apply together. This is why the side is one clear setting, and why the preview shows the result for both sides. The owner chooses (D-26).
 
 ## 5. Worked example
 
@@ -78,17 +92,18 @@ Splitting a large purchase never avoids a commission, because small amounts are 
 1. The quote shows rate, commission and final amount before the customer confirms.
 2. The rule **version** is fixed when the quote is accepted. A rule changed later does not touch the request.
 3. If the customer accepts a new price after a late payment, the same version is calculated again, and the new total is shown before they accept.
-4. Paid too little and the customer agrees to exchange what arrived: the same version is applied to the smaller amount. This can bring it below the threshold, so the new commission is shown before the customer agrees.
+4. Paid too little and the customer accepts [new terms](WORKFLOWS.md#terms-and-proposals) for what arrived: the same version is applied to the smaller amount. This can bring it below the threshold, so the new commission is shown before the customer agrees.
 5. Paid too much: the agreed amount counts. No second commission.
 6. Refused or cancelled: no commission.
 
 ## 7. Charged once
 
-- Commission is its own line in the same ledger journal as the settlement, which has a unique key per request and step. A repeated command cannot charge again.
-- A database check allows one commission record per request.
+- Commission is its own line in the same ledger journal as the settlement, which can exist only once per request. A repeated command cannot charge again.
+- Every version of the terms has its own calculation. The database allows one settlement per request, so **one** calculation is charged. The others stay as history.
+- A recall or refund never edits it. A full recall gives the commission back in [its own entry](LEDGER.md#4-when-a-bank-takes-money-back).
 - The checks that stop customers from trading against us ([price rules](RATES-AND-TELEGRAM.md#checks-before-a-price-rule-can-be-published)) assume zero commission, so a free transaction is still safe.
 
-**Saved with every request:** result (charged, free by threshold, exempt, no rule), rule and version, threshold, measured amount and currency, basis, percent, fixed amount, limits, commission amount and currency, final customer amount.
+**Saved with every calculation:** terms version, whether it was charged, result (charged, free by threshold, exempt, no rule), rule and version, threshold, measured amount and currency, basis, percent, fixed amount, limits, commission amount and currency, final customer amount.
 
 ## 8. For the administrator
 

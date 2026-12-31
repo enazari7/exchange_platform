@@ -49,7 +49,7 @@ Only the Product Owner can move an item to "Confirmed". Last updated 2026-12-31,
 |---|---|---|---|
 | D-17 | May we use Iranian rate sources and identity providers, and offer rial or toman wallets? | Any live connection to them, and IRR in public | Written opinion from sanctions counsel first. Build and test with synthetic data meanwhile. [Evidence](RATE-SOURCES.md) |
 | D-24 | What is the profit formula? | The profit report | You supply it. All source data is saved from the first day. [Details](REPORTING.md#4-profit-and-loss) |
-| D-26 | What is each commission threshold measured on? | Real commission values | The currency the customer buys, gives, deposits or withdraws. [Table](COMMISSIONS.md#3-what-is-measured-by-service). Used as the default until you say otherwise |
+| D-26 | What is each commission threshold measured on? | Real commission values | The currency the customer buys, gives, deposits or withdraws. [Table](COMMISSIONS.md#3-what-is-measured-by-service). Used as the default until you say otherwise. [Why it matters](COMMISSIONS.md#both-sides-have-a-rule) |
 | D-25 | Which Claude plan is used, and what is the spending limit? | Measuring against the token budget | Tell us the plan and the usage page before and after PR 1. [Details](TOKEN-BUDGET.md#6-subscription-or-api) |
 
 ## 4. Needed before real customers or money
@@ -60,7 +60,7 @@ Only the Product Owner can move an item to "Confirmed". Last updated 2026-12-31,
 | D-7 | Written policy on customers resident in Iran | None accepted, with proof of address, unless counsel sets another control |
 | D-8 | When may Turkish be public? | Built now, published after counsel clears it |
 | D-10 | Which rate source is used in public | Staff-entered rates until a source gives written permission |
-| D-11 | Real margins, commissions and thresholds, limits, coins, and how much currency to hold | Owner's commercial choice. Test values ship with the system |
+| D-11 | Real margins, commissions and thresholds, exposure and payout limits, transit period, coins, and how much currency to hold | Owner's commercial choice. Test values ship with the system |
 | D-12 | Who holds which duty, and does the licence or bank demand two people for some actions? | Ask counsel and the bank. We recommend switching on second approval for large payouts, company accounts and ledger corrections before the pilot. [Reasons](SECURITY.md#9-one-person-operation) |
 | D-15 | Production hosting, domain, scope of the outside security test | After D-6. Ask for quotes against a written scope |
 

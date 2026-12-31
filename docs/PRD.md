@@ -47,7 +47,7 @@ Step-by-step flows, states and problem cases: [WORKFLOWS.md](WORKFLOWS.md).
 - The public page shows the public level. A signed-in customer sees their own.
 - One calculation serves the website, requests, Telegram and reports. The browser never sends a price or a level.
 - Rates refresh by market hours, and the page shows the last update.
-- Every request keeps the source, reference price, time, level, rule version, adjustments, commission, accepted price and deadline. Later changes do not touch it.
+- Every request keeps the source, reference price, time, level, rule version, adjustments, commission, accepted price and deadline. Later changes do not touch it. A new price or amount is a new version that the customer accepts.
 
 Specification: [RATES-AND-TELEGRAM.md](RATES-AND-TELEGRAM.md).
 
@@ -79,7 +79,8 @@ By day, week, month or chosen dates, with filters and export. Profit appears onl
 5. Recorded with person, time, channel and reason.
 6. Money counts only after a person has seen it in the bank.
 7. Refused when a price is too old, a limit is passed or the customer is not eligible.
-8. Available money can never go below zero.
+8. Available money can never go below zero. What a customer owes us is shown as a separate debt.
+9. Accepted prices stay within exposure limits set by administrators.
 
 ## 9. First release
 

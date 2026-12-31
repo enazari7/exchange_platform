@@ -10,6 +10,8 @@ Controls match the value at risk. Money, sign-in, permissions and personal docum
 | Customer account stolen | Verified email required, second factor offered. Alerts on security changes. Whether real payouts require a second factor is decided before the pilot. New bank account waits before a payout | 2, 6 |
 | Staff account stolen | Separate realm and address, required second factor, short sessions, network restriction. Passkeys before real personal data | 2, 16 |
 | Dishonest or mistaken administrator | Narrow roles, fresh sign-in, claims, alerts to owners, history, audit copied off the server. Second approval ready to switch on. [Section 9](#9-one-person-operation) | 3 |
+| Many prices accepted, only the good ones paid | [Exposure limits](WORKFLOWS.md#10-exposure-limits) checked in the same transaction | 7 |
+| Bank takes money back after it was spent | Debt account, automatic stop of outgoing money, write-off only by an owner. [Rules](LEDGER.md#5-restriction-recovery-and-write-off) | 7, 10 |
 | Settings used to bypass rules | Schemas and hard limits in code. No SQL, scripts or web addresses. Settings cannot switch off claims, fresh sign-in or audit | 3 |
 | Registered emails discovered, links stolen or guessed | Neutral answers, single-use expiring links, limits. [Section 8](#8-email-verification-and-recovery) | 2 |
 | Harmful support link | Fixed link types, https only, no outside scripts | 8 |
@@ -35,10 +37,10 @@ Controls match the value at risk. Money, sign-in, permissions and personal docum
 
 | Role | Can | Cannot |
 |---|---|---|
-| Owner | Roles, approval rules, everything below | Change their own role |
+| Owner | Roles, approval rules, payout limits, debt write-off, second try after a wrong transfer, everything below | Change their own role |
 | Administrator | Settings, prices, commissions, company accounts, all request work | Change roles. Correct the ledger |
 | Operations | Review requests, send payment details, settle, approve and send payouts | Change settings. Correct the ledger |
-| Finance | Request work, corrections, bank check, reports | Change settings |
+| Finance | Request work, corrections, recalls and recovery, bank check, reports | Change settings |
 | KYC reviewer | Decide identity and bank account cases, see documents | See finance or settings |
 | Content editor | Text, FAQ, announcements | Anything else |
 | Auditor | Read everything except documents | Change anything |
@@ -97,6 +99,8 @@ AI review does not replace points 1 and 2.
 - **Limits:** Keycloak has a waiting time between emails to one address. A limit per network address is added at the proxy or API in PR 2.
 - **To prove in PR 2:** an older unused link stops working after a newer one was used. If Keycloak does not do this, the shorter expiry applies.
 - **Second factor:** required for staff, offered to customers.
+- **Sessions:** a password reset ends all others. Permissions are read at every request, so a change works at once.
+- **Tests:** [list](TESTING.md#5-email-and-sessions).
 
 ### Sending with Resend
 
@@ -105,9 +109,9 @@ One simple route: both Keycloak and the API send through **SMTP** ([settings](ht
 | Point | Finding, 2026-12-31 |
 |---|---|
 | Free plan | [100 emails a day, 3,000 a month, 3 domains](https://resend.com/docs/knowledge-base/account-quotas-and-limits), 10 requests a second. Paid from [$20 a month for 50,000](https://resend.com/pricing) |
-| At the limit | The email is **refused, not queued**. We count sends, alert at 70 a day, and hold less urgent notices back so that sign-in emails still go out |
+| At the limit | The email is **refused, not queued**. We count our own sends and those of Keycloak, from its event log. Alert at 70 a day. From a set share on, only verification and recovery are sent, and notices wait. **If the limit is still reached, new registrations and recovery wait too.** Nothing on the free plan can prevent that |
 | Commercial use | We found no rule against it on the free plan. The free plan [can change without notice](https://resend.com/legal/terms-of-service) |
-| Our business | Currency exchange is not named as forbidden, but Resend may stop any business it finds ["high risk"](https://resend.com/legal/acceptable-use) and gives no approval in advance. **A second SMTP provider is prepared**, Brevo or Amazon SES |
+| Our business | Currency exchange is not named as forbidden, but Resend may stop any business it finds ["high risk"](https://resend.com/legal/acceptable-use) and gives no approval in advance. **A second SMTP provider is prepared on paper**, Brevo or Amazon SES. A person changes four values. There is no automatic switch, and no account is opened without your approval |
 | Bounces | Must stay under 4% |
 
 - **Domain:** a sending subdomain with SPF and DKIM. DMARC starts at `p=none` and moves to `quarantine` after a check.
@@ -123,7 +127,7 @@ The owner chose this for the first operating model (D-23). It is workable for a 
 | Risk | What reduces it | What does not solve it |
 |---|---|---|
 | One person credits a wallet without money | Bank reference required, daily bank check, owner alert on corrections | Prevention. It is found afterwards |
-| One person sends a payout to a false account | Only verified accounts, waiting time for new ones, bank's own limits | The same person may have approved the account |
+| One person sends a payout to a false account, or sends twice outside the platform | Only verified accounts, waiting time for new ones, [attempt numbers and daily comparison](WORKFLOWS.md#payout-attempts), bank's own limits | The same person may have approved the account |
 | A stolen staff session | Second factor, fresh sign-in, short sessions | Malware on that computer |
 | A typing mistake | Preview, change warnings, limits | Nobody else looks |
 | An owner works alone | Audit copied off the server, monthly look by an outsider | The owner controls the server |

@@ -12,7 +12,7 @@ stateDiagram-v2
   draft --> draft: edit, preview
   draft --> published: preview, confirm
   draft --> waiting: only if second approval is on
-  waiting --> published: second person approves
+  waiting --> published: second approval
   waiting --> draft: sent back
   published --> replaced: newer version published
   replaced --> draft: restored as a new draft
@@ -24,13 +24,25 @@ stateDiagram-v2
 - Publishing and its audit record happen in one transaction. The change takes effect within seconds, with no redeployment.
 - Two people editing the same draft: the second save is refused and shows what changed.
 
+### Publishing at the same time
+
+Price levels, special prices, commissions, validity, exposure limits, calendars, currencies and pairs depend on each other. They form **one pricing group**.
+
+1. A publication may contain several drafts. All become active together or none does.
+2. Publishing takes one lock for the group. The second publisher waits, usually for a moment.
+3. Under the lock, the drafts are checked **together with what is active now**: margins, round trips, overlaps, missing defaults.
+4. If anything in the group changed since the preview, publishing stops: "Prices changed after your preview. Look again."
+5. The publication gets the next number. A quote reads all its rules from **one** number and stores it, so it can never mix old and new rules.
+
+The database also refuses two active versions of one setting and two overlapping rules. Other settings use the same steps in their own group.
+
 ## 2. Who can change what
 
 | Risk | Settings | To publish |
 |---|---|---|
 | Low | Website text, FAQ, service descriptions, banners, translations, **support and social links**, alert recipients for non-critical events | One person with that permission, after preview |
-| High | Currencies, pairs, sources, price levels, special prices, **commission rules**, price validity rules, market hours, refresh schedules, limits, manual prices, **company bank accounts and payment instructions**, claim times, channels, schedules, post templates, KYC and bank account rules, retention, critical alert recipients, branding, customer message and email templates | One person with that permission, after preview, with a fresh sign-in. Company accounts also alert all owners |
-| Owner | Staff roles, approval rules | An owner, with a fresh sign-in |
+| High | Currencies, pairs, sources, price levels, special prices, **commission rules**, price validity rules, **exposure limits**, market hours, refresh schedules, limits, manual prices, **company bank accounts and payment instructions**, claim times, channels, schedules, post templates, KYC and bank account rules, retention, critical alert recipients, branding, customer message and email templates | One person with that permission, after preview, with a fresh sign-in. Company accounts also alert all owners |
+| Owner | Staff roles, approval rules, payout limits | An owner, with a fresh sign-in |
 | Emergency | Pause a pair, service or channel | **Any one** authorised person, at once. Resuming needs a fresh sign-in |
 
 Permissions exist **before** any setting can be changed: sign-in is PR 2, settings are PR 3, prices are PR 5. Second approval exists as an [approval rule](WORKFLOWS.md#8-who-may-do-what) per action and starts switched off (D-23).
@@ -45,11 +57,13 @@ Permissions exist **before** any setting can be changed: sign-in is PR 2, settin
 | Market hours and refresh | Calendar, holidays, both intervals, overrides, refresh now, suspend until a time | 5 |
 | Price levels | Create, rename, set default, set rules per pair, special customer prices, preview | 5 |
 | Price validity | Rules for quote validity and payment deadline by customer, level, pair, currency, service, amount and market condition. Volatile switch, preview. [Rules](WORKFLOWS.md#3-price-validity) | 5 |
+| Exposure limits | Open requests, locked amounts per customer, currency, pair, service, level and company. Unpaid requests. Safety reserve and what happens when stock is short. Shows current use. [Rules](WORKFLOWS.md#10-exposure-limits) | 5, enforced in 7 |
 | Commissions | Rules by service, customer, level, pair and currency. Threshold, percent, fixed, minimum, maximum, exemptions, on and off, preview around the threshold. [Rules](COMMISSIONS.md) | 5 |
 | Customers | Search, change price level, block, see history | 5, 6 |
 | KYC and bank account rules | Fields and documents per country, reasons, instructions | 6 |
 | Requests | Work queues, take, assign, release, approve, investigate | 7, 10, 11 |
 | Approval rules | One or two people per action, and from which amount. Time after which a claim ends | 3, 7 |
+| Payout limits | Per payout, person and day. Number of attempts. Age of the daily comparison | 10 |
 | Support and social button | Items with name, icon, link, WhatsApp number, Telegram name, first message, order, languages, hours, placement, on and off. [Rules](UI-UX.md#9-support-and-social-button) | 8 |
 | Emails | Logo, colours, sender name, footer and texts per language, preview, test to own address. Links and expiry are fixed | 8 |
 | Alerts | Recipient, categories, severity, test button, delivery history | 8 |

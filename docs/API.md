@@ -46,7 +46,8 @@ Financial and request `POST` calls require an `Idempotency-Key`. The server stor
 | `POST /quotes` | Type, currencies and amount in. Rate, commission, total and expiry out | 7 |
 | `POST /requests` | Accept a quote. Takes the quote ID and, where needed, own bank account or crypto address | 7 |
 | `GET /requests`, `GET /requests/{id}` | History, status, payment details, receipt | 7 |
-| `POST /requests/{id}/receipts`, `/accept-price`, `/cancel` | Upload proof, accept a new price after a late payment, cancel | 7 |
+| `POST /requests/{id}/receipts`, `/cancel` | Upload proof, cancel before paying | 7 |
+| `GET /requests/{id}/terms`, `POST /requests/{id}/terms/{version}/accept`, `/decline` | All versions, and the answer to a proposal. Accepting sends back the fingerprint that was shown | 7 |
 | `GET /notifications` | Notices on the site | 8 |
 
 One set of request endpoints serves all five services. The client never sends a rate, commission, total, price level, user ID or balance. Refusal codes are in [RATES-AND-TELEGRAM.md](RATES-AND-TELEGRAM.md#6-quotes).
@@ -63,7 +64,11 @@ Under `/api/v1/admin`, served only to the admin address, with a permission for e
 | `/pauses` | Pause at once, or ask to resume |
 | `/rates/health`, `/rates/refresh`, `/prices/preview` | Sources. Refresh now. Price for a chosen customer, level and amount |
 | `/customers`, `/{id}/price-level` | Customers and their price level |
-| `/requests`, `/requests/{id}/commands` | Queue, and **one** endpoint for every step: review, send payment details, settle, extend deadline, resolve late payment, approve, reject, claim, record sent, uncertain, resolve, complete |
+| `/requests`, `/requests/{id}/commands` | Queue, and **one** endpoint for every step: review, send payment details, allocate, settle, extend deadline, propose terms, keep old price, refund, close unpaid, approve, reject, start attempt, record sent, uncertain, resolve, complete |
+| `/bank-transactions` | Record a statement line, see what is not allocated |
+| `/recalls`, `/customers/{id}/restrictions`, `/debts/{id}/commands` | Notice, debit, recovery, agreement, write-off |
+| `/exposure` | Limits and current use |
+| `/config/publications` | Publish one or several drafts together |
 | `/requests/{id}/claim`, `/release`, `/assign`, `/take-over` | Who is working on it |
 | `/kyc/cases`, `/bank-accounts`, `/documents/{id}` | Reviews. Every document view is recorded |
 | `/ledger/corrections` | Post a correction with reason, evidence and a fresh sign-in |
@@ -71,7 +76,18 @@ Under `/api/v1/admin`, served only to the admin address, with a permission for e
 | `/notifications/destinations`, `/test`, `/deliveries`, `/channel/posts` | Telegram |
 | `/staff`, `/audit` | Roles, record |
 
-Each command carries an ID, the state the person saw, and the channel. If the state has changed, nothing happens and the current state is returned.
+Each command carries an ID, the state and terms version the person saw, and the channel. If one has changed, nothing happens and the current state is returned.
+
+| Code | Meaning |
+|---|---|
+| `LIMIT_REACHED` | An exposure limit. Staff see which one, customers do not |
+| `BANK_TRANSACTION_EXISTS`, `ALREADY_ALLOCATED` | Shows the first record |
+| `ATTEMPT_OPEN` | A transfer is under way or uncertain |
+| `TERMS_CHANGED`, `PROPOSAL_LAPSED` | Look at the current terms |
+| `POLICY_CHANGED` | The approval rule became stricter. Another approval is needed |
+| `CUSTOMER_RESTRICTED` | Staff see the case |
+| `PUBLICATION_CONFLICT` | Settings changed after the preview |
+| `DEADLINE_PASSED` | Never an error for money already sent. It only stops an extension or a cancellation |
 
 There is no endpoint that sets a balance, edits a request's terms, accepts a web address for a source, or returns a token.
 

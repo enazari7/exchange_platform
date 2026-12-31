@@ -6,7 +6,7 @@ How each service works from start to finish, for the customer and for staff. The
 
 - One request number, one state, one history, for the website, the admin and later Telegram.
 - Each change is a **command** with a unique ID, checked and carried out in one database transaction. The same service handles every channel.
-- Terms are locked after submission. To change an amount or address, cancel and start again.
+- Accepted terms are never edited. A price or amount can change only through a new [proposal the customer accepts](#terms-and-proposals). A crypto address or bank account never changes: cancel and start again.
 - The system reminds staff about old requests. It never decides about money by itself.
 - "I am not sure" is always an answer. It stops the request until someone finds evidence.
 
@@ -21,7 +21,7 @@ A deposit is the same flow without an exchange: the currency paid is the currenc
 | 3 | | Claims the request, checks it, picks a company account | Shows only active accounts with room in their limits |
 | 4 | Sees bank details, exact amount and reference | | Shows the countdown. Makes sure enough time to pay is left |
 | 5 | Pays from own verified account, uploads the receipt | Alert | |
-| 6 | | **Opens the bank** and enters what really arrived: amount, account, reference, payer, time | Refuses a bank reference that was used before |
+| 6 | | **Opens the bank** and enters what really arrived: amount, account, reference, payer, **time sent and time booked** | Refuses a [bank transaction](LEDGER.md#2-bank-transactions-and-allocation) that was recorded before |
 | 7 | | Approves | Credits the wallet **once**, in the same transaction |
 | 8 | Gets a receipt and a notice | | Closes the request |
 
@@ -31,17 +31,22 @@ stateDiagram-v2
   submitted --> under_review: staff open it
   under_review --> awaiting_instructions: accepted
   awaiting_instructions --> awaiting_payment: details sent
+  awaiting_instructions --> cancelled: by customer, or hold ended and new terms declined
   awaiting_payment --> receipt_submitted: receipt uploaded
   receipt_submitted --> awaiting_settlement: checking the bank
   awaiting_payment --> awaiting_settlement: money seen without a receipt
   awaiting_settlement --> approved: only if second approval is on
   approved --> completed: wallet credited
   awaiting_settlement --> completed: approved, wallet credited
-  awaiting_payment --> expired: deadline passed
-  expired --> awaiting_settlement: found, was paid in time
-  expired --> late_payment: found, was paid late
-  late_payment --> awaiting_settlement: old price kept, or new price accepted
-  late_payment --> rejected: money returned
+  awaiting_payment --> overdue: deadline passed, money may be on its way
+  receipt_submitted --> overdue: deadline passed, nothing found yet
+  overdue --> awaiting_settlement: found, sent in time
+  overdue --> late_payment: found, sent late
+  overdue --> closed_unpaid: transit period over, bank checked
+  closed_unpaid --> awaiting_settlement: found later, but sent and booked in time
+  closed_unpaid --> late_payment: booked after the transit period
+  late_payment --> awaiting_settlement: old price kept, or new terms accepted
+  late_payment --> rejected: refund decided
   awaiting_settlement --> investigation: any doubt
   investigation --> awaiting_settlement: solved
   investigation --> rejected: money returned
@@ -49,6 +54,8 @@ stateDiagram-v2
   submitted --> cancelled
   awaiting_payment --> cancelled: customer has not paid
 ```
+
+A request waits with part of the money in "awaiting settlement". "Rejected", "cancelled" and "completed" are final. Money that turns up afterwards is [unmatched](LEDGER.md#other-cases), and a completed request is only followed by [new entries](LEDGER.md#4-when-a-bank-takes-money-back).
 
 ## 3. Price validity
 
@@ -60,7 +67,7 @@ Decision **D-21, approved**: how long a price holds is set by administrators, ne
 |---|---|---|
 | Question | How long may the customer think? | How long may the customer take to pay? |
 | Runs | From the quote until "Accept" | From "Accept" until the transfer is sent |
-| When it ends | The quote is gone. Nothing happened | The request expires. A late payment has its own steps |
+| When it ends | The quote is gone. Nothing happened | The request becomes overdue. See [six different times](#six-different-times) |
 | Example | 60 seconds | 60 minutes for currency, 5 minutes for crypto |
 
 **Accepting locks the deal:** price, commission, validity rule and version, and the deadline as a fixed time. New rates and changed settings never touch it. Paying from the wallet reserves the money at once, so only quote validity matters there, and the price stands however long staff take.
@@ -98,9 +105,30 @@ In volatile conditions a rule can also say "no new quotes".
 
 **The customer sees** a countdown from the server's clock and the exact end time, a reminder before the deadline (time is a setting), and a notice when it ended, saying what to do if they already paid.
 
-### Was it paid in time?
+### Six different times
 
-What counts is when the customer **sent** the transfer according to the bank, not when the receipt was uploaded or staff looked. If the bank shows no sending time, staff check the customer's bank confirmation and record what they relied on. A receipt picture alone is not enough. The money may arrive later, up to a set number of working days (example 3).
+| Time | Set by | Decides |
+|---|---|---|
+| Quote expiry | Rule, when the quote is made | Whether the customer can still accept |
+| Payment deadline | Rule, at acceptance. Can only move later | **The price**, together with the next two |
+| Sent | The bank: statement or the customer's bank confirmation. The basis is saved. A receipt picture alone is not enough | In time or late |
+| Booked on our account | Our bank statement | Whether it arrived within the transit period |
+| Checked by staff | The platform | **Nothing about the price** |
+| End of the transit period | Deadline plus a number of working days from the validity rule (example 3), fixed at acceptance and shown to the customer | How long we wait for money that was sent in time |
+
+| Sent | Booked | Checked | Result |
+|---|---|---|---|
+| By the deadline | Within the transit period | **Any time, also weeks later** | Agreed price |
+| After the deadline | Any time | Any time | [Late payment](#late-payment) |
+| By the deadline | After the transit period | Any time | Late payment. Staff see that it was sent in time, so keeping the old price is one choice with a reason |
+| Unknown | By the deadline | Any time | Agreed price. It must have been sent before |
+| Unknown | After the deadline | | Investigation. Staff ask for a bank confirmation. Without one by a set date: late payment |
+
+- A date without a time counts as in time if it is an earlier day than the deadline. On the same day, a confirmation with the time is needed.
+- Exactly at the deadline is in time. For several transfers, the **last** one that completes the amount counts.
+- **Proof that arrives late.** If the proof shows that the first line of the table was true all along, the agreed price is given, even after "closed unpaid". If the customer already accepted new terms or received a refund, that result stays. An owner may decide on compensation.
+- "Closed unpaid" needs a person to confirm that the bank was checked up to the end of the transit period.
+- **Cancelled** requests have no price left. The customer cannot cancel after stating "I have paid" or uploading a receipt.
 
 ### Late payment
 
@@ -110,31 +138,46 @@ The money is recorded but **not credited**. Staff choose one:
 |---|---|
 | Keep the old price | Permission and a reason |
 | Offer a new price | **The customer accepts it.** The offer has its own quote validity and can be repeated |
-| Return the money | Staff, or the customer's choice |
+| Return the money | Staff, or the customer's choice. It is a [refund](LEDGER.md#3-refunds) with its own steps |
 
 No answer is never a yes. The request stays open with reminders until the customer or staff decide.
 
+### Terms and proposals
+
+| Version | When | What is saved |
+|---|---|---|
+| 1, original | At acceptance | Price, amounts, commission calculation, rule versions, deadline, limits |
+| 2 and later, proposal | Late payment, or a different amount | The same, plus reason and who made it |
+
+- A version is never edited. A proposal is open, accepted, declined or lapsed, and only one can be open.
+- **Acceptance is saved with** time, account, session, language, the exact text shown and a fingerprint of the terms. Staff cannot accept for a customer.
+- Each version has its own commission calculation. That is a calculation, not a charge.
+- **Settlement names one accepted version as final.** The database allows one settlement for each request, and its journal holds the only commission charged.
+- An accepted proposal passes the [exposure limits](#10-exposure-limits) like a new request.
+
 ### Amount differs, or rates stop
 
-- **Too little:** wait for the rest until the deadline, or exchange what arrived if the customer agrees, or return it.
+- **Too little:** wait for the rest until the deadline, or exchange what arrived if the customer [accepts new terms](#terms-and-proposals), or return it. [Entries](LEDGER.md#partial-payment)
 - **Too much:** exchange the agreed amount. The rest is credited in the currency paid, or returned.
 - **The rate source stops:** accepted deals stand. New quotes pause.
 
-**What this costs:** the company carries the price risk until the deadline plus the bank's time. Shorter times for volatile pairs, wider margins and a limit on the total amount held at locked prices keep it small.
+**What this costs:** the company carries the price risk until the deadline plus the bank's time. Shorter times for volatile pairs, wider margins and [exposure limits](#10-exposure-limits) keep it small.
 
 ## 4. Payment problems
 
 | Case | What happens |
 |---|---|
 | Payer is another person or account | Nothing credited. Goes to investigation, then compliance decides on a return |
-| Same receipt or bank reference twice | Refused by the database. The first request is shown |
+| Same receipt twice | Warning to staff, the first request is shown |
+| Same bank transaction twice | Refused by the database. [Banks that repeat references](LEDGER.md#2-bank-transactions-and-allocation) |
+| Several transfers for one request | Each recorded and allocated on its own. One settlement when the full amount is held |
 | Paid before the deadline, seen later | The agreed price stands, however long the check takes |
 | Paid after the deadline | [Late payment](#late-payment) |
-| Money arrives after cancellation, or fits no request | Kept as **unmatched money** in the ledger. Staff link it to a new request or return it |
+| Money arrives after cancellation, or fits no request | Recorded and kept as ["received, not allocated"](LEDGER.md#other-cases). Staff link it to a new request or return it |
 | Sent to a different company account than assigned | Both accounts are recorded, and staff confirm |
 | Receipt but no money | Stays in "awaiting settlement". Reminder after a set time |
 | Money without a receipt | Can be settled. The receipt only helps |
-| Bank takes the money back later | Reversal entry, wallet blocked for that amount, alert. Never a silent change |
+| Bank takes the money back later | Booked as customer debt, outgoing money stopped, alert. The wallet never goes below zero. [All seven cases](LEDGER.md#4-when-a-bank-takes-money-back) |
 
 ## 5. Converting between wallets
 
@@ -159,16 +202,35 @@ stateDiagram-v2
   sending --> uncertain: any doubt
   uncertain --> sent: proven sent
   uncertain --> approved: proven not sent, with evidence
-  sent --> completed: confirmed, wallet debited
-  sent --> returned: bank sent it back
-  returned --> rejected: amount released
+  sent --> uncertain: not on the statement in time
+  sent --> completed: seen on the statement, wallet debited
+  completed --> returned: bank sent it back, wallet credited by a new entry
 ```
 
 - Only to a verified account in the customer's own name.
 - Staff press "I am starting the transfer" **before** they open the bank. From then on nobody else can start it, and this claim never expires, because the money may have left.
-- One person may approve and send. If they did not send after all, they close it as "not sent" with a reason and a fresh sign-in, after looking at the bank statement.
+- One person may approve and send (D-23).
 - The reserved amount is **not** released while the result is unknown.
 - The final debit and the "completed" state are written together.
+
+### Payout attempts
+
+Withdrawals, refunds and crypto deliveries share these rules. Entries for each case: [LEDGER.md](LEDGER.md#6-payouts-that-go-wrong).
+
+| Point | Rule |
+|---|---|
+| Identifier | "I am starting the transfer" creates **attempt 1** with its own ID, for example `PX-2050-1`. Staff write it in the transfer note, so it can be found on the statement |
+| Fresh sign-in | At the start of every attempt, and to resolve an uncertain one |
+| One at a time | The database allows one open attempt for each payout |
+| **Proof of not sent** | The bank statement **and** its list of pending and scheduled payments, from the start of the attempt until after the bank's own cut-off, without this attempt. For crypto: the wallet's history and the address on a public explorer, with nothing pending. File, reason and fresh sign-in are saved |
+| Uncertain | No new attempt, no release, no time limit that decides by itself. Reminders continue |
+| Retry | Only after proof of not sent, or for the rest of a partial transfer. Attempts together never exceed the payout. The second attempt alerts the owners. Beyond a set number, an owner must allow it |
+| Partial or wrong transfer | What really left is recorded. The [entry](LEDGER.md#6-payouts-that-go-wrong) follows the bank, not the plan |
+| Returned after completion | New incoming bank transaction, credited to the wallet. The first payout stays in history |
+| Daily limits | Per payout, per person and per day for the company, set by an owner. Above the limit an owner must act, and all owners are alerted |
+| Daily comparison | Every outgoing line in bank and wallet is matched with an attempt. A line without one is a critical alert. If the comparison is older than a set time, new attempts are refused |
+
+**What software cannot do.** It allows one attempt inside the platform. It cannot stop someone from opening the bank or wallet and sending twice, or sending without an attempt. That is found by the daily comparison, and limited only by the limits in the bank and in the wallet themselves.
 
 ## 7. Buying crypto
 
@@ -189,7 +251,7 @@ From there both are the same: approve, claim, send **outside the platform**, rec
 | Address changed | Locked. The approval stores a fingerprint of address, network and amount |
 | One dishonest person | Fresh sign-in, full history, alert to the owners, daily check. Software cannot prevent this fully with one person. [Remaining risks](SECURITY.md#9-one-person-operation) |
 
-**What software cannot do:** stop someone from sending twice from an external wallet. That wallet needs its own limits, allowed addresses and a daily check. The company's own coins need a written safekeeping rule before real money.
+**What software cannot do** is [the same here](#payout-attempts), and a crypto transfer cannot be called back. The wallet needs its own limits, allowed addresses and a daily check. The company's own coins need a written safekeeping rule before real money.
 
 There are no customer crypto balances, deposit addresses or keys in the platform.
 
@@ -204,6 +266,7 @@ There are no customer crypto balances, deposit addresses or keys in the platform
 | Prices, commissions, sources, other business settings | 1 person, preview. Fresh sign-in to publish |
 | Company bank account | 1 person, fresh sign-in, reason. All owners are alerted at once |
 | Ledger correction | 1 person with the finance permission, fresh sign-in, reason and evidence. All owners are alerted |
+| Recall, recovery, write-off | [Who and what](LEDGER.md#5-restriction-recovery-and-write-off). Write-off only by an owner |
 | Staff role | An owner, fresh sign-in. Nobody changes their own role, and the last owner cannot be removed |
 | Pause a service | Anyone authorised, at once. Resuming needs a fresh sign-in |
 
@@ -218,7 +281,7 @@ There are no customer crypto balances, deposit addresses or keys in the platform
 | Ends | Released, finished, or after 15 minutes without activity (a setting) | **Only** with "sent", "not sure" or a proven "not sent" |
 | Takeover | A person with that permission, recorded, and the first person is told | Not possible. Someone else can only resolve an uncertain payout |
 
-A claim is a courtesy that prevents double work. **The database is what prevents double money:** one active payout per request, one ledger journal per request and step, and a state that changes only once.
+A claim is a courtesy that prevents double work. **The database is what prevents double money:** one active payout per request, one ledger journal for each business step, and a state that changes only once.
 
 ## 9. Website and Telegram at the same moment
 
@@ -227,6 +290,64 @@ Today Telegram only alerts. The design already covers later approval from both p
 1. Both send the same command to the same service, with the staff member's own identity.
 2. The service locks the request and checks its state and the person's permission.
 3. If a colleague holds the request, the answer is "being handled by …". Otherwise the first one wins, and the second gets "already completed by …". Nothing changes.
-4. The ledger has a unique key per request and step, so a second credit is impossible even if the check above had a fault.
+4. The database allows one settlement per request, so a second credit is impossible even if the check above had a fault.
 
 The test for this starts with PR 7, long before Telegram approval exists.
+
+## 10. Exposure limits
+
+An accepted price is a promise that costs us money if the market moves. Without limits, someone could accept many prices and pay only the good ones. **All values are settings. None is in the code.**
+
+| Limit | Counted in |
+|---|---|
+| Open unpaid requests per customer | Number |
+| Locked amount per customer | Reporting currency |
+| Locked amount per currency and per pair | The currency we promised |
+| Locked amount per service, and per price level | Reporting currency |
+| Total for the company | Reporting currency |
+| Requests a customer accepted and never paid, within a chosen period | Number |
+| What we can deliver | The currency we promised, see below |
+
+- **Every limit is checked, not just one.** Within one limit, the most specific value applies: customer, then level, then everyone.
+- Amounts are turned into the reporting currency with the price at acceptance. The same figure is released later, so counters always return to zero.
+- **A bank-paid service cannot be switched on** until the limits for open requests per customer and for the company total have values.
+
+**What we can deliver** in a currency = our bank balance or coin stock, minus customer wallets, minus refunds and unallocated money, minus what is already promised, minus a safety reserve. Coin stock is a figure staff enter, with a maximum age. The administrator chooses for each currency what happens when it is not enough: refuse, or accept and alert. Ready value: refuse. If the figure is missing or too old, it counts as zero.
+
+### At acceptance
+
+In **one database transaction**: lock the customer and the counters in the [fixed order](LEDGER.md#8-database-transactions-and-locks), check every limit, raise the counters, save the request. If one limit is reached, nothing is saved and the customer reads "not available for this amount right now". Two customers who want the last room: one gets it. The same command twice counts once.
+
+### When it is released
+
+| Event | Effect |
+|---|---|
+| Quote not accepted | It was never counted |
+| Cancelled before payment, or rejected | Released |
+| **Deadline passed** | **Not released.** Money may be on its way. It counts fully for the customer. For the other limits it counts with a share set by administrators, until the transit period ends |
+| Closed unpaid | Released, and counted as "accepted and never paid" |
+| Settled | Released in the settlement transaction. It is now a real balance |
+| Late payment waiting | Released. A new price must pass the limits again |
+| Found later although sent and booked in time | We keep our promise even above a limit. Counted, with an alert |
+| **Paid from the wallet** | The money is reserved, so there is no risk of non-payment. It does not count as unpaid. It counts for currency, pair, company and deliverable amounts until completed |
+| A limit is lowered | Accepted requests stay. New ones wait until there is room |
+
+A daily job adds up all open requests and compares the result with the counters. A difference raises a critical alert and stops new quotes for that currency.
+
+## 11. When something changes while a request is open
+
+**An approval names exactly what was approved:** terms version, destination, amount and the version of the approval rule. Before every step that moves money, the system checks again, after taking the locks: the person's permission, the customer's restrictions, the accounts and the current rule.
+
+| Change | Effect on an open request |
+|---|---|
+| Approval rule becomes stricter | The stricter rule applies to everything not yet carried out. An existing approval counts as the first one |
+| Approval rule becomes looser | The request keeps the rule it started with |
+| Terms change through an accepted proposal | Earlier approvals no longer count |
+| Staff member loses the permission or is blocked | Refused at the next click. Work claims end. A started transfer stays open, marked uncertain, for another authorised person or an owner |
+| Customer is restricted, or KYC is withdrawn | Nothing goes out. Incoming money is recorded. For a compliance reason it is held until compliance decides. For a debt it may be credited, but cannot leave |
+| Customer's bank account loses approval | A payout that has not started stops. The customer cancels and chooses another account |
+| Company account closed or changed | Payment details already sent stay valid, and money arriving there is recorded. If the account is suspected of fraud, open requests are paused and the customers are told |
+| Price, commission or validity rule | None |
+| Service paused | No new quotes or attempts. Incoming payments can be settled |
+
+**A transfer that was started is always recorded as it happened,** whatever changed meanwhile. The money has already moved.

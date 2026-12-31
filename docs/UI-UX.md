@@ -63,7 +63,7 @@ IBM Plex Sans for Latin, Vazirmatn for Persian, both open licences and self-host
 
 - **Customer home:** what waits for the customer comes first, then the approximate total, then available and reserved for each currency. The total is marked as approximate. No charts.
 - **Payment details:** the exact amount and reference are the largest things on the page. A countdown and the exact end time show how long the price holds. It says whose account must pay, and that a receipt is not yet a credit.
-- **Settlement:** staff enter what the bank shows beside the customer's receipt. Three buttons: "Money arrived, credit wallet", "Amount is different", "I am not sure".
+- **Settlement:** staff enter what the bank shows, with the time sent and the time booked, beside the customer's receipt. Three buttons: "Money arrived, credit wallet", "Amount is different", "I am not sure".
 - **Price levels:** all levels in one table with the final prices, the safety check in words, a preview for a chosen customer, and the order in which rules apply.
 - **Commissions:** all rules in one table, services without a rule, and a preview just below, at and above the threshold.
 - **Price validity:** the same table and preview pattern, with one column for each market condition.

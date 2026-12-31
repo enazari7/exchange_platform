@@ -98,10 +98,11 @@ Modules talk through their public functions, never through each other's tables. 
 - Every journal sums to zero per currency. Only SQL posting functions can write the ledger.
 - A wallet has two ledger accounts: **available** and **reserved**. Together they are the total we owe. Money on its way is a request state, not a balance.
 - Two currencies meet through our **currency position** accounts, so an exchange balances in each currency by itself.
+- What a customer owes us, after a bank recall for example, is a separate debt account. It is never a negative wallet.
 - Mistakes are corrected with a new journal, with reason and evidence. History is never edited.
 - Crypto never appears as a customer balance.
 
-**A customer buys 1,000.00 USD at 43.77 and pays 43,770.00 TRY by bank transfer**, free of commission, written when staff confirm the money:
+**A customer buys 1,000.00 USD at 43.77 and pays 43,770.00 TRY by bank transfer**, free of commission. This is the net effect when staff confirm the money. The steps in between, refunds, recalls and payouts are in [LEDGER.md](LEDGER.md):
 
 | Account | Debit | Credit |
 |---|---|---|
@@ -122,7 +123,7 @@ Modules talk through their public functions, never through each other's tables. 
 
 If refused, the first journal is reversed in full. The coins we deliver are tracked in a separate stock record for accounting, not as a wallet.
 
-**Why the ledger is now in the first release.** Revision 2 postponed balances. The final requirements make the wallet the centre of every flow, so pretend balances would be thrown away and would hide the hardest problems. With custody removed, the ledger is small: about ten kinds of entry. It keeps its own review and its own tests.
+**Why the ledger is now in the first release.** Revision 2 postponed balances. The final requirements make the wallet the centre of every flow, so pretend balances would be thrown away and would hide the hardest problems. With custody removed, the ledger is small: about twenty kinds of entry. It keeps its own review and its own tests.
 
 ## 6. Requests
 
