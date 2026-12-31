@@ -8,7 +8,7 @@ Requirements are confirmed. Mechanisms are proposed (D-16). Source research: [RA
 flowchart LR
   S1[Main source] --> V[Checks]
   S2[Fallback sources<br/>same market] --> V
-  M[Manual price<br/>second approval, expiry] --> R
+  M[Manual price<br/>with expiry] --> R
   V -->|accepted| R[(Reference snapshot<br/>numbered, never edited)]
   V -->|refused| AL[Alert, keep or stop]
   R --> E[Price engine<br/>level and customer rules]
@@ -25,7 +25,7 @@ The source gives a **reference price** with separate buy and sell values. If a s
 | We buy | reference buy × (1 − percent) − fixed amount | Down |
 | We sell | reference sell × (1 + percent) + fixed amount | Up |
 
-Adjustments are what **we take**, so they are entered as positive numbers. Buy and sell have their own. Percent first, then fixed amount, then limits, then rounding. A fee is separate and charged once.
+Adjustments are what **we take**, so they are entered as positive numbers. Buy and sell have their own. Percent first, then fixed amount, then limits, then rounding. [Commission](COMMISSIONS.md) is separate and charged once.
 
 ## 2. Price levels
 
@@ -40,16 +40,16 @@ Levels such as Public, Standard, Gold or Partner are data. An administrator crea
 
 Copying the parent's values into a new rule is one click. That gives the convenience of inheritance without hidden combinations.
 
-**Each rule holds:** percent and fixed amount for buy and for sell, fee (percent, fixed, or both, with a minimum and maximum), smallest and largest price allowed, rounding, or a manual price with an expiry.
+**Each rule holds:** percent and fixed amount for buy and for sell, smallest and largest price allowed, rounding, or a manual price with an expiry.
 
 **Worked example, USD/TRY** (sample figures, same as the mockup). Reference: buy 43.4200, sell 43.5900.
 
-| Level | We take | We buy | We sell | 1,000 USD costs, with a 100 TRY fee |
+| Level | We take | We buy | We sell | 1,000 USD costs, free of commission |
 |---|---|---|---|---|
-| Public | 0.55% + 0.05 | 43.13 | 43.88 | 43,980.00 TRY |
-| Standard | 0.45% + 0.04 | 43.18 | 43.83 | 43,930.00 TRY |
-| Gold | 0.35% + 0.02 | 43.24 | 43.77 | 43,870.00 TRY |
-| Partner | 0.15% + 0.00 | 43.35 | 43.66 | 43,760.00 TRY |
+| Public | 0.55% + 0.05 | 43.13 | 43.88 | 43,880.00 TRY |
+| Standard | 0.45% + 0.04 | 43.18 | 43.83 | 43,830.00 TRY |
+| Gold | 0.35% + 0.02 | 43.24 | 43.77 | 43,770.00 TRY |
+| Partner | 0.15% + 0.00 | 43.35 | 43.66 | 43,660.00 TRY |
 
 Gold, we sell: 43.5900 × 1.0035 + 0.02 = 43.762565, rounded up to **43.77**.
 
@@ -60,36 +60,66 @@ Gold, we sell: 43.5900 × 1.0035 + 0.02 = 43.762565, rounded up to **43.77**.
 | Buy is below sell in every level | No negative margin |
 | The **lowest** sell price of any level is above the **highest** buy price of any level | Otherwise two customers could earn money by trading through us |
 | Going round three currencies never returns more than the start | No loss through inconsistent pairs |
-| The fee appears once, even when two rates are combined | No double fee |
+| All checks hold with zero commission | Free transactions must be safe too |
 | Change from the published price is within a set limit | Catches typing mistakes |
 
-A special customer price passes the same checks. The preview shows the result for a chosen customer and amount before anyone approves.
+A special customer price passes the same checks. The preview shows the result for a chosen customer and amount before publishing.
 
 **Pairs without their own rule** are calculated through one pivot currency chosen by the administrator, using our sell price on one side and our buy price on the other. Each pair is stored in one direction only.
 
 ### Private prices stay private
 
 - The public address returns the public level and nothing else. Own prices come from a signed-in address that no shared cache may store.
-- A partner channel is linked to one level. Its preview names the level in large type, and publishing a non-public level to a new channel needs a second person.
+- A partner channel is linked to one level. Its preview names the level in large type, and publishing a non-public level to a new channel needs a fresh sign-in and a typed confirmation.
 - Level names and special prices never appear in public pages, public errors or alerts.
 
 ### What a request keeps
 
-Source, market, reference prices and time, level, rule version, adjustments, fee, price at submission, final price, expiry and settlement price. Changing a level or rule later does not change it.
+Source, market, reference prices and time, level, rule version, adjustments, [commission record](COMMISSIONS.md#7-charged-once), price at submission, final price, expiry and settlement price. Changing a level or rule later does not change it.
 
 ## 3. Sources and settings
 
-Per pair: main source, ordered fallbacks, refresh interval, maximum age, maximum change, symbol and unit mapping (for example toman to rial), decimals, minimum and maximum amount, payment window, active switch. All go through [draft, preview and second approval](ADMIN-CONFIGURATION.md).
+Per pair: main source, ordered fallbacks, refresh schedule, maximum age, maximum change, symbol and unit mapping (for example toman to rial), decimals, minimum and maximum amount, payment window, active switch. All go through [draft, preview and publishing](ADMIN-CONFIGURATION.md).
 
 **Every source belongs to a market:** Istanbul, Tehran or international. These prices can differ by far more than our margin.
 
 | Fallback | Behaviour |
 |---|---|
 | Same market | Automatic, if the administrator allows it. Alert sent |
-| Another market | **Never automatic.** A person sees both prices and approves the change |
-| Nothing valid | An approved manual price, or quotes stop |
+| Another market | **Never automatic.** A person sees both prices and decides |
+| Nothing valid | A manual price, or quotes stop |
 
-**Automatic refresh needs no approval each time.** People approve the rules, and the system applies them within limits. Adapters are written in code and chosen from a list. Nobody can type a web address.
+**Automatic refresh needs no person each time.** People set the rules, and the system applies them within limits. Adapters are written in code and chosen from a list. Nobody can type a web address.
+
+### Refresh schedules
+
+Second-by-second prices are not needed. **Starting values:** every 15 minutes while the market is open (10 is possible), every 60 minutes while it is closed.
+
+| Setting | Detail |
+|---|---|
+| Market calendar | Opening and closing time, named time zone, weekdays, holidays, special days. One per market. Crypto can be open all week |
+| Intervals | One for open, one for closed |
+| Overrides | Pair first, then source, then the market's own values |
+| Manual refresh | Button per pair or source. At most once a minute, and never above the source's own limit |
+| Manual price | With an end time. Automatic values are still fetched and shown beside it |
+| Suspension | Stops automatic refresh until a chosen time, with a reason. **The price still ages**, so quotes stop when it is too old |
+
+**Rules:** at opening time a refresh runs at once. One call serves every pair of that source. The form shows how many calls a month the schedule makes and refuses more than the source permits. Ten open hours at 15 minutes and 14 closed hours at 60 minutes make 54 calls a day.
+
+**Maximum age must fit the interval.** The form refuses an age shorter than the interval. Suggested: twice the interval plus 10 minutes, so 40 minutes when open and 130 when closed. One missed refresh then does no harm.
+
+**Four clocks, never mixed**
+
+| Clock | Decides | Example |
+|---|---|---|
+| Fetching | When we ask the source | 15 or 60 minutes |
+| Publishing | When customers see a new price | When a snapshot or price rule is accepted. Can be set to wait for a person |
+| Quote | How long an accepted price is promised | 60 seconds from the wallet, 60 minutes for a bank transfer |
+| Channel | When Telegram gets a post | 09:00 and 18:00 |
+
+A refresh never changes a price already promised to a customer.
+
+**What slower refresh costs:** the market can move for 15 minutes, or 60 when closed, before our price follows. Margins must cover that. The administrator can also stop new quotes for a pair while its market is closed.
 
 ## 4. Checks and conflicts
 
@@ -112,7 +142,7 @@ Per pair: main source, ordered fallbacks, refresh interval, maximum age, maximum
 
 | Place | Behaviour |
 |---|---|
-| Website | Shows the last update and "temporarily unavailable". Hides the calculator result |
+| Website | Always shows the last successful update. When too old, shows "temporarily unavailable". Hides the calculator result |
 | Channel | Skips the post |
 | Quotes | Refused |
 | Administrators | Critical alert |
@@ -123,7 +153,7 @@ Number, pair, market, source, source time, reference buy and sell, manual or aut
 
 ## 6. Quotes
 
-A rate is information. A **quote** is an offer to one customer: both amounts, rate, fee, total, expiry. The server's clock decides. How long a price holds, and what happens when payment is late, is in the [price policy](WORKFLOWS.md#3-price-policy-for-approval).
+A rate is information. A **quote** is an offer to one customer: both amounts, rate, commission, total, expiry. The server's clock decides. How long a price holds, and what happens when payment is late, is in the [price policy](WORKFLOWS.md#3-price-policy-for-approval).
 
 | Code | Customer sees |
 |---|---|
@@ -156,10 +186,11 @@ Alerts go to a private staff group from PR 8. Each later module adds its own.
 |---|---|
 | Customers | New registration, identity check waiting, bank account waiting |
 | Requests | New purchase, deposit, conversion, withdrawal or crypto purchase. Receipt uploaded. Waiting too long. Uncertain |
-| Settlement | Payment waiting for a second person. Bank reference used before |
+| Settlement | Payment waiting too long. Bank reference used before. Second approval waiting, if switched on |
+| Sensitive actions | Company account, role, approval rule or ledger correction changed: to all owners |
 | Rates | Source failed, price stale, sources disagree, change held, fallback used |
 | Money checks | Ledger check failed, bank difference found |
-| System | Started, failed, recovered, job failed, channel post unconfirmed, setting waiting for approval |
+| System | Started, failed, recovered, job failed, channel post unconfirmed, email limit nearly used |
 
 Each category has a severity, recipients and a switch. Critical events also go by email, because Telegram can be blocked or down. A critical category cannot be left without a recipient.
 
@@ -179,7 +210,7 @@ The link opens the normal sign-in and carries no session.
 Wanted by the owner, not in v1. It is added only when all of these exist, with its own review:
 
 - each staff member's Telegram account linked to their Phoenix account, confirmed from the website
-- the **same command service** as the website, with the same permissions, limits and second-person rule
+- the **same command service** as the website, with the same permissions, limits, claims and approval rule
 - buttons that work once, expire within minutes and name one request in one state
 - a fresh confirmation in the admin for anything above a small limit
 - a complete record, and a switch to turn it off at once.

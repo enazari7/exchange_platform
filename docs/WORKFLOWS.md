@@ -1,6 +1,6 @@
 # Workflows
 
-How each service works from start to finish, for the customer and for staff. The business steps are **confirmed**. The price policy (D-21) and the second-person rule (D-23) are proposed.
+How each service works from start to finish, for the customer and for staff. The business steps and the one-person rule (D-23) are **confirmed**. The price policy (D-21) is proposed.
 
 ## 1. Rules shared by every request
 
@@ -16,9 +16,9 @@ A deposit is the same flow without an exchange: the currency paid is the currenc
 
 | Step | Customer | Staff | System |
 |---|---|---|---|
-| 1 | Sees own price, chooses currency and amount | | Calculates price, fee and total |
+| 1 | Sees own price, chooses currency and amount | | Calculates price, commission and total |
 | 2 | Submits | Alert in the queue and in Telegram | Stores the price and its evidence |
-| 3 | | Checks the request, picks a company account | Shows only active accounts with room in their limits |
+| 3 | | Claims the request, checks it, picks a company account | Shows only active accounts with room in their limits |
 | 4 | Sees bank details, exact amount and reference | | Locks the final price, starts the payment window |
 | 5 | Pays from own verified account, uploads the receipt | Alert | |
 | 6 | | **Opens the bank** and enters what really arrived: amount, account, reference, payer, time | Refuses a bank reference that was used before |
@@ -34,9 +34,9 @@ stateDiagram-v2
   awaiting_payment --> receipt_submitted: receipt uploaded
   receipt_submitted --> awaiting_settlement: checking the bank
   awaiting_payment --> awaiting_settlement: money seen without a receipt
-  awaiting_settlement --> approved: second person needed
+  awaiting_settlement --> approved: only if second approval is on
   approved --> completed: wallet credited
-  awaiting_settlement --> completed: within one-person limit
+  awaiting_settlement --> completed: approved, wallet credited
   awaiting_payment --> expired: window ended
   awaiting_settlement --> investigation: any doubt
   investigation --> awaiting_settlement: solved
@@ -76,10 +76,10 @@ This is decision **D-21**. The times are settings per currency.
 
 ## 5. Converting between wallets
 
-1. The customer picks both currencies and the amount, and sees the rate, fee and result.
+1. The customer picks both currencies and the amount, and sees the rate, commission and result.
 2. On submission the source amount moves from **available** to **reserved**.
 3. Staff get an alert and approve.
-4. One transaction takes the reserved money, credits the other currency and records the fee.
+4. One transaction takes the reserved money, credits the other currency and records the commission.
 5. Refused or cancelled: the whole amount returns to available.
 
 Automatic approval below a limit is a later switch. The engine is the same.
@@ -92,18 +92,19 @@ stateDiagram-v2
   submitted --> approved: checks passed
   submitted --> rejected: amount released
   submitted --> cancelled: by customer, amount released
-  approved --> sending: one person claims it
+  approved --> sending: claimed, transfer is about to start
   sending --> sent: reference and proof recorded
   sending --> uncertain: any doubt
   uncertain --> sent: proven sent
-  uncertain --> approved: proven not sent, by a second person
+  uncertain --> approved: proven not sent, with evidence
   sent --> completed: confirmed, wallet debited
   sent --> returned: bank sent it back
   returned --> rejected: amount released
 ```
 
 - Only to a verified account in the customer's own name.
-- Staff claim the payout **before** sending. A claim does not expire by itself, because the money may have left.
+- Staff press "I am starting the transfer" **before** they open the bank. From then on nobody else can start it, and this claim never expires, because the money may have left.
+- One person may approve and send. If they did not send after all, they close it as "not sent" with a reason and a fresh sign-in, after looking at the bank statement.
 - The reserved amount is **not** released while the result is unknown.
 - The final debit and the "completed" state are written together.
 
@@ -116,7 +117,7 @@ The customer picks coin, network and amount, and enters an external address. The
 | Bank transfer | Sections 2 to 4 apply. When the money is confirmed it is **reserved** for this request |
 | From the wallet | The amount is reserved at submission |
 
-From there both are the same: approve, one person claims, sends **outside the platform**, records the transaction reference, another person checks it on a public explorer and closes. States are those of a withdrawal.
+From there both are the same: approve, claim, send **outside the platform**, record the transaction reference, check it on a public explorer, close. One person may do all of it. States are those of a withdrawal.
 
 | Danger | Protection |
 |---|---|
@@ -124,24 +125,38 @@ From there both are the same: approve, one person claims, sends **outside the pl
 | Sent twice after an error | After a claim the only buttons are "Record as sent" and "I am not sure". There is no "send again" |
 | Same transaction for two requests | Network and transaction reference are unique |
 | Address changed | Locked. The approval stores a fingerprint of address, network and amount |
-| One dishonest person | The approver does not send, and the sender does not close |
+| One dishonest person | Fresh sign-in, full history, alert to the owners, daily check. Software cannot prevent this fully with one person. [Remaining risks](SECURITY.md#9-one-person-operation) |
 
-**What software cannot do:** stop someone from sending twice from an external wallet. That wallet needs its own second approval, limits and a daily check. The company's own coins need a written safekeeping rule before real money.
+**What software cannot do:** stop someone from sending twice from an external wallet. That wallet needs its own limits, allowed addresses and a daily check. The company's own coins need a written safekeeping rule before real money.
 
 There are no customer crypto balances, deposit addresses or keys in the platform.
 
 ## 8. Who may do what
 
-| Action | People |
-|---|---|
-| Settle a payment or approve a conversion, below the limit | 1 |
-| The same above the limit | 2 |
-| Withdrawal, crypto delivery | 2: approve, send. Crypto also needs a check by someone who did not send |
-| Solve an uncertain payout | 2 |
-| Ledger correction, prices, company account, role | 2 |
-| Pause a service | 1. Resuming needs 2 |
+**One authorised person can finish an ordinary request.** "Fresh sign-in" means the second factor is asked for again, unless it was given in the last few minutes.
 
-Limits are settings per currency (D-23). Nobody approves their own work.
+| Action | Needs |
+|---|---|
+| Review, send payment details, settle a payment, approve a conversion | 1 person with the permission |
+| Withdrawal, crypto delivery, uncertain payout | 1 person, fresh sign-in, claim before sending |
+| Prices, commissions, sources, other business settings | 1 person, preview. Fresh sign-in to publish |
+| Company bank account | 1 person, fresh sign-in, reason. All owners are alerted at once |
+| Ledger correction | 1 person with the finance permission, fresh sign-in, reason and evidence. All owners are alerted |
+| Staff role | An owner, fresh sign-in. Nobody changes their own role, and the last owner cannot be removed |
+| Pause a service | Anyone authorised, at once. Resuming needs a fresh sign-in |
+
+**Second approval later.** Each action has an approval rule: one person, or two, with an optional amount above which two are needed. Everything starts at one. The service already asks this rule before it acts, so switching it on changes no code. Fresh sign-in, claims, limits and history cannot be switched off. Once a rule asks for two people, turning it off needs two.
+
+### Claiming a request
+
+| | Working on it | Sending money |
+|---|---|---|
+| Starts | "Take this request", or assigned by a colleague | "I am starting the transfer" |
+| Others see | Name and time. They can read but not act | The same, marked as sending |
+| Ends | Released, finished, or after 15 minutes without activity (a setting) | **Only** with "sent", "not sure" or a proven "not sent" |
+| Takeover | A person with that permission, recorded, and the first person is told | Not possible. Someone else can only resolve an uncertain payout |
+
+A claim is a courtesy that prevents double work. **The database is what prevents double money:** one active payout per request, one ledger journal per request and step, and a state that changes only once.
 
 ## 9. Website and Telegram at the same moment
 
@@ -149,7 +164,7 @@ Today Telegram only alerts. The design already covers later approval from both p
 
 1. Both send the same command to the same service, with the staff member's own identity.
 2. The service locks the request and checks its state and the person's permission.
-3. The first one wins. The second gets "already completed by …" and nothing changes.
+3. If a colleague holds the request, the answer is "being handled by …". Otherwise the first one wins, and the second gets "already completed by …". Nothing changes.
 4. The ledger has a unique key per request and step, so a second credit is impossible even if the check above had a fault.
 
 The test for this starts with PR 7, long before Telegram approval exists.

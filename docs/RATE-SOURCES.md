@@ -44,7 +44,7 @@ Checked 2026-12-31. Nothing was signed up for or purchased. **V** means the main
 
 So the first public release can run lawfully at $0 only with a daily fiat reference and staff-entered crypto prices. That fits the manual-rate feature you asked for.
 
-**Strongest argument against:** a daily reference is a weak guide on a volatile day, and staff can mistype. The answer is wide margins, short expiry, deviation checks and a second approver. If volume grows, a paid licence of about $35 a month is cheaper than one bad quote.
+**Strongest argument against:** a daily reference is a weak guide on a volatile day, and staff can mistype. The answer is wide margins, short expiry, deviation checks and a preview. If volume grows, a paid licence of about $35 a month is cheaper than one bad quote.
 
 ## 2. Iranian exchanges
 

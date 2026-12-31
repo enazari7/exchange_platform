@@ -32,7 +32,7 @@ The money rules are ours. Almost everything around them can be assembled. **Reus
 | Jobs and schedules | **Reuse** | pg-boss, MIT | Job code | Section 6 |
 | Monitoring, backup | **Reuse** | Uptime Kuma, Beszel, restic | Setup | Section 7 |
 | Proxy, deployment | **Reuse** | Caddy, Docker Compose | Setup | |
-| Email | Buy later | Brevo or Amazon SES | Templates | Own mail server has poor delivery |
+| Email | **Reuse**, free plan | Resend by SMTP. Brevo or Amazon SES as spare | Texts in three languages | Own mail server has poor delivery |
 
 All reused parts above are self-hosted, allow commercial use, cost $0 and can be replaced one at a time. The kit's code lives in our repository, so there is no vendor to lose, but we carry its updates.
 
@@ -117,7 +117,7 @@ A 2026 audit of an OpenDAX-based exchange found its worst flaw in custom code: a
 
 **Estimated memory:** about 4 GB in use for the first release, so 8 GB is comfortable. With malware scanning, plan 12 to 16 GB. These are estimates until measured in PR 1.
 
-**Email:** [Brevo](https://help.brevo.com/hc/en-us/articles/208580669) allows 300 a day free. [Resend](https://resend.com/docs/knowledge-base/account-quotas-and-limits) allows 100 a day, and may [refuse high-risk businesses](https://resend.com/legal/acceptable-use). Check each provider's rules on currency exchange before relying on it.
+**Email:** [Brevo](https://help.brevo.com/hc/en-us/articles/208580669) allows 300 a day free. [Resend](https://resend.com/docs/knowledge-base/account-quotas-and-limits) allows 100 a day, and may [stop high-risk businesses](https://resend.com/legal/acceptable-use). **Resend is the owner's choice.** Findings, limits and the spare provider: [SECURITY.md](SECURITY.md#8-email-verification-and-recovery).
 
 **Coolify is rejected:** [repeated critical advisories](https://github.com/coollabsio/coolify/security/advisories), and its panel has root on the server.
 

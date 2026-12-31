@@ -35,19 +35,21 @@ Financial and request `POST` calls require an `Idempotency-Key`. The server stor
 
 | Method and path | Purpose | PR |
 |---|---|---|
-| `GET /rates` | Public level only. The one response that may be cached publicly | 5 |
+| `POST /registrations`, `/registrations/resend` | Start with an email. Always the same answer | 2 |
+| `GET /rates` | Public level only, with the last update and whether it is too old. May be cached publicly | 5 |
+| `GET /support-links` | Active links for a language. May be cached publicly | 8 |
 | `GET /me/rates` | The signed-in customer's own rates. Never cached outside the browser | 5 |
 | `GET /content/{key}` | Published website text | 9 |
 | `GET /kyc`, `POST /kyc/submissions`, `POST /kyc/documents` | Status, requirements, upload | 6 |
 | `GET, POST /bank-accounts` | Own accounts and their status | 6 |
 | `GET /wallets`, `GET /wallets/{asset}/entries` | Available, reserved, total, history | 4 |
-| `POST /quotes` | Type, currencies and amount in. Rate, fee, total and expiry out | 7 |
+| `POST /quotes` | Type, currencies and amount in. Rate, commission, total and expiry out | 7 |
 | `POST /requests` | Accept a quote. Takes the quote ID and, where needed, own bank account or crypto address | 7 |
 | `GET /requests`, `GET /requests/{id}` | History, status, payment details, receipt | 7 |
 | `POST /requests/{id}/receipts`, `/accept-price`, `/cancel` | Upload proof, accept a new price, cancel | 7 |
 | `GET /notifications` | Notices on the site | 8 |
 
-One set of request endpoints serves all five services. The client never sends a rate, fee, total, price level, user ID or balance. Refusal codes are in [RATES-AND-TELEGRAM.md](RATES-AND-TELEGRAM.md#6-quotes).
+One set of request endpoints serves all five services. The client never sends a rate, commission, total, price level, user ID or balance. Refusal codes are in [RATES-AND-TELEGRAM.md](RATES-AND-TELEGRAM.md#6-quotes).
 
 ## 5. Admin endpoints
 
@@ -56,12 +58,14 @@ Under `/api/v1/admin`, served only to the admin address, with a permission for e
 | Path | Purpose |
 |---|---|
 | `/config/{kind}/{key}/drafts`, `/config/revisions/{id}/submit`, `/approve`, `/return`, `/restore` | One set of endpoints for every setting |
+| `/commissions/preview` | Rule used, reason and result around the threshold |
 | `/pauses` | Pause at once, or ask to resume |
-| `/rates/health`, `/prices/preview` | Sources. Price for a chosen customer, level and amount |
+| `/rates/health`, `/rates/refresh`, `/prices/preview` | Sources. Refresh now. Price for a chosen customer, level and amount |
 | `/customers`, `/{id}/price-level` | Customers and their price level |
 | `/requests`, `/requests/{id}/commands` | Queue, and **one** endpoint for every step: review, send payment details, settle, approve, reject, claim, record sent, uncertain, resolve, complete |
+| `/requests/{id}/claim`, `/release`, `/assign`, `/take-over` | Who is working on it |
 | `/kyc/cases`, `/bank-accounts`, `/documents/{id}` | Reviews. Every document view is recorded |
-| `/ledger/corrections` | Ask for a correction with reason and evidence. Another person approves it |
+| `/ledger/corrections` | Post a correction with reason, evidence and a fresh sign-in |
 | `/reports/{name}`, `/exports` | Reports and files |
 | `/notifications/destinations`, `/test`, `/deliveries`, `/channel/posts` | Telegram |
 | `/staff`, `/audit` | Roles, record |

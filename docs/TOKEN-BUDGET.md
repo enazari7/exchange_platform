@@ -6,13 +6,13 @@ How much Claude usage the project needs, what it would cost, and how to keep it 
 
 | Whole project, PR 1 to 17 | Optimistic | **Expected** | Conservative |
 |---|---|---|---|
-| Input, not cached | 28 K | **42 K** | 78 K |
-| Output, thinking included | 3.1 M | **4.5 M** | 8.2 M |
-| Cache read | 155 M | **330 M** | 801 M |
-| Cache write | 17 M | **31 M** | 69 M |
-| Total usage | 175 M | **366 M** | 878 M |
-| API-equivalent cost, all Opus 5.6 | $210 | **$390** | $860 |
-| With Sonnet 5.6 for ordinary work | $180 | **$330** | $730 |
+| Input, not cached | 30 K | **45 K** | 84 K |
+| Output, thinking included | 3.3 M | **4.8 M** | 8.7 M |
+| Cache read | 164 M | **351 M** | 853 M |
+| Cache write | 18 M | **33 M** | 73 M |
+| Total usage | 185 M | **388 M** | 934 M |
+| API-equivalent cost, all Opus 5.6 | $220 | **$410** | $910 |
+| With Sonnet 5.6 for ordinary work | $190 | **$350** | $780 |
 | Sessions | 17 | **25 to 30** | 40 to 50 |
 
 **These are estimates with wide error.** Expect them to be wrong by a third in either direction until PR 1 has been measured.
@@ -25,11 +25,11 @@ Phase 0 is the only real data. Read from the session's own usage records, up to 
 
 | Phase 0 | Input | Output | Cache read | Cache write | API-equivalent |
 |---|---|---|---|---|---|
-| Main sessions | 116 | 299,744 | 13.5 M | 1.4 M | $20 |
+| Main sessions | 149 | 352,946 | 18.1 M | 1.7 M | $25 |
 | Research subagents | 88 | 113,612 | 5.5 M | 2.0 M | $13 |
-| **Total** | 204 | 413,356 | 19.1 M | 3.4 M | **$34** |
+| **Total** | 237 | 466,558 | 23.7 M | 3.8 M | **$38** |
 
-- About $81 of cost for every million tokens written, everything included.
+- About $82 of cost for every million tokens written, everything included.
 - Thinking is counted inside output and cannot be separated in the records.
 - Most of the volume is text read again from the cache, at 5% of the normal input price.
 - Phase 0 was research and writing. Coding has more, smaller steps. That is why the ratios below are assumptions, not measurements.
@@ -54,35 +54,35 @@ Expected case, all on Opus 5.6:
 
 | Phase | Input | Output | Cache read | Cache write | Total | API-equivalent | Sessions |
 |---|---|---|---|---|---|---|---|
-| 1 First release | 23 K | 2.5 M | 181 M | 17 M | 201 M | $213 | 13 to 16 |
-| 2 All services | 7 K | 0.7 M | 54 M | 5.2 M | 60 M | $64 | 4 to 5 |
-| 3 Reports, administration | 6 K | 0.6 M | 44 M | 4.0 M | 49 M | $51 | 3 to 4 |
+| 1 First release | 25 K | 2.7 M | 200 M | 19 M | 221 M | $234 | 13 to 16 |
+| 2 All services | 7 K | 0.8 M | 55 M | 5.3 M | 62 M | $66 | 4 to 5 |
+| 3 Reports, administration | 6 K | 0.6 M | 45 M | 4.0 M | 49 M | $51 | 3 to 4 |
 | 4 Complete test system | 2 K | 0.2 M | 18 M | 1.4 M | 20 M | $20 | 2 |
 | 5 Pilot readiness, software | 4 K | 0.5 M | 33 M | 3.1 M | 37 M | $39 | 3 |
-| **Total** | 42 K | 4.5 M | 330 M | 31 M | 366 M | $386 | 25 to 30 |
+| **Total** | 45 K | 4.8 M | 351 M | 33 M | 388 M | $409 | 25 to 30 |
 
 Range by phase:
 
 | Phase | Optimistic | Expected | Conservative |
 |---|---|---|---|
-| 1 First release | 96 M, $117 | 201 M, $213 | 481 M, $469 |
-| 2 All services | 29 M, $35 | 60 M, $64 | 143 M, $140 |
-| 3 Reports, administration | 23 M, $27 | 49 M, $51 | 117 M, $113 |
+| 1 First release | 105 M, $127 | 221 M, $234 | 532 M, $518 |
+| 2 All services | 30 M, $36 | 62 M, $66 | 147 M, $144 |
+| 3 Reports, administration | 23 M, $27 | 49 M, $51 | 119 M, $115 |
 | 4 Complete test system | 8.9 M, $10 | 20 M, $20 | 48 M, $46 |
 | 5 Pilot readiness, software | 18 M, $21 | 37 M, $39 | 89 M, $87 |
-| **Total** | 175 M, $211 | 366 M, $386 | 878 M, $855 |
+| **Total** | 185 M, $222 | 388 M, $409 | 934 M, $909 |
 
 By milestone, expected case:
 
 | Milestone | Input | Output | Cache read | Cache write | Total | API-equivalent |
 |---|---|---|---|---|---|---|
 | A First running app | 3 K | 260 K | 20 M | 1.6 M | 21 M | $22 |
-| B First usable sandbox demonstration | 16 K | 1.8 M | 127 M | 12 M | 142 M | $151 |
-| C Complete first customer and admin flow, polished | 2 K | 180 K | 13 M | 1.1 M | 15 M | $15 |
+| B First usable sandbox demonstration | 18 K | 2.0 M | 146 M | 14 M | 162 M | $172 |
+| C Complete first customer and admin flow, polished | 2 K | 180 K | 14 M | 1.1 M | 15 M | $15 |
 | D Wallet and accounting core | 3 K | 290 K | 21 M | 2.1 M | 23 M | $25 |
-| E Conversion and withdrawal added | 3 K | 320 K | 24 M | 2.3 M | 26 M | $28 |
-| F Crypto purchase and delivery | 3 K | 290 K | 21 M | 2.1 M | 23 M | $25 |
-| G Reports and admin settings | 6 K | 600 K | 44 M | 4.0 M | 49 M | $51 |
+| E Conversion and withdrawal added | 3 K | 340 K | 24 M | 2.4 M | 27 M | $29 |
+| F Crypto purchase and delivery | 3 K | 290 K | 21 M | 2.1 M | 24 M | $25 |
+| G Reports and admin settings | 6 K | 600 K | 45 M | 4.0 M | 49 M | $51 |
 | H Feature-complete test system | 4 K | 370 K | 28 M | 2.2 M | 30 M | $31 |
 | I Pilot readiness, software part | 4 K | 460 K | 33 M | 3.1 M | 37 M | $39 |
 
@@ -90,18 +90,18 @@ Written tokens by activity, expected case:
 
 | Activity | Output tokens | Share |
 |---|---|---|
-| Planning and short research | 300 K | 7% |
-| Code | 1.1 M | 25% |
-| Finding and reading code | 340 K | 7% |
-| Tests | 740 K | 16% |
-| Debugging | 470 K | 10% |
-| Refactoring and self-review | 240 K | 5% |
-| Documents | 130 K | 3% |
-| Fixes after FIRST | 450 K | 10% |
-| Fixes after SECOND | 240 K | 5% |
-| Final regression | 130 K | 3% |
+| Planning and short research | 320 K | 7% |
+| Code | 1.2 M | 26% |
+| Finding and reading code | 360 K | 8% |
+| Tests | 790 K | 17% |
+| Debugging | 500 K | 11% |
+| Refactoring and self-review | 250 K | 5% |
+| Documents | 140 K | 3% |
+| Fixes after FIRST | 480 K | 10% |
+| Fixes after SECOND | 250 K | 5% |
+| Final regression | 140 K | 3% |
 | Review subagents | 320 K | 7% |
-| **Total** | 4.5 M | 100% |
+| **Total** | 4.8 M | 100% |
 
 The split is a planning assumption. Nothing is counted twice: subagents are their own line, and the fixes are not part of the build lines.
 
@@ -128,7 +128,7 @@ Main work is counted with 1-hour cache writes and subagents with 5-minute ones, 
 | Fixes after a review | The model that built it, same context rules | |
 | Translation checks, renaming, sorting log output | Haiku 5.5 | Very cheap |
 
-Using Sonnet for the ordinary pull requests brings the expected $390 to about **$330**.
+Using Sonnet for the ordinary pull requests brings the expected $410 to about **$350**.
 
 ## 6. Subscription or API
 

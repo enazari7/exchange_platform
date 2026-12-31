@@ -56,8 +56,8 @@ Country eligibility is **deny by default**. A country is opened only with a reco
 |---|---|---|
 | G1 | Start of building | Owner approves the baseline (D-16, D-18) |
 | G2 | Any public page or channel | Counsel clears the countries, languages and wording. Rate licences cover both surfaces |
-| G3 | Real personal data | Entity, privacy basis, retention schedule, trained reviewers, staff passkeys, malware scanning or an equivalent control, contract with any KYC provider |
-| G4 | Real money | Licence or written legal basis, bank account, written rule for the company's external crypto wallet, rules for holding customer money, manual KYC accepted by counsel, screening in use, outside security and ledger reviews closed, staffing for dual control, runbooks and restore drill |
+| G3 | Real personal data, first real customer | **Repository private** and its history scanned (D-20), entity, privacy basis, retention schedule, trained reviewers, staff passkeys, malware scanning or an equivalent control, contract with any KYC provider |
+| G4 | Real money | Licence or written legal basis, bank account, written rule for the company's external crypto wallet, rules for holding customer money, manual KYC accepted by counsel, screening in use, outside security and ledger reviews closed, written answer from counsel and bank on two-person approval (D-12), runbooks and restore drill |
 | GR | Live Iranian rate source or provider, or IRR in public | Written sanctions opinion (D-17), and written permission from the source |
 | G5 | General launch | Limited pilot with low limits, reconciled daily without unexplained differences |
 | GX | Iranian IP work of any kind | Written opinion from sanctions counsel and a separate entity |

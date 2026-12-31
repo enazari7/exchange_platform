@@ -39,6 +39,8 @@ Nothing here is built or paid for in v1. "Ready for it" says what v1 already doe
 | Automated KYC | Provider interface | D-6, volume |
 | Automatic bank settlement | Payment confirmation is one step with one interface | A bank that offers it |
 | Automatic conversion below a limit | One switch in the approval rule | Trust in prices |
+| Second approval | The rule exists and is off | Your decision, counsel, bank |
+| Live chat | Support button | Volume |
 | Advanced partner management | Price levels and special prices | Partners |
 | Partner API | Separate address, own rates | Contracts, security review |
 | Advanced reports | Clean ledger, read-only copy | Use |

@@ -2,7 +2,7 @@
 
 An online currency exchange office in English, Persian and Turkish. Customers buy, hold, convert and withdraw currencies, and buy crypto that is sent to their own wallet. Staff check every payment. The platform holds no crypto and no keys.
 
-**Status: Phase 0, planning, revision 3.** There is no application, no deployment and no live funds. The baseline awaits the FIRST review and Product Owner approval.
+**Status: Phase 0, planning, revision 3.** There is no application, no deployment and no live funds. The baseline awaits the FIRST review and Product Owner approval. The repository is public on purpose during development and becomes private before real customers.
 
 ## Start here
 
@@ -16,7 +16,7 @@ An online currency exchange office in English, Persian and Turkish. Customers bu
 
 ## Baseline
 
-**Product:** [Requirements](docs/PRD.md) · [Workflows](docs/WORKFLOWS.md) · [Rates, price levels and Telegram](docs/RATES-AND-TELEGRAM.md) · [KYC and bank accounts](docs/KYC.md) · [Administrator configuration](docs/ADMIN-CONFIGURATION.md) · [Reports](docs/REPORTING.md) · [UI and UX](docs/UI-UX.md)
+**Product:** [Requirements](docs/PRD.md) · [Workflows](docs/WORKFLOWS.md) · [Rates, price levels and Telegram](docs/RATES-AND-TELEGRAM.md) · [Commissions](docs/COMMISSIONS.md) · [KYC and bank accounts](docs/KYC.md) · [Administrator configuration](docs/ADMIN-CONFIGURATION.md) · [Reports](docs/REPORTING.md) · [UI and UX](docs/UI-UX.md)
 
 **Technical:** [Architecture](docs/ARCHITECTURE.md) · [Data model](docs/DATABASE.md) · [API](docs/API.md) · [Security](docs/SECURITY.md) · [Testing](docs/TESTING.md)
 

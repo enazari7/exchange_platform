@@ -14,15 +14,16 @@ This describes the model. It is not a migration.
 | Rates and prices | `rate_observations`, `rate_snapshots`, `price_levels`, `customer_price_level` (with history) | 5 |
 | KYC | `kyc_cases`, `kyc_documents`, `kyc_decisions`, `document_views` | 6 |
 | Customer accounts | `customer_bank_accounts`, `bank_account_checks` | 6 |
-| Requests | `quotes`, `requests`, `request_events`, `approvals`, `payment_instructions`, `receipts`, `settlements` | 7 |
+| Requests | `quotes`, `requests`, `request_claims`, `request_commissions`, `request_events`, `approvals`, `payment_instructions`, `receipts`, `settlements` | 7 |
 | Payouts | `payouts` for withdrawals and crypto, with claim, reference and proof | 10, 11 |
+| Email | `email_deliveries` (template, state, attempts, no content) | 2 |
 | Telegram | `notification_destinations`, `notification_deliveries`, `channel_posts` | 8, 12 |
 | Reports | `bank_balances`, `reconciliation_items`, `expenses`, `stock_lots`, `profit_rules` | 13 |
 | Compliance | `screening_results`, `monitoring_alerts` | 16 |
 
-Currencies, pairs, sources, price rules, fees, limits, schedules, templates, KYC rules, account field lists, FAQ and banners are kinds of `config_revisions`. There is no separate settings table to keep in step.
+Currencies, pairs, sources, price rules, commission rules, market calendars, refresh schedules, approval rules, support links, limits, templates, KYC rules, account field lists, FAQ and banners are kinds of `config_revisions`. There is no separate settings table to keep in step.
 
-**A request stores its price evidence:** source, market, reference buy and sell, snapshot number, price level, rule version, adjustments, fees, price at submission, final price, expiry and settlement price.
+**A request stores its price evidence:** source, market, reference buy and sell, snapshot number, price level, rule version, adjustments, price at submission, final price, expiry and settlement price. Its commission is one row in `request_commissions` with the [fields listed there](COMMISSIONS.md#7-charged-once), also when it is zero.
 
 Identity credentials live in Keycloak's own database. Files live on the encrypted volume. The database keeps a random file name, a checksum and the encryption key reference. Bank account numbers are encrypted, with only the last digits readable in lists.
 
@@ -31,7 +32,7 @@ Identity credentials live in Keycloak's own database. Files live on the encrypte
 | Table | Key rules |
 |---|---|
 | `assets` | Decimals never change once used. IRR has none and is stored in rial |
-| `ledger_accounts` | One owner, one asset, one purpose: customer available, customer reserved, company bank, currency position, fee income, expense, rounding, unmatched money |
+| `ledger_accounts` | One owner, one asset, one purpose: customer available, customer reserved, company bank, currency position, commission income, expense, rounding, unmatched money |
 | `ledger_journals` | One event, unique key per request and step, immutable |
 | `ledger_entries` | Sum per journal and asset is zero, checked at commit |
 | `ledger_balances` | Written only by the posting function |
@@ -49,11 +50,14 @@ There are **no** tables for crypto balances, deposit addresses or keys.
 | A wallet is credited once per request | Unique journal key on request and step, plus the request lock |
 | One bank payment settles one request | Unique company account and bank reference. Near duplicates go to a person |
 | A receipt is not used twice | Unique file checksum, warning to staff |
-| One person sends a payout | Unique active claim per request, taken under a row lock |
+| One person sends a payout | One active payout per request, taken under a row lock. It has no expiry |
+| Two people do not work on one request | One active claim per request, with expiry. A claim never replaces the other rules |
+| Commission is charged once | One commission row per request, posted in the settlement journal |
+| One commission rule per case | No two active rules for the same service, person, currency and time |
 | A transaction serves one request | Unique network and transaction reference |
 | Terms never change after acceptance | Columns not updatable by the application role |
 | Approval matches what was seen | Stored fingerprint of the terms |
-| No approving your own change | Check that approver differs from author |
+| Second approval, where switched on | Check that the two people differ |
 | Published settings and snapshots never change | No update right on those rows, except the state column of revisions |
 | One post per channel and slot | Unique destination and slot |
 

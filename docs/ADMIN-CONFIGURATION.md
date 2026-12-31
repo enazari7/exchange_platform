@@ -10,15 +10,15 @@ Every setting is a **configuration revision**: a versioned document of a known t
 stateDiagram-v2
   [*] --> draft
   draft --> draft: edit, preview
-  draft --> published: low risk, one person
-  draft --> waiting: high risk
+  draft --> published: preview, confirm
+  draft --> waiting: only if second approval is on
   waiting --> published: second person approves
   waiting --> draft: sent back
   published --> replaced: newer version published
   replaced --> draft: restored as a new draft
 ```
 
-- A published version never changes. Restoring an old one creates a new draft, which follows the same approval.
+- A published version never changes. Restoring an old one creates a new draft, which is published in the same way.
 - The same schema checks the form, the API and any import.
 - Quotes, posts and KYC cases store the version they used.
 - Publishing and its audit record happen in one transaction. The change takes effect within seconds, with no redeployment.
@@ -28,12 +28,12 @@ stateDiagram-v2
 
 | Risk | Settings | To publish |
 |---|---|---|
-| Low | Website text, FAQ, service descriptions, banners, translations, alert recipients for non-critical events | One person with that permission, after preview |
-| High | Currencies, pairs, sources, price levels, special prices, fees, limits, manual prices, **company bank accounts and payment instructions**, approval limits, channels, schedules, post templates, KYC and bank account rules, retention, critical alert recipients, branding, customer message templates | A second person |
-| Owner | Staff roles, approval rules | The owner, with fresh sign-in |
-| Emergency | Pause a pair, service or channel | **Any one** authorised person, at once. Resuming needs two |
+| Low | Website text, FAQ, service descriptions, banners, translations, **support and social links**, alert recipients for non-critical events | One person with that permission, after preview |
+| High | Currencies, pairs, sources, price levels, special prices, **commission rules**, market hours, refresh schedules, limits, manual prices, **company bank accounts and payment instructions**, claim times, channels, schedules, post templates, KYC and bank account rules, retention, critical alert recipients, branding, customer message and email templates | One person with that permission, after preview, with a fresh sign-in. Company accounts also alert all owners |
+| Owner | Staff roles, approval rules | An owner, with a fresh sign-in |
+| Emergency | Pause a pair, service or channel | **Any one** authorised person, at once. Resuming needs a fresh sign-in |
 
-Permissions exist **before** any setting can be changed: sign-in is PR 2, approvals are PR 3, prices are PR 5. There is no "approve my own change" switch, even in the sandbox. The demo uses two test staff accounts.
+Permissions exist **before** any setting can be changed: sign-in is PR 2, settings are PR 3, prices are PR 5. Second approval exists as an [approval rule](WORKFLOWS.md#8-who-may-do-what) per action and starts switched off (D-23).
 
 ## 3. Screens
 
@@ -42,16 +42,20 @@ Permissions exist **before** any setting can be changed: sign-in is PR 2, approv
 | Company bank accounts | Add an account with bank, country, currency, holder and identifiers. Switch receiving and paying on or off. Set daily and monthly limits, instructions per language and internal notes. See history | 3 |
 | Currencies and pairs | Add, activate, set decimals, units, limits and payment window | 3, 5 |
 | Rate sources | Choose main and fallback sources, age and change limits, manual price | 5 |
+| Market hours and refresh | Calendar, holidays, both intervals, overrides, refresh now, suspend until a time | 5 |
 | Price levels | Create, rename, set default, set rules per pair, special customer prices, preview | 5 |
+| Commissions | Rules by service, customer, level, pair and currency. Threshold, percent, fixed, minimum, maximum, exemptions, on and off, preview around the threshold. [Rules](COMMISSIONS.md) | 5 |
 | Customers | Search, change price level, block, see history | 5, 6 |
 | KYC and bank account rules | Fields and documents per country, reasons, instructions | 6 |
-| Requests | Work queues, assign, approve, investigate | 7, 10, 11 |
-| Approval limits | Amount per currency where a second person is needed | 7 |
+| Requests | Work queues, take, assign, release, approve, investigate | 7, 10, 11 |
+| Approval rules | One or two people per action, and from which amount. Time after which a claim ends | 3, 7 |
+| Support and social button | Items with name, icon, link, WhatsApp number, Telegram name, first message, order, languages, hours, placement, on and off. [Rules](UI-UX.md#9-support-and-social-button) | 8 |
+| Emails | Logo, colours, sender name, footer and texts per language, preview, test to own address. Links and expiry are fixed | 8 |
 | Alerts | Recipient, categories, severity, test button, delivery history | 8 |
 | Channel posts | Channel, level, language, times, time zone, pairs, template, preview, publish now, pause, history | 12 |
 | Reports | Filters, periods, export, bank balances, expenses | 9, 13 |
 | Website content | Home text, services, FAQ, announcements, per language, with preview | 14. Seeded text before that |
-| Customer messages | Email and site notices per language | 14 |
+| Customer messages | Site notices per language | 14 |
 | Languages | Change texts, see missing ones | 14 |
 | Branding | Logo, accent choices that pass contrast checks, contact details | 14 |
 | Roles | Fixed groups from PR 2. Custom roles | 14 |

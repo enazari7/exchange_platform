@@ -7,11 +7,14 @@ Controls match the value at risk. Money, sign-in, permissions and personal docum
 | Threat | Controls | From PR |
 |---|---|---|
 | Web server taken over | It holds no secrets and has no database access. The API checks every request. Critical patches within 48 hours | 1 |
-| Customer account stolen | Verified email, optional second factor, **required** before real money. Alerts on security changes. New bank account waits before a payout | 2, 6 |
+| Customer account stolen | Verified email required, second factor offered. Alerts on security changes. Whether real payouts require a second factor is decided before the pilot. New bank account waits before a payout | 2, 6 |
 | Staff account stolen | Separate realm and address, required second factor, short sessions, network restriction. Passkeys before real personal data | 2, 16 |
-| Dishonest or mistaken administrator | Second person above a limit, never your own work, history, audit copied off the server | 3 |
-| Settings used to bypass rules | Schemas and hard limits in code. No SQL, scripts or web addresses. Settings cannot switch off approval or audit | 3 |
-| Company bank account swapped | Second person, alert to all owners, and the customer's payment page shows only the version that was approved | 3 |
+| Dishonest or mistaken administrator | Narrow roles, fresh sign-in, claims, alerts to owners, history, audit copied off the server. Second approval ready to switch on. [Section 9](#9-one-person-operation) | 3 |
+| Settings used to bypass rules | Schemas and hard limits in code. No SQL, scripts or web addresses. Settings cannot switch off claims, fresh sign-in or audit | 3 |
+| Registered emails discovered, links stolen or guessed | Neutral answers, single-use expiring links, limits. [Section 8](#8-email-verification-and-recovery) | 2 |
+| Harmful support link | Fixed link types, https only, no outside scripts | 8 |
+| Secrets in the public repository | Scan before commit and in CI, sample data only, server details kept outside | 1 |
+| Company bank account swapped | Fresh sign-in, reason, alert to all owners at once. Payment details already sent keep the old version | 3 |
 | Wallet credited twice, also from two channels | One command service, request lock, unique ledger key | 4, 7 |
 | Two requests spend the same money | Reservation under lock, database refuses a negative balance | 4 |
 | Forged receipt | A receipt is never proof. Staff record what the bank shows. Each bank reference works once | 7 |
@@ -20,7 +23,7 @@ Controls match the value at risk. Money, sign-in, permissions and personal docum
 | Partner prices leak | Separate address for own rates, no shared cache, channel linked to a level | 5, 12 |
 | Customers trade against us between levels | Check before publishing: lowest sell above highest buy | 5 |
 | Manipulated or stale price | Same-market second source, change limit, maximum age | 5 |
-| Payout or crypto sent twice | Claim before sending, uncertain state, second person | 10, 11 |
+| Payout or crypto sent twice | Claim before sending that never expires, one active payout in the database, uncertain state | 10, 11 |
 | Address swapped by malware on the staff computer | Compare address on the wallet device, the platform and the explorer. Test transfer for large amounts | Before pilot |
 | Hostile upload | Content check, re-encoding, limits, no direct links | 6 |
 | Identity documents leaked | Encrypted per file, viewing by open case only, recorded and watermarked, automatic deletion | 6, 16 |
@@ -32,15 +35,15 @@ Controls match the value at risk. Money, sign-in, permissions and personal docum
 
 | Role | Can | Cannot |
 |---|---|---|
-| Owner | Roles, approval limits, everything an approver can | Approve own change |
-| Administrator | Draft and approve settings, prices, company accounts | Change roles. Approve own change |
-| Operations | Review requests, send payment details, settle below the limit, claim and send payouts | Approve a payout they send |
-| Finance | Approve above the limit, approve payouts, corrections, bank check, reports | Send payouts |
+| Owner | Roles, approval rules, everything below | Change their own role |
+| Administrator | Settings, prices, commissions, company accounts, all request work | Change roles. Correct the ledger |
+| Operations | Review requests, send payment details, settle, approve and send payouts | Change settings. Correct the ledger |
+| Finance | Request work, corrections, bank check, reports | Change settings |
 | KYC reviewer | Decide identity and bank account cases, see documents | See finance or settings |
 | Content editor | Text, FAQ, announcements | Anything else |
 | Auditor | Read everything except documents | Change anything |
 
-One person may hold several roles in a small team. The rule "not your own" applies to the **person**, not the role. Who needs a second person: [table](WORKFLOWS.md#8-who-may-do-what).
+One person may hold several roles in a small team. What each action needs: [table](WORKFLOWS.md#8-who-may-do-what). If second approval is switched on, it counts **people**, not roles.
 
 ## 3. Secrets and files
 
@@ -54,7 +57,7 @@ Synthetic data only. The ledger is real, the money is not, and every page says s
 
 ## 5. Pause
 
-Any one authorised person can pause a pair, a service, the channel or everything. Resuming needs two.
+Any one authorised person can pause a pair, a service, the channel or everything. Resuming needs a fresh sign-in.
 
 ## 6. Servers
 
@@ -67,8 +70,62 @@ Any one authorised person can pause a pair, a service, the channel or everything
 
 1. Outside security test of website, API and admin. Critical and high findings fixed and tested again.
 2. Ledger reviewed by an accountant and an engineer.
-3. Written rule for the company's external wallet: who holds access, second approval, limits, allowed addresses, daily check, lost device.
+3. Written rule for the company's external wallet: who holds access, limits, allowed addresses, daily check, lost device.
 4. Runbooks: suspected theft, wrong payment, payment recalled by the bank, uncertain transfer, data leak, lost server, leaked token.
 5. Threat model kept up to date with each critical pull request.
 
+6. Repository private, after a scan of its whole history (D-20).
+7. Written answer on two-person approval (D-12).
+
 AI review does not replace points 1 and 2.
+
+## 8. Email, verification and recovery
+
+**Keycloak keeps the passwords, tokens and links. We write no token code.** An account can do nothing until its email is verified. The API checks this too.
+
+| Flow | How |
+|---|---|
+| Registration | The customer enters an email on our page. The answer is always "check your email". A job then creates the account and asks Keycloak for one link that verifies the address **and** sets the password. A known address gets "you already have an account" instead |
+| Send again | Same neutral answer, with a waiting time |
+| Forgotten password | Keycloak's own flow. Same answer for known and unknown addresses |
+| New email address | Recent sign-in required, link to the **new** address, notice to the old one. The old address works until the link is used |
+| Notices | Password, second factor, email, bank account changed, account locked |
+
+**Why not Keycloak's own registration page:** it tells a visitor that an email is already registered. Its plain verification link can also be opened again until it expires. The combined link above works once ([source, 26.8.4](https://github.com/keycloak/keycloak/blob/26.8.4/services/src/main/java/org/keycloak/authentication/actiontoken/execactions/ExecuteActionsActionTokenHandler.java)).
+
+- **Expiry, suggested:** 60 minutes for registration, 30 minutes for a reset.
+- **Limits:** Keycloak has a waiting time between emails to one address. A limit per network address is added at the proxy or API in PR 2.
+- **To prove in PR 2:** an older unused link stops working after a newer one was used. If Keycloak does not do this, the shorter expiry applies.
+- **Second factor:** required for staff, offered to customers.
+
+### Sending with Resend
+
+One simple route: both Keycloak and the API send through **SMTP** ([settings](https://resend.com/docs/send-with-smtp)). Changing the provider means changing four values. No Resend code is needed.
+
+| Point | Finding, 2026-12-31 |
+|---|---|
+| Free plan | [100 emails a day, 3,000 a month, 3 domains](https://resend.com/docs/knowledge-base/account-quotas-and-limits), 10 requests a second. Paid from [$20 a month for 50,000](https://resend.com/pricing) |
+| At the limit | The email is **refused, not queued**. We count sends, alert at 70 a day, and hold less urgent notices back so that sign-in emails still go out |
+| Commercial use | We found no rule against it on the free plan. The free plan [can change without notice](https://resend.com/legal/terms-of-service) |
+| Our business | Currency exchange is not named as forbidden, but Resend may stop any business it finds ["high risk"](https://resend.com/legal/acceptable-use) and gives no approval in advance. **A second SMTP provider is prepared**, Brevo or Amazon SES |
+| Bounces | Must stay under 4% |
+
+- **Domain:** a sending subdomain with SPF and DKIM. DMARC starts at `p=none` and moves to `quarantine` after a check.
+- **Open and click tracking stay off.** Tracking would rewrite the security links.
+- Resend can see the emails, links included. Hence short expiry, a protected Resend account, and no bank details, amounts or documents in any email.
+- **Texts:** English, Persian and Turkish. Administrators change logo, colours and wording. The link, its expiry and the security sentence are part of the template and cannot be removed.
+- **Development and tests** use a local mail catcher. Nothing leaves the server.
+
+## 9. One-person operation
+
+The owner chose this for the first operating model (D-23). It is workable for a sandbox. These risks remain:
+
+| Risk | What reduces it | What does not solve it |
+|---|---|---|
+| One person credits a wallet without money | Bank reference required, daily bank check, owner alert on corrections | Prevention. It is found afterwards |
+| One person sends a payout to a false account | Only verified accounts, waiting time for new ones, bank's own limits | The same person may have approved the account |
+| A stolen staff session | Second factor, fresh sign-in, short sessions | Malware on that computer |
+| A typing mistake | Preview, change warnings, limits | Nobody else looks |
+| An owner works alone | Audit copied off the server, monthly look by an outsider | The owner controls the server |
+
+**Before real money:** counsel and the bank must say whether two people are required for some actions. We recommend switching it on for large payouts, company accounts and ledger corrections, and setting two-person approval in the bank itself, where the money really moves.

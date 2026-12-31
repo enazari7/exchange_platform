@@ -10,6 +10,8 @@ One design, two themes, three languages. It combines Concept A, Night Desk, with
 |---|---|
 | ![Home, dark](screens/home-en-dark.png) | ![Home, light](screens/home-en-light.png) |
 
+The round button opens [support and social links](../UI-UX.md#9-support-and-social-button). It is shown open here. It normally starts closed.
+
 Persian: [dark](screens/home-fa-dark.png), [light](screens/home-fa-light.png). Turkish: [light](screens/home-tr-light.png).
 
 ## Customer
@@ -48,6 +50,11 @@ Persian: [home](screens/customer-fa-light.png), [payment details](screens/pay-fa
 |---|---|
 | ![Price levels, dark](screens/tiers-en-dark.png) | ![Price levels, light](screens/tiers-en-light.png) |
 
+### Commissions
+| Dark | Light |
+|---|---|
+| ![Commissions, dark](screens/comm-en-dark.png) | ![Commissions, light](screens/comm-en-light.png) |
+
 ### Reports
 | Dark | Light |
 |---|---|
@@ -73,7 +80,7 @@ Persian: [home](screens/customer-fa-light.png), [payment details](screens/pay-fa
 |---|---|
 | ![Verification, dark](screens/kyc-en-dark.png) | ![Verification, light](screens/kyc-en-light.png) |
 
-Persian: [overview](screens/admin-fa-dark.png), [settlement](screens/settle-fa-light.png), [price levels](screens/tiers-fa-dark.png), [reports](screens/reports-fa-light.png), [crypto delivery](screens/request-fa-light.png), [rate editor](screens/pair-fa-dark.png), [channel](screens/channel-fa-dark.png), [verification](screens/kyc-fa-light.png).
+Persian: [overview](screens/admin-fa-dark.png), [settlement](screens/settle-fa-light.png), [price levels](screens/tiers-fa-dark.png), [commissions](screens/comm-fa-light.png), [reports](screens/reports-fa-light.png), [crypto delivery](screens/request-fa-light.png), [rate editor](screens/pair-fa-dark.png), [channel](screens/channel-fa-dark.png), [verification](screens/kyc-fa-light.png).
 
 ## Mobile and tablet
 
@@ -81,7 +88,7 @@ Persian: [overview](screens/admin-fa-dark.png), [settlement](screens/settle-fa-l
 ![Mobile, light, three languages](screens/mobile-light.png)
 ![Tablet](screens/tablet.png)
 
-Not drawn: conversion, withdrawal, bank account and company account forms. They use the same request, receipt and form patterns shown here.
+Not drawn: registration and email pages, support link and email editors, conversion, withdrawal, bank account and company account forms. They use the same request, receipt and form patterns shown here.
 
 ## Changes to the suggested palette
 

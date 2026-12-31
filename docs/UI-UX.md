@@ -4,7 +4,7 @@
 
 ## 1. Rules
 
-- **Full price first.** Rate, fee and total are visible before anything is sent.
+- **Full price first.** Rate, commission and total are visible, also when the commission is zero, before anything is sent.
 - **Orange means "do this".** One main action per panel. Never used for status.
 - **Status has an icon and words**, not only a colour.
 - **Say what happens next** and who does it.
@@ -56,7 +56,8 @@ IBM Plex Sans for Latin, Vazirmatn for Persian, both open licences and self-host
 | | Bank accounts, verification, activity, receipts, notices, settings, security | 2 to 9 |
 | Admin | Overview with work queues, requests, customers, KYC, bank account checks | 6, 7 |
 | | Currencies and rates, price levels, company accounts, staff, audit | 2 to 5 |
-| | Alerts, reports, channel posts, content, languages, branding | 8 to 14 |
+| | Commissions | 5 |
+| | Alerts, support links, emails, reports, channel posts, content, languages, branding | 8 to 14 |
 
 ## 6. Key screens
 
@@ -64,6 +65,7 @@ IBM Plex Sans for Latin, Vazirmatn for Persian, both open licences and self-host
 - **Payment details:** the exact amount and reference are the largest things on the page. It says how long the price holds, whose account must pay, and that a receipt is not yet a credit.
 - **Settlement:** staff enter what the bank shows beside the customer's receipt. Three buttons: "Money arrived, credit wallet", "Amount is different", "I am not sure".
 - **Price levels:** all levels in one table with the final prices, the safety check in words, a preview for a chosen customer, and the order in which rules apply.
+- **Commissions:** all rules in one table, services without a rule, and a preview just below, at and above the threshold.
 - **Rate editor:** settings on one side, each calculation step on the other. History below.
 - **Payout and crypto delivery:** progress with names, locked address, one input, two buttons: "Record as sent" and "I am not sure it was sent".
 - **Reports:** period, filters, one table per currency. Profit says that it is not available yet.
@@ -77,3 +79,22 @@ WCAG 2.2 AA. Text 4.5:1, borders 3:1, targets 44 px, visible focus, full keyboar
 ## 8. Components
 
 shadcn/ui, shadcn-admin-kit for admin lists and forms, React Hook Form, next-themes. A chart library only when a chart is needed.
+
+## 9. Support and social button
+
+One round button in the lower corner opens a short list. Built by us, about one small component. No chat system, no outside script, no cost.
+
+| Item | Link we create |
+|---|---|
+| WhatsApp | `https://wa.me/` + number, with the first message |
+| Telegram support | `https://t.me/` + name, with the first message |
+| Telegram rate channel | `https://t.me/` + channel |
+| Instagram | `https://instagram.com/` + name |
+| Other | An `https:`, `mailto:` or `tel:` address |
+
+- **Administrators set** name, icon from a fixed set, link or number, first message, order, languages, hours with time zone, placement (public site, customer area, left or right), on and off. All without a release.
+- **Safe links:** known types are built from a checked number or name. Other schemes are refused. Links open in a new tab without passing on where the visitor came from.
+- **Outside hours** an item shows when support is back, or is hidden, as set.
+- **Privacy:** the first message never contains names, amounts or request numbers. The list says that staff never ask for a password or code.
+- **Layout:** right corner in English and Turkish, left in Persian. On phones it sits above the bottom bar and never covers the main button. It is hidden on payment and confirmation steps.
+- Keyboard, screen reader and Escape work. With no active item the button does not appear.

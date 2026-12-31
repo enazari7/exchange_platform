@@ -5,12 +5,12 @@
 | Author | Claude Code |
 | Date | 2026-12-31 |
 | Based on commit | `eccea98e7416448020fb3daba70fffa116ac305f` |
-| Input | Product Owner's final consolidated requirements of 2026-12-31 |
+| Input | Product Owner's final consolidated requirements of 2026-12-31, then the operational refinements ([section 8](#8-operational-refinements)) |
 | Pull request | [enazari7/exchange_platform#1](https://github.com/enazari7/exchange_platform/pull/1) |
 
 ## 1. Verdict
 
-**The baseline is ready for the FIRST review.** Building can start after D-16, D-18 and D-20 are answered. The project is now an online exchange office, not a trading platform. Everything was planned again from that model.
+**The baseline is ready for the FIRST review.** Building can start after D-16 and D-18 are answered. The project is now an online exchange office, not a trading platform. Everything was planned again from that model.
 
 ## 2. Your fourteen questions
 
@@ -21,34 +21,34 @@
 Keycloak for sign-in, and shadcn-admin-kit for about 25 admin lists and forms. After them pg-boss, next-intl, grammY and ExcelJS. No ready-made exchange or accounting product fits. [Matrix](../PLATFORM-EVALUATION.md#1-build-or-reuse-by-module)
 
 **3. Earliest realistic working release?**
-A useful sandbox on **Day 10**, the finished first release on **Day 11**. Day 5 if every review comes back within hours. Day 32 if reviews are slow and need two rounds.
+A useful sandbox on **Day 10**, the finished first release on **Day 12**. Day 5 if every review comes back within hours. Day 34 if reviews are slow and need two rounds.
 
 **4. What exists within ten days?**
 Registration, manual KYC, bank accounts, wallets on the real ledger with test money, price levels, and a purchase from request to one single credit, with Telegram alerts, in three languages and both themes. [List](../DELIVERY-PLAN.md#3-the-first-ten-days)
 
 **5. How long for the complete workflow?**
-All five customer services on **Day 14**. Feature-complete test system on **Day 17**, between 7 and 48.
+All five customer services on **Day 15**. Feature-complete test system on **Day 18**, between 8 and 51.
 
 **6. How long is each phase, with both reviews?**
-Expected finish: phase 1 Day 11, phase 2 Day 14, phase 3 Day 16, phase 4 Day 17, phase 5 Day 19. [Table](../DELIVERY-PLAN.md#per-phase-expected-case)
+Expected finish: phase 1 Day 12, phase 2 Day 15, phase 3 Day 17, phase 4 Day 18, phase 5 Day 20. [Table](../DELIVERY-PLAN.md#per-phase-expected-case)
 
 **7. How many pull requests are needed?**
 17. Ten are critical and stay alone.
 
 **8. How many tokens?**
-About 366 million in total, of which 4.5 million are written. Most of the rest is cached text read again. [By phase](../TOKEN-BUDGET.md#4-usage-by-phase)
+About 388 million in total, of which 4.8 million are written. Most of the rest is cached text read again. [By phase](../TOKEN-BUDGET.md#4-usage-by-phase)
 
 **9. What would that cost at API prices?**
-About **$390**, between $210 and $860. About $330 if Sonnet does the ordinary work.
+About **$410**, between $220 and $910. About $350 if Sonnet does the ordinary work.
 
 **10. Does it fit a Claude subscription?**
 Probably with Max. It cannot be proven, because the limits are not published in tokens. We need the plan name and the weekly usage bar before and after PR 1.
 
 **11. What must be paid monthly?**
-$0 to $2 while building. $0 to about $55 for a small live operation, plus $0.20 to $0.33 for each new customer who is screened or checked automatically. Licence, legal and outside tests are separate and have no number yet.
+$0 to $2 while building. $0 to about $75 for a small live operation, plus $0.20 to $0.33 for each new customer who is screened or checked automatically. Licence, legal and outside tests are separate and have no number yet.
 
 **12. Which decisions are needed first?**
-D-16 baseline, D-18 server and daily contact, D-20 private repository. D-21 price policy and D-23 second person can start on the recommended values. [Register](../DECISIONS.md#2-needed-before-implementation-starts)
+D-16 baseline and D-18 server and daily contact. D-21 price policy can start on the recommended values. D-20 and D-23 are decided. [Register](../DECISIONS.md#2-needed-before-implementation-starts)
 
 **13. What are the biggest blockers?**
 For the software: waiting for reviews. For launch: licence, rules for holding customer money, and sanctions questions around rial and Iranian sources. For automatic market prices: no written permission yet from any preferred source.
@@ -65,7 +65,7 @@ Build one complete path first, purchase to credited wallet, and add the other se
 | tgju.org display page | Third source | A screen for shops. Its terms forbid use of prices without a written agreement | Ask only if the others fail |
 | Rial wallets with crypto purchase | In v1 | In November 2026 the US sanctioned eight firms for a similar mix | Build with test data. Off in public until counsel agrees |
 | Telegram approval | Later | Needs linked identities and one-time buttons | Same service from the start, own review later |
-| Two people for everything | Earlier plan | Too slow for an exchange office | Second person above a limit (D-23) |
+| One administrator is enough | D-23, decided | Works for a sandbox. A mistake or fraud is found afterwards, not prevented | Second approval for large payouts, company accounts and corrections before the pilot. Ask counsel and bank |
 
 ## 4. What changed since revision 2
 
@@ -110,4 +110,27 @@ Read directly: AlanChand API page, TGJU terms, the public pages of istanbulexcha
 | 21 Security and testing | [SECURITY](../SECURITY.md), [TESTING](../TESTING.md), [COMPLIANCE](../COMPLIANCE.md) |
 | 23 Decisions | [DECISIONS](../DECISIONS.md) |
 
-New files: `WORKFLOWS.md`, `REPORTING.md`, `TOKEN-BUDGET.md`, this report and twelve screens. Unchanged: `AGENTS.md`, `CLAUDE.md`, `REVIEW.md`, `CLAUDE-REVIEW-BRIEF.md`.
+New files: `COMMISSIONS.md`, `WORKFLOWS.md`, `REPORTING.md`, `TOKEN-BUDGET.md`, this report and fifteen screens. Unchanged: `AGENTS.md`, `CLAUDE.md`, `REVIEW.md`, `CLAUDE-REVIEW-BRIEF.md`.
+
+## 8. Operational refinements
+
+Added after commit `984bb025f9e0222ae1f601823e44ecd4a9f469cb`. The architecture and the 17 pull requests stay.
+
+| Subject | Result | Where |
+|---|---|---|
+| Repository, D-20 | Public now, private before the first real customer | [Gates](../COMPLIANCE.md#4-gates) |
+| Approval, D-23 | One authorised person. Claims, fresh sign-in, one payout. Second approval built in, switched off | [Rules](../WORKFLOWS.md#8-who-may-do-what), [remaining risks](../SECURITY.md#9-one-person-operation) |
+| Commission | Threshold rules, one rule at a time, free at the threshold | [COMMISSIONS](../COMMISSIONS.md) |
+| Rate refresh | Market calendar, 15 and 60 minutes, four separate clocks | [Schedules](../RATES-AND-TELEGRAM.md#refresh-schedules) |
+| Email | Keycloak links, Resend by SMTP, three languages | [Email](../SECURITY.md#8-email-verification-and-recovery) |
+| Support button | Own small component, safe links only | [Button](../UI-UX.md#9-support-and-social-button) |
+| Reports | Margin, commission, free transactions, exemptions and bank costs apart | [Reports](../REPORTING.md#2-reports) |
+| Time and cost | About 4 hours, 23 million tokens, $23 and one day more | [Plan](../DELIVERY-PLAN.md#1-summary-expected-case) |
+
+**What the reviewers should know**
+
+1. **Keycloak's own registration page reveals registered addresses.** We use a neutral page and Keycloak's combined link, which works once. Read in the source of version 26.8.4, not yet run.
+2. **Resend refuses emails above 100 a day** and gives no approval in advance for our kind of business. A spare provider is prepared.
+3. **Just below a threshold a customer pays more for less.** The calculator says so.
+4. **The sample purchase of 1,000 USD is now free of commission**, so its total changed from 43,870 to 43,770 TRY in all documents and screens.
+5. **Slower refresh means more price risk** between two updates. Margins must cover it.

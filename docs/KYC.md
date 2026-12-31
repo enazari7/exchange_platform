@@ -47,9 +47,9 @@ Per country and per level, in forms:
 - Limits per level: per request, per day and per month.
 - Correction and rejection reasons and instructions, in three languages.
 - Document expiry reminders and retention periods.
-- Whether approval at this level needs one reviewer or two.
+- Whether approval at this level needs one reviewer or two. One is the default.
 
-Changes follow the approval rules in [ADMIN-CONFIGURATION.md](ADMIN-CONFIGURATION.md). A case keeps the rule version it started with. Asking for fewer checks always needs a second approver.
+Changes follow the approval rules in [ADMIN-CONFIGURATION.md](ADMIN-CONFIGURATION.md). A case keeps the rule version it started with. Asking for fewer checks needs a fresh sign-in and a reason, and alerts the owners.
 
 ## 4. Reviewer screen
 

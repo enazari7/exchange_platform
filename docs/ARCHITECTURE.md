@@ -34,6 +34,7 @@ flowchart LR
   WK --> PG
   WK --> R[Rate sources]
   WK --> T[Telegram, email]
+  KC --> T
   OP[Staff] -.->|bank transfers and crypto, outside the platform| X[Bank, external wallet]
 ```
 
@@ -55,6 +56,7 @@ The containers are Caddy (which also serves the static admin files), web, API, w
 | Excel export | ExcelJS on the server | Mature. Last release December 2024, so it stays behind one small module |
 | Interface | shadcn/ui, Tailwind, next-intl, next-themes | RTL and both themes |
 | Telegram | grammY | Small library |
+| Email | SMTP, first provider Resend | One route for Keycloak and the API. Replaceable by settings |
 | Files | Encrypted volume behind a storage interface | MinIO's repository is [archived](https://github.com/minio/minio). S3 can be added later |
 | Proxy | Caddy | Automatic certificates |
 | Deployment | Docker Compose, images pinned by digest | Enough for one or two servers |
@@ -96,20 +98,19 @@ Modules talk through their public functions, never through each other's tables. 
 - Every journal sums to zero per currency. Only SQL posting functions can write the ledger.
 - A wallet has two ledger accounts: **available** and **reserved**. Together they are the total we owe. Money on its way is a request state, not a balance.
 - Two currencies meet through our **currency position** accounts, so an exchange balances in each currency by itself.
-- Mistakes are corrected with a new, approved journal. History is never edited.
+- Mistakes are corrected with a new journal, with reason and evidence. History is never edited.
 - Crypto never appears as a customer balance.
 
-**A customer buys 1,000.00 USD at 43.77 and pays 43,870.00 TRY by bank transfer**, written when staff confirm the money:
+**A customer buys 1,000.00 USD at 43.77 and pays 43,770.00 TRY by bank transfer**, free of commission, written when staff confirm the money:
 
 | Account | Debit | Credit |
 |---|---|---|
-| Company bank, TRY | 43,870.00 | |
+| Company bank, TRY | 43,770.00 | |
 | Currency position, TRY | | 43,770.00 |
-| Fee income, TRY | | 100.00 |
 | Currency position, USD | 1,000.00 | |
 | Customer wallet, USD, available | | 1,000.00 |
 
-**The same customer buys 500 USDT for 22,065.00 TRY from the wallet**
+**The same customer buys 500 USDT for 22,065.00 TRY from the wallet**, with a sample commission of 150.00 because the amount is below the threshold
 
 | Step | Account | Debit | Credit |
 |---|---|---|---|
@@ -117,7 +118,7 @@ Modules talk through their public functions, never through each other's tables. 
 | | Wallet TRY, reserved | | 22,065.00 |
 | Delivered | Wallet TRY, reserved | 22,065.00 | |
 | | Currency position, TRY | | 21,915.00 |
-| | Fee income, TRY | | 150.00 |
+| | Commission income, TRY | | 150.00 |
 
 If refused, the first journal is reversed in full. The coins we deliver are tracked in a separate stock record for accounting, not as a wallet.
 
@@ -128,7 +129,7 @@ If refused, the first journal is reversed in full. The coins we deliver are trac
 All flows, states, dangers and the rule for two channels at once are in [WORKFLOWS.md](WORKFLOWS.md). In the code they are one table of requests with a type, one list of allowed steps per type, and one function that runs a step:
 
 1. Lock the request.
-2. Check state, permission, approvals and the command ID.
+2. Check state, permission, claim, approval rule and the command ID.
 3. Post to the ledger, if the step moves money.
 4. Save the new state, the audit record and the outbox events.
 5. Commit everything together, or nothing.
@@ -142,7 +143,8 @@ A new service later is a new type and a new list of steps, not a new engine.
 ## 8. Identity
 
 - Two realms: customers and staff. The realm setup is a file in the repository without secrets.
-- Staff must use a second factor: an authenticator app first, passkeys before real personal data.
+- Staff must use a second factor: an authenticator app first, passkeys before real personal data. Customers may.
+- Email verification, recovery and sending: [SECURITY.md](SECURITY.md#8-email-verification-and-recovery). Email leaves by SMTP, so the provider can be replaced.
 - The API runs the sign-in flow. The browser gets only an HttpOnly session cookie.
 - Keycloak says who someone is. Phoenix decides what they may do.
 
