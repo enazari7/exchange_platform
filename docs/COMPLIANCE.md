@@ -6,6 +6,15 @@ This records facts for qualified counsel to test. It is **not legal advice**, an
 
 Licensing takes roughly 6 to 18 months [S] and is likely to outlast the software build. It also decides the vendors, hosting location and languages that can be published. The legal track should start now, in parallel with Phase 1.
 
+**Removing custody does not remove licensing.** Exchanging crypto for money is itself listed as a crypto-asset service in the EU's [MiCA regulation, article 3(1)(16)(c)](https://eur-lex.europa.eu/eli/reg/2023/1114/oj), and other countries have similar rules. Two features carry separate obligations, so counsel should treat them separately:
+
+| Feature | Question for counsel |
+|---|---|
+| Selling crypto delivered to an external wallet | Licence, Travel Rule data for the transfer, screening of the destination |
+| Holding customers' fiat balances | Whether this is a payment, e-money or deposit activity, and how the money must be kept apart |
+
+Starting without stored balances (D-22) may remove the second question at launch.
+
 ## 2. Facts that affect the product
 
 ### European Union
@@ -18,9 +27,10 @@ Turkish stays a confirmed language and will be built. **[Proposed D-8]** Do not 
 
 ### Iran
 - On 24 August 2026, OFAC made the digital asset and technology sectors of the Iranian economy [subject to sanctions](https://www.federalregister.gov/documents/2026/08/27/2026-17487/publication-of-a-determination-issued-pursuant-to-executive-order-13902). It can reach people of any nationality.
-- Several Iranian exchanges, and firms in Istanbul and Dubai, were designated in 2026 ([example](https://home.treasury.gov/news/press-releases/sb0576)).
+- Several Iranian exchanges, and firms in Istanbul and Dubai, were designated in 2026 ([example](https://home.treasury.gov/news/press-releases/sb0576)). OFAC says **every** Iranian digital asset exchange is blocked, [listed or not](https://ofac.treasury.gov/faqs/1250), and that non-US persons who deal with the designated ones [may face sanctions](https://ofac.treasury.gov/faqs/1257). This is why D-17 excludes them as rate sources. See [RATE-SOURCES.md](RATE-SOURCES.md#2-iranian-exchanges) and, for identity providers, [KYC.md](KYC.md#6-iranian-providers).
+- On 6 November 2026 OFAC [designated eight Canadian money businesses](https://home.treasury.gov/news/press-releases/sb0686) over exchanging rials and other currencies for digital assets. Small firms outside the US are within reach.
 - UN and EU measures were reimposed in [September 2025](https://www.consilium.europa.eu/en/press/press-releases/2025/09/29/iran-sanctions-snapback-council-reimposes-restrictive-measures/).
-- Several vendors in our shortlist exclude Iran, some of them for end users as well ([example](https://www.turnkey.com/legal/terms)).
+- Some international vendors exclude Iran, including for end users ([example](https://www.turnkey.com/legal/terms)).
 
 Speaking Persian is not residence in Iran, and Persian-speaking customers elsewhere can be a legitimate market. But the product must be able to **prove** residence and block ineligible customers. **[Proposed D-7]** Adopt a written policy: no customers resident in Iran, proof of address required, location screening, and no advice to anyone on hiding their location.
 
@@ -42,11 +52,11 @@ Country eligibility is **deny by default**. A country is opened only with a reco
 
 | Gate | Opens | Requires |
 |---|---|---|
-| G1 | Phase 1 build | Owner approves the baseline |
+| G1 | Phase 1 build | Owner approves the baseline (D-16 to D-18) |
 | G2 | Any public page or channel | Counsel clears the countries, languages and wording. Rate licences cover both surfaces |
-| G3 | Real personal data | Entity, privacy basis, KYC contract, retention schedule |
-| G4 | Real money | Licence or written legal basis, bank and custody contracts, all audits closed, staffing for dual control, runbooks and restore drill |
+| G3 | Real personal data | Entity, privacy basis, retention schedule, trained reviewers, staff passkeys, malware scanning or an equivalent control, contract with any KYC provider |
+| G4 | Real money | Licence or written legal basis, bank account, written rule for the company's external crypto wallet, manual KYC accepted by counsel, screening in use, outside security and ledger reviews closed, staffing for dual control, runbooks and restore drill |
 | G5 | General launch | Limited pilot with low limits, reconciled daily without unexplained differences |
 | GX | Iranian IP work of any kind | Written opinion from sanctions counsel and a separate entity |
 
-Until G2, staging stays behind access control. Until G4, there are no live deposits, withdrawals or trades.
+Until G2, staging stays behind access control. Until G4, there are no live deposits, withdrawals, purchases or exchanges.

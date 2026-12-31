@@ -2,73 +2,63 @@
 
 This describes the model. It is not a migration.
 
-## 1. Ledger
-
-| Table | Purpose | Key rules |
-|---|---|---|
-| `assets` | Code, kind, decimal places | Precision never changes once used |
-| `ledger_accounts` | One owner, one asset, one purpose | Purposes: customer available, customer held, treasury bank, treasury custody, FX position, clearing, fee revenue, network cost, rounding, suspense |
-| `ledger_journals` | One business event | Unique idempotency key. References what caused it. Immutable |
-| `ledger_entries` | Signed integer amount on one account | Sum per journal per asset is zero, checked at commit. Immutable |
-| `ledger_balances` | Current balance per account | Updated only by the posting function, in the same transaction |
-| `holds` | Lifecycle of a reserved amount | active, settled, released. Each change points to a journal |
-
-Rules enforced **by the database**, not only by code:
-
-1. `NUMERIC(38,0)` smallest units. No floating point, no 64-bit integers.
-2. A customer available or held balance cannot go below zero.
-3. The application role cannot insert, update or delete ledger rows. It can only call posting functions.
-4. A journal cannot be posted twice for the same key.
-5. Reversal is a new journal that references the original. A journal can be reversed once.
-
-**Changed from the first baseline.** Available was defined as posted balance minus active holds. Now a hold is itself a journal between two accounts. There is one rule for every balance change, and no query can forget to subtract a hold.
-
-Self-checks, run on a schedule and before every release: entries sum to zero per journal and asset, stored balances equal the sum of entries, active holds equal the held accounts.
-
-## 2. Business tables
+## 1. First release
 
 | Area | Tables |
 |---|---|
-| People | `customers`, `staff`, `sessions`, `roles`, `permissions`, `kyc_cases`, `eligibility_rules`, `screening_results` |
-| Approvals | `approval_requests`, `approval_decisions`, `approval_policies` |
-| Rates | `rate_sources`, `rate_source_licences`, `rate_observations`, `rate_snapshots`, `rate_overrides`, `pairs`, `spread_policies` |
-| Exchange | `quotes`, `orders` |
-| Treasury | `treasury_positions`, `exposure_limits`, `hedge_trades` |
-| Fiat | `bank_accounts`, `bank_lines`, `fiat_deposits`, `withdrawals` |
-| Crypto | `networks`, `deposit_addresses`, `chain_transactions`, `destinations` |
-| Control | `idempotency_keys`, `provider_events`, `outbox`, `reconciliation_runs`, `reconciliation_items`, `limits`, `fee_schedules` |
-| Messages | `notification_destinations`, `notification_rules`, `notification_deliveries`, `channel_schedules`, `channel_posts` |
-| Service | `support_cases`, `audit_log` |
+| People | `customers`, `staff`, `sessions`, `staff_roles` |
+| Configuration | `config_revisions` (kind, key, version, state, content, author, approver, reason, times) |
+| Audit and jobs | `audit_log`, `outbox`, `idempotency_keys`, pg-boss tables |
+| Rates | `rate_observations`, `rate_snapshots` |
+| Telegram | `notification_destinations`, `notification_deliveries`, `channel_posts` |
+| KYC | `kyc_cases`, `kyc_documents`, `kyc_decisions`, `document_views` |
+| Requests | `quotes`, `requests`, `request_events`, `fulfilments`, `simulated_payments` |
 
-Identity credentials live in Keycloak, in a separate database. IP subscription tables were removed from this database (D-3).
+Currencies, pairs, margins, limits, schedules, templates, KYC rules, FAQ and banners are all kinds of `config_revisions`. There is no separate settings table to keep in step.
 
-## 3. Rules that prevent loss
+Identity credentials live in Keycloak's own database. Document files live on the encrypted volume. The database keeps a random file name, a checksum and the encryption key reference.
+
+## 2. Ledger, Phase 3
+
+| Table | Key rules |
+|---|---|
+| `assets` | Decimals never change once used |
+| `ledger_accounts` | One owner, one asset, one purpose: customer available, customer held, bank, clearing, fee income, rounding, suspense |
+| `ledger_journals` | One event, unique key, immutable |
+| `ledger_entries` | Sum per journal and asset is zero, checked at commit |
+| `ledger_balances` | Written only by the posting function |
+| `holds` | Active, settled or released. Each change points to a journal |
+
+Enforced by the database: `NUMERIC(38,0)`, no negative customer balance, no direct writes by the application, no duplicate key, one reversal per journal.
+
+Phase 4 adds `bank_accounts`, `bank_lines`, `deposits`, `withdrawals`, `reconciliation_runs`, `reconciliation_items`. Phase 7 adds `screening_results`, `monitoring_alerts`.
+
+There are **no** tables for crypto balances, deposit addresses or keys.
+
+## 3. Rules that prevent loss or duplicates
 
 | Rule | Mechanism |
 |---|---|
-| A quote executes once | Unique `orders.quote_id` |
-| An on-chain deposit is credited once | Unique network, transaction and output or log index |
-| A bank line is matched once | Unique bank account, bank reference, value date and amount, plus manual duplicate review |
-| A provider event is processed once | Unique provider and event ID |
-| A maker cannot approve | Check that decision actor differs from request actor |
-| Approval matches what was reviewed | The approval stores a hash of the request. Any edit cancels it |
-| One channel post per slot | Unique destination and scheduled slot |
-| Snapshots do not change | No update or delete rights |
+| A quote is accepted once | Unique `requests.quote_id` |
+| One person fulfils a request | Unique active `fulfilments.request_id`, taken under a row lock |
+| A transaction serves one request | Unique network and transaction reference |
+| Terms never change after acceptance | Columns not updatable by the application role |
+| Approval matches what was seen | Stored fingerprint of the terms |
+| No approving your own change | Check that approver differs from author |
+| Published settings and snapshots never change | No update right on those rows, except the state column of revisions |
+| One post per channel and slot | Unique destination and slot |
+| A bank line is matched once | Unique account, bank reference, date and amount, with manual review of near duplicates |
 
 ## 4. Concurrency
 
-Lock balance rows in ascending account order, then check, then write. Retry only on serialization failure or deadlock, with a limit. Concurrent first use of a new account must be tested: a commercial ledger vendor [fixed exactly this race](https://github.com/formancehq/ledger/tags) in December 2026. Create the balance row in its own statement, then lock and read it. Doing both in one statement can read an old zero.
+Lock accounts in ascending order, check, then write. Retry only on deadlock or serialization failure, with a limit. Test the first use of a new account under load.
 
-## 5. Chain reorganisation
+## 5. Moving from simulation to the ledger
 
-A transaction is `seen`, then `confirmed`, then `credited`. If a credited transaction disappears, the customer is restricted, a reversal is proposed for approval, and an alert is sent. A shortfall goes to a receivable account. It never becomes a negative customer balance.
+Simulated requests are deleted with the sandbox database. They are never converted into balances. Production starts empty, and its startup check refuses to run if simulation is enabled.
 
-## 6. Retention and audit
+## 6. Audit, retention, migrations
 
-- The audit log is append-only, redacted, and copied daily to write-once storage.
-- KYC images stay with the provider where possible. We store the result and a reference.
-- Retention periods depend on jurisdiction (D-6). Financial records and personal data follow different schedules.
-
-## 7. Migrations
-
-Forward-only, reviewed, reproducible from empty, and safe to run while the previous version is live. A ledger migration needs a rehearsal on a restored copy.
+- The audit log is append-only and copied off the server daily once real data exists.
+- Retention periods are configuration, set after D-6.
+- Migrations only move forward, run from empty in CI, and one ledger migration is open at a time.

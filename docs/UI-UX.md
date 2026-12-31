@@ -1,49 +1,71 @@
 # UI and UX baseline
 
-Three original concepts, with desktop, mobile and Persian screens, are in [design/README.md](design/README.md).
-
-**Recommended [Proposed D-2]:** Concept A for structure and colour, with the case-review workspace and receipt-style quote from Concept C.
+**Confirmed:** Concept A, Night Desk, with the approval screen and receipt from Concept C, in the Phoenix colours, dark and light. Screens: [design/README.md](design/README.md).
 
 ## 1. Rules
 
-- **Show the amount received first.** Rate, fee and expiry are visible before any confirmation.
-- **One accent colour, used only for the main action.** Status always has an icon and a word as well as a colour.
-- **No invented data.** Sample screens say so. Stale rates say so.
-- **Every waiting state** names what is happening, what comes next and who acts.
+- **Full price first.** Rate, fee and total are visible before anything is sent.
+- **Orange means "do this".** One main action per panel. Never used for status.
+- **Status has an icon and words**, not only a colour.
+- **Say what happens next** and who does it.
 - **A failure says what happened to the money.**
+- **Never pretend.** Sandbox pages say so. No balance appears before the ledger exists.
 
-## 2. Languages and direction
+## 2. Colour tokens
 
-- Paths `/en`, `/fa`, `/tr`. English is the default. (Proposed)
-- Persian mirrors layout, navigation and directional arrows. It does not mirror logos, clocks, check marks or price charts with a time axis.
-- Amounts read left to right inside RTL text and are isolated from it. In tables, number columns align right in **every** language, so that digits line up.
-- Persian uses Persian digits by default, with an option for Latin digits. Input accepts both. Currency codes, addresses and transaction IDs stay in Latin characters.
-- Dates show the Persian calendar in Persian. A date picker for it needs a library.
-- Errors are translated from stable codes.
+Components use token names only. A theme is a set of values.
 
-## 3. Pages
+| Token | Dark | Light | Note |
+|---|---|---|---|
+| Background | `#0B1220` | `#F6F7F9` | As suggested |
+| Surface | `#152238` | `#FFFFFF` | As suggested |
+| Raised surface | `#1D2E4A` | `#EEF1F5` | |
+| Action | `#F97316` | `#EA580C` | As suggested |
+| **Text on action** | **`#0B1220`** | **`#0B1220`** | **White fails:** 2.8 and 3.6, where 4.5 is needed |
+| Accent text | `#FFB347` | **`#B45309`** | `#D97706` reaches only 3.2 on white, so it is darkened for text |
+| Main text | `#F1F5F9` | `#182337` | As suggested |
+| Secondary text | `#A9B6CA` | `#55637A` | |
+| Control border | `#667C9F` | `#7C899D` | At least 3:1 |
+| Done | `#5FD0A5` | `#12694B` | |
+| Waiting | `#93B9FF` | `#2456B8` | Blue, so it is not confused with action |
+| Problem | `#FF8FA3` | `#B3203F` | Pink-red, distinct from orange |
 
-**Public:** home with converter, indicative rates, services, help, about, contact, sign in, register, legal pages.
+One gradient, in the logo and behind the public quote panel. No glow elsewhere.
 
-**Customer:** home, exchange, wallets, deposit, withdraw, transfer, activity, rates, notifications, verification, security, support, settings. On mobile: five items at the bottom, the rest under More.
+**Theme choice:** system, dark or light, remembered per device and applied before the first paint, so the page does not flash.
 
-**Admin:** overview, review queue, KYC, deposits, withdrawals, reconciliation, treasury, rates, Telegram, customers, fees and limits, reports, support, staff, audit, settings. Desktop first. On mobile: view, approve, reject and pause.
+## 3. Type and numbers
 
-The IP service has no pages in v1 (D-3, confirmed 2026-12-31).
+IBM Plex Sans for Latin, Vazirmatn for Persian, both open licences and self-hosted. Digits have equal width, and number columns align right in **every** language.
 
-## 4. Admin review screen
+## 4. Languages and direction
 
-One screen holds the whole decision: the request, who prepared it, the checks with their results, the exact ledger entries that approval will post, and the two actions. Rejecting needs a reason. The maker sees the case but not the approve button.
+- Paths `/en`, `/fa`, `/tr`. English is the default.
+- Persian mirrors layout, navigation and directional arrows. Logos, clocks and check marks stay.
+- Persian shows Persian digits and calendar dates, and accepts both kinds of digit. Codes, addresses and references stay Latin.
+- Turkish text runs about a third longer. Buttons must allow for it.
 
-## 5. Rates and Telegram screens
+## 5. Pages
 
-**Phase 1:** destination, event types, severity, test message, delivery status.
-**Phase 4A:** sources with priority, refresh, maximum age and licensed surfaces. Channel pairs, time, zone and languages. Live preview, publish now, pause, history including unconfirmed posts.
+| Area | First release | Later |
+|---|---|---|
+| Public | Home with calculator, rates, how it works, services, FAQ, sign-in | Legal pages before anything is public |
+| Customer | Home, buy crypto, exchange request, activity, verification, settings | Balances, deposit, withdraw, statements, support |
+| Admin | Overview, requests, KYC, currencies and rates, channel posts, alerts, website content, staff, audit | Deposits, withdrawals, reconciliation, reports, branding, languages |
 
-## 6. Accessibility
+The customer home and purchase screens in the concept show balances. They picture the product after Phase 5. In the first release those places show requests and verification status, and "pay from" is a simulated bank transfer.
 
-WCAG 2.2 AA. Text contrast at least 4.5:1 and control borders at least 3:1. Touch targets at least 44 px. Full keyboard use with a visible focus. The quote timer is announced sparingly, and expiry never submits anything. Reduced motion is respected.
+## 6. Key screens
 
-## 7. Components
+- **Rate editor:** settings on one side, each calculation step on the other. History below.
+- **Request:** progress with names, locked address, one input, two buttons: "Record as sent" and "I am not sure it was sent".
+- **Channel posts:** template with insertable fields, live preview, and a clear choice for an unconfirmed post.
+- **Verification:** documents, comparison, and the reason the customer will read.
 
-shadcn/ui on Base UI (RTL support is built in; portals need an explicit direction), TanStack Table, Recharts where a chart is needed. Lightweight Charts only if price history is added, since it requires a visible TradingView credit. Fonts are self-hosted under the Open Font License.
+## 7. Accessibility
+
+WCAG 2.2 AA. Text 4.5:1, borders 3:1, targets 44 px, visible focus, full keyboard use. The quote timer is announced sparingly and never submits anything.
+
+## 8. Components
+
+shadcn/ui and the MIT shadcn-admin layout, TanStack Table, React Hook Form, next-themes. A chart library only when a chart is needed.

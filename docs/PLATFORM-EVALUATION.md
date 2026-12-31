@@ -4,32 +4,30 @@ Checked 2026-12-31. All vendor choices are recommendations. Nothing was purchase
 
 **Evidence grades.** **V** checked twice, including a direct read of the primary page. **P** primary page or package registry, read once. **S** secondary source. **U** not verified. Unmarked rows are P. Prices exclude tax. Vendor pages change, so confirm before contracting.
 
-**No vendor has confirmed that it will serve this business.** Eligibility depends on the legal entity and customer countries, which are open. Ask each vendor in writing first.
+**No vendor has confirmed that it will serve this business.** Ask in writing first.
 
 ## 1. Recommended minimal stack
 
-| Need | Recommendation | Approach | Runner-up |
-|---|---|---|---|
-| Ledger | Our own, inside PostgreSQL | **Build** | TigerBeetle |
-| Exchange, quotes, treasury | Our own | **Build** | None suitable |
-| Identity | Keycloak | Self-host | Better Auth |
-| KYC | Sumsub or Didit, behind an adapter | Buy | Veriff |
-| Name screening | Included with KYC, or OpenSanctions API | Buy | |
-| Wallet screening | Global Ledger class of vendor | Buy | TRM, Elliptic |
-| Custody | Dfns or Cobo, after a sandbox test | Buy | Fireblocks |
-| Chain data | QuickNode | Buy | TronGrid, own node |
-| Fiat rates | Twelve Data, with ECB data as a check | Buy | Frankfurter only |
-| Crypto rates | CoinGecko | Buy | Pyth |
-| Jobs and schedules | pg-boss | Library | Graphile Worker |
-| Telegram | Direct Bot API with grammY | Library | Plain HTTP calls |
-| UI | shadcn/ui, Base UI, TanStack Table | Library | React-admin |
-| Support | Chatwoot Community, isolated | Self-host | In-app cases |
-| Email | Amazon SES behind an adapter | Buy | Postmark |
-| Errors, metrics | Sentry or GlitchTip, Grafana Cloud | Buy | Self-host |
-| Hosting | Provider with managed PostgreSQL | Buy | |
-| Deployment | Kamal | Tool | Docker Compose |
+Revised for the owner's directive of 2026-12-31: self-hosted first, no custody, manual KYC.
 
-**Removed as unnecessary:** Redis, BullMQ, WebSocket, n8n, Coolify, a separate ledger service, any exchange kit.
+| Need | Recommendation | Approach | Cost | Alternative |
+|---|---|---|---|---|
+| Ledger, requests, configuration | Our own, in PostgreSQL | **Build** | $0 | None suitable |
+| Admin | Own screens on the shadcn-admin layout | Build on a base | $0 | Payload CMS for content |
+| Identity | Keycloak | Self-host | $0 | Better Auth |
+| KYC | Manual | **Build** | $0 | Didit, later |
+| Fiat rates | Frankfurter | Free API, self-hostable | $0 | ECB |
+| Crypto rates | Mock and CoinMarketCap free tier in the sandbox, manual rate in public | Free | $0 | CoinGecko at $35 a month |
+| Jobs | pg-boss | Library | $0 | Graphile Worker |
+| Telegram | grammY | Library | $0 | Plain HTTP calls |
+| Files | Encrypted volume | Self-host | $0 | SeaweedFS, later |
+| Proxy, deployment | Caddy, Docker Compose | Self-host | $0 | Traefik |
+| Monitoring | Uptime Kuma, Beszel | Self-host | $0 | GlitchTip added later |
+| Email | Mail catcher in the sandbox, then Brevo or Amazon SES | Buy later | $0 | Own mail server has poor delivery |
+
+Detailed comparisons that moved to their own documents: [rates](RATE-SOURCES.md), [identity checks](KYC.md#6-iranian-providers), [admin tools](ADMIN-CONFIGURATION.md#7-tools-compared).
+
+**Removed:** Redis, BullMQ, WebSocket, n8n, Coolify, Kamal, a CMS, custody, chain data, managed hosting, paid monitoring, Chatwoot, Sumsub and Twelve Data as defaults.
 
 ## 2. Ledger
 
@@ -74,64 +72,13 @@ A 2026 audit of an OpenDAX-based exchange found its worst flaw in custom code: a
 
 **Decision:** Keycloak. **Against:** it adds a Java service that needs prompt patching. If nobody can own that, Better Auth is simpler, but authentication flaws would then sit inside the financial process.
 
-## 5. Rates
+## 5. Rates, identity checks and custody
 
-**A paid "commercial" plan often does not allow republishing in a public channel.** This is the main finding here. Get written permission for three uses: website, channel, and as a basis for quotes.
+- **Rates:** replaced by [RATE-SOURCES.md](RATE-SOURCES.md).
+- **Identity checks:** replaced by [KYC.md](KYC.md#6-iranian-providers).
+- **Custody and chain data:** out of scope until Phase 20 or later. The earlier comparison of Dfns, Cobo, Fireblocks and others is in the git history at commit `0eab756`. Prices will need checking again.
 
-| Source | Price | Refresh | Website | Public channel |
-|---|---|---|---|---|
-| **Twelve Data** Venture | [$149/month](https://twelvedata.com/pricing-business) **V** | 1 minute or better | Yes | "Redistribution needs a separate agreement" **V** |
-| [Frankfurter](https://frankfurter.dev/) | Free, MIT, self-hostable | Daily reference | Yes | Yes, for blended rates |
-| [ECB](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html) | Free | Working days | Yes, cite source | Yes. Use for transactions is discouraged |
-| Open Exchange Rates | [$12 to $97/month](https://openexchangerates.org/signup) | 60 to 5 minutes | [Unclear](https://openexchangerates.org/terms) | Unclear |
-| ExchangeRate-API | [$10 to $30/month](https://www.exchangerate-api.com/#pricing) | 60 to 5 minutes | | [Not permitted](https://www.exchangerate-api.com/terms) |
-| Xe | [From $599/year](https://www.xe.com/xecurrencydata/) | Daily | With a link | [Not permitted](https://help.xe.com/hc/en-gb/articles/42977361080721-Xe-currency-data-API-terms-of-use) |
-| **CoinGecko** Basic | [$35/month](https://www.coingecko.com/en/api/pricing) | From 10 s | Yes, [with credit](https://www.coingecko.com/en/api_terms) | Confirm in writing |
-| CoinMarketCap | [From $29/month](https://coinmarketcap.com/api/pricing/) | From 5 s | [One product only](https://pro.coinmarketcap.com/user-agreement-commercial/) | Counts as a second product |
-| Pyth | [From $500/month](https://app.pyth.com/products?audience=business) | 1 s | Clear display rights | Confirm |
-| Coinbase, Kraken public APIs | | Live | [Consent needed](https://www.coinbase.com/legal/market_data) | [Consent needed](https://www.kraken.com/legal/global-terms) |
-
-**Decision:** Twelve Data and CoinGecko, with ECB or Frankfurter as an independent check. **Against:** if channel permission is refused or costly, publish our **own** customer rates in the channel. Counsel should confirm whether a derived price is still covered by the source's terms.
-
-**Rial:** mainstream sources follow the official rate. On 31 December the official and market rates were [about 44% apart](https://alanchand.com/en/iran-official-exchange-rate). Paying an Iranian data vendor is itself a sanctions question.
-
-## 6. Custody and chain data
-
-| Provider | Published price | BTC, ETH, TRON | Note |
-|---|---|---|---|
-| **Dfns** Basic | [$8,000/year](https://www.dfns.co/pricing) **V** | [Yes](https://docs.dfns.co/networks) | 3 networks, 10,000 wallets, **1,000 signatures a month**. Deposit sweeps use signatures |
-| **Cobo** | [$299 or $999/month](https://www.cobo.com/pricing) plus volume overage | Yes | Pricing page dated 2025. Reconfirm |
-| Safeheron | [$5,750/year](https://safeheron.com/pricing/) | BTC U | Sweeping costs extra |
-| Utila | [$699/month](https://utila.io/pricing) | Yes | Only 250 active wallets |
-| Turnkey | [From $0.10 a signature](https://www.turnkey.com/pricing) | Signing only | We would build deposits and sweeping. Excludes [Iran-resident end users](https://www.turnkey.com/legal/terms) |
-| Fireblocks | [From $36,000/year](https://www.fireblocks.com/pricing/) after a limited $999/month offer | Yes | Most complete. Free sandbox |
-| BitGo | [By agreement](https://www.bitgo.com/resources/billing-methodology/) | Yes | |
-| Circle | Low | [No BTC or TRON](https://developers.circle.com/wallets/supported-blockchains) | Rejected |
-| Tatum | From $49/month | | Not shortlisted. Its established wallet endpoints [end on 25 January 2027](https://docs.tatum.io/docs/v3-wallets-migration-to-smartwallets), and the replacement product is new |
-| BTCPay, mpcium | Free | Partial | Not exchange custody. Self-run keys are not for v1 |
-
-**Decision:** test Dfns and Cobo in sandbox with TRON USDT, then choose. **Against:** Fireblocks costs more than four times as much as Dfns Basic, but a bank or regulator may prefer it. Check key export before signing: it is the main protection against lock-in.
-
-**Chain data:** [QuickNode](https://www.quicknode.com/pricing) at $49/month has [webhooks for BTC, ETH and Tron](https://www.quicknode.com/webhooks). [Alchemy](https://www.alchemy.com/docs/reference/address-activity-webhook) documents address webhooks only for EVM and Solana. [TronGrid](https://www.trongrid.io/price) has a useful free tier.
-
-**Hedging:** start by hand on a spot venue, after netting customer flow. Kraken's [entry taker fee is 0.80%](https://blog.kraken.com/product/pro/new-kraken-pro-fee-tiers) and Bitstamp's [0.40%](https://www.bitstamp.net/fee-schedule/). Ask for written permission to hedge customer flow.
-
-## 7. KYC, screening, monitoring
-
-| Vendor | Published price | Minimum | Note |
-|---|---|---|---|
-| **Sumsub** Compliance | [$1.85 a check](https://sumsub.com/pricing/) | $299/month | Includes AML and proof of address |
-| **Didit** | [$0.73](https://didit.me/pricing) for the same three parts | None | Acceptance by regulators U |
-| Veriff | [$0.80 to $1.89](https://www.veriff.com/plans) | $49 to $209/month | Short retention |
-| Persona | [From $250/month](https://withpersona.com/pricing) | 12 months | |
-
-**Decision:** decide after testing both leaders on real Turkish and Persian-script samples. The regulator or bank may choose for us.
-
-- **Names:** [OpenSanctions](https://www.opensanctions.org/api/) from €0.10 a query. Its open data is not free for commercial use.
-- **Wallets:** [Global Ledger $9,000/year](https://globalledger.io/pricing) with API. Elliptic [$50,000 or more](https://web3infraguide.com/blockchain-analytics-tools/) **S**. Do not build on Chainalysis's free oracle, [reported as retired](https://clearlist.xyz/oracle-migration) **S**.
-- **Monitoring:** a small rules set in the application at launch. [Marble](https://raw.githubusercontent.com/checkmarble/marble/main/LICENSE) (Elastic License, not open source) is the option for later.
-
-## 8. Jobs, automation and Telegram
+## 6. Jobs, automation and Telegram
 
 | | Licence | Fits | Problem |
 |---|---|---|---|
@@ -142,38 +89,38 @@ A 2026 audit of an OpenDAX-based exchange found its worst flaw in custom code: a
 
 **Telegram facts:** about [one message a second per chat and 30 a second overall](https://core.telegram.org/bots/faq). The [sendMessage method](https://core.telegram.org/bots/api) has no idempotency key. grammY 1.48 is actively released. telegraf's last release was February 2024. Telegram has been [blocked in Iran since 2018](https://reclaimthenet.org/internet-blocks/apps/telegram) **S**, so readers there may not see posts.
 
-## 9. Hosting and operations
+## 7. Operations on our own servers
 
-| Setup | Monthly estimate |
-|---|---|
-| Hetzner app servers, load balancer, storage | about €75 |
-| plus [Ubicloud](https://www.ubicloud.com/docs/about/pricing) PostgreSQL with standby | about $156 |
-| DigitalOcean, standard database | about $247 |
-| AWS Frankfurt, base components | about $241, plus storage and traffic |
-| OVH | about €235, plus storage |
+| Need | Choice | Size and evidence |
+|---|---|---|
+| Proxy and certificates | [Caddy](https://github.com/caddyserver/caddy) (Apache-2.0) | Small |
+| Uptime | Uptime Kuma (MIT), on the second server | [About 207 MB](https://vpsfolio.com/compare/uptime-kuma-vs-beszel/) **S** |
+| Server load | [Beszel](https://www.bitdoze.com/sever-monitoring/) | Under 20 MB **S** |
+| Errors, after Day 10 | [GlitchTip](https://glitchtip.com/documentation/install) | 512 MB recommended |
+| Database backup | Nightly encrypted dump, then [pgBackRest](https://pgbackrest.org/news.html) from Phase 3 | It was declared unmaintained in April 2026 and resumed in May. Watch it |
+| File backup | [restic](https://github.com/restic/restic) (BSD-2) | |
+| Malware scanning, before real documents | [ClamAV](https://docs.clamav.net/manual/Installing/Docker.html) | Needs 3 to 4 GB of memory. This decides server size later |
+| Object storage | None at first | [MinIO is archived](https://github.com/minio/minio). Do not adopt it |
+| Identity | Keycloak | [1,250 MB base](https://www.keycloak.org/high-availability/single-cluster/concepts-memory-and-cpu-sizing) |
 
-These are our sums from published unit prices.
+**Estimated memory:** about 4 GB in use for the first release, so 8 GB is comfortable. With malware scanning, plan 12 to 16 GB. These are estimates until measured on Day 1.
 
-- Hetzner [raised prices twice in 2026](https://www.heise.de/en/news/Up-to-200-percent-Cloud-hoster-Hetzner-adjusts-prices-again-11333037.html). Its terms include an [export-control list](https://www.hetzner.com/legal/export-controlled-and-sanctioned-countries) that names Iran. Get written acceptance.
-- **Coolify is rejected for production:** [repeated critical advisories](https://github.com/coollabsio/coolify/security/advisories), and its panel has root on every server. [Kamal](https://github.com/basecamp/kamal/releases) has no control panel to attack.
-- **Backups:** managed point-in-time recovery plus an encrypted copy elsewhere. [pgBackRest](https://pgbackrest.org/news.html) was declared unmaintained in April 2026 and has since resumed. Barman is the fallback.
-- **Monitoring:** [Sentry Team $29](https://sentry.io/pricing/) or [GlitchTip $15](https://glitchtip.com/pricing), and the [Grafana Cloud](https://grafana.com/pricing/) free tier. Self-hosted Sentry needs [16 GB of memory at least](https://develop.sentry.dev/self-hosted/).
-- **Support:** Chatwoot has [Persian and RTL](https://www.chatwoot.com/features/multilingual). Audit logs need a [paid plan](https://www.chatwoot.com/pricing/self-hosted-plans). Keep it away from the core database.
-- **Email:** [Amazon SES](https://aws.amazon.com/ses/pricing/) at $0.16 per 1,000. Resend may [refuse high-risk businesses](https://resend.com/legal/acceptable-use).
+**Email:** [Brevo](https://help.brevo.com/hc/en-us/articles/208580669) allows 300 a day free. [Resend](https://resend.com/docs/knowledge-base/account-quotas-and-limits) allows 100 a day, and may [refuse high-risk businesses](https://resend.com/legal/acceptable-use). Check each provider's rules on currency exchange before relying on it.
 
-## 10. Interface and framework
+**Coolify is rejected:** [repeated critical advisories](https://github.com/coollabsio/coolify/security/advisories), and its panel has root on the server.
+
+## 8. Interface and framework
 
 - **shadcn/ui** has had [built-in RTL since January 2026](https://ui.shadcn.com/docs/changelog/2026-01-rtl). Base UI number fields [accept Persian digits](https://base-ui.com/react/overview/releases).
-- **Refine** last released its core in April 2026. **React-admin** is active, and faster for simple forms, but approvals and ledger views are custom work either way.
 - **Next.js** had critical remote-code-execution flaws in [December 2025](https://nextjs.org/blog/CVE-2025-66478) and [September 2026](https://nextjs.org/blog/nextjs-security-update-september-22-2026). It is kept for public pages, without secrets, and avoided for the admin app.
 - **Prisma 8** became stable on 22 December 2026. Version 7 is [supported until June 2028](https://www.prisma.io/docs/versioning-and-support). Start on 7. Prisma itself advises new projects to use 8, so review this at Phase 1.
 
 Package versions were read from the npm registry on 2026-12-31.
 
-## 11. Iranian IP service (only if gate GX opens)
+## 9. Iranian IP service (outside v1, only if gate GX opens)
 
 WGDashboard (Apache-2.0) fits best technically: [API access and scheduled peer actions](https://deepwiki.com/donaldzou/WGDashboard/4.1-peer-settings-and-configuration) **S**. It must stay on a private network, since its latest release [fixed serious flaws](https://github.com/WGDashboard/WGDashboard/releases). wg-easy's API is [not yet stable](https://wg-easy.github.io/wg-easy/latest/advanced/api/). Firezone does [not support production self-hosting](https://github.com/firezone/firezone). Headscale, NetBird and Netmaker serve company networks, not paid subscribers.
 
-## 12. Not verified
+## 10. Not verified
 
-Vendor eligibility for this business. Permission to publish rates in a channel. Country terms of Dfns, Cobo and Safeheron. HollaEx's licence. Persona and Entrust check prices. TRY coverage at Open Exchange Rates, though Twelve Data lists it. Ubicloud's exact standby price. No API was called live, because this environment blocks those hosts.
+Actual memory use on the owner's servers. Quality of Keycloak's Persian and Turkish wording. Email providers' acceptance of this business. A complete search of security advisories: the main ones were sampled. RTL behaviour of the admin tools we rejected.

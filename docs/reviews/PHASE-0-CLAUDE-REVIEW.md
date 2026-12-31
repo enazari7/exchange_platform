@@ -1,5 +1,7 @@
 # Phase 0 review
 
+> **Superseded where it conflicts.** This is the first review, kept as a record. The Product Owner's directive of 2026-12-31 changed scope, custody, KYC, costs and schedule. Read [the revision report](PHASE-0-REVISION-2.md) for the current position. Links to phase numbers, D-numbers, costs and concepts below refer to commit `0eab756`.
+
 | | |
 |---|---|
 | Reviewer | Claude Code |

@@ -1,136 +1,177 @@
 # Rates and Telegram specification
 
-Covers the Product Owner's requirements of 2026-12-31. Requirements are confirmed. Mechanisms are proposed (D-1).
+Requirements are confirmed. Mechanisms are proposed (D-16). Source research: [RATE-SOURCES.md](RATE-SOURCES.md).
 
-## 1. Three kinds of price
-
-| Kind | Used for | Binding? |
-|---|---|---|
-| Indicative rate | Website, Telegram channel, balance estimates | No. Always labelled as information |
-| Executable quote | One customer, one pair, one amount, until expiry | Yes |
-| Hedge price | What a liquidity venue charges us | Internal only |
-
-## 2. Rate engine (Phase 4A)
+## 1. From reference price to Phoenix rate
 
 ```mermaid
 flowchart LR
-  S1[Source 1] --> V[Validate]
-  S2[Source 2] --> V
-  S3[Cross-check source] --> V
-  V -->|accepted| SN[(Snapshot<br/>immutable, versioned)]
-  V -->|rejected| AL[Admin alert]
-  O[Approved override] --> SN
+  S1[Main source] --> V[Checks]
+  S2[Fallback source] --> V
+  M[Manual rate<br/>second approval, expiry] --> C
+  V -->|accepted| C[Calculate buy and sell<br/>from published settings]
+  V -->|refused| AL[Alert, keep or stop]
+  C --> SN[(Snapshot<br/>numbered, never edited)]
   SN --> WEB[Website]
   SN --> CH[Telegram channel]
-  SN --> Q[Quote engine<br/>adds spread]
+  SN --> Q[Quote]
 ```
 
-**The administrator configures:** active sources, supported pairs, priority and fallback order, refresh interval, maximum age, maximum deviation, spread, and which sources may appear on which surface.
+The outside source gives a **reference price**. Phoenix decides what it buys and sells at.
 
-**Sources are adapters, not addresses.** An administrator picks from a list of integrated providers. No screen accepts a URL.
+| Direction | Formula | Rounding |
+|---|---|---|
+| We buy | reference × (1 + buy percent) + buy fixed amount | Down |
+| We sell | reference × (1 + sell percent) + sell fixed amount | Up |
 
-**Validation, in order:**
-1. The response has the expected shape, and prices are positive.
-2. The observation is newer than the pair's maximum age.
-3. The price is within the maximum deviation from the cross-check source and from the last accepted snapshot.
-4. If the first source fails, try the next. If all fail, publish nothing.
+Adjustments carry a sign. Buying normally uses negative values. The percentage is applied first, then the fixed amount, then rounding.
 
-**Licence control.** Each source records the surfaces it is licensed for (website, channel, pricing), the attribution text and the licence end date. A source without a valid licence for a surface cannot feed it. Most rate APIs restrict republishing, so this is a legal control, not a preference. See [PLATFORM-EVALUATION.md](PLATFORM-EVALUATION.md#5-rates).
+**Worked example, USDT/TRY** (sample figures, same as the mockup)
 
-**Overrides** need a reason, an expiry and a second approver. They are marked as overrides everywhere internally and end by themselves.
+| | We buy | We sell |
+|---|---|---|
+| Reference | 43.5000 | 43.5000 |
+| Percent: −0.80%, +0.90% | −0.3480 | +0.3915 |
+| Fixed: −0.05, +0.05 | −0.0500 | +0.0500 |
+| Before rounding | 43.1020 | 43.9415 |
+| **Rate, 2 decimals** | **43.10** | **43.95** |
 
-**Snapshot contents:** version, pair, price, observation time, valid-until time, source, override reference, creation time. Snapshots are never edited.
+A customer who buys 500 USDT pays 500 × 43.95 = 21,975.00, plus a fee of 150.00: **22,125.00 TRY**. The fee is always separate.
 
-### When rates are stale
+All arithmetic uses exact decimals. Each pair is stored in one direction only, and the reverse is calculated once, not configured separately.
 
-| Surface | Behaviour |
+## 2. Settings per pair
+
+Main and fallback source, refresh interval, maximum age, maximum change, buy and sell adjustments, fee, minimum and maximum, decimals, quote time, payment window, active switch. All go through [draft, preview and second approval](ADMIN-CONFIGURATION.md).
+
+A setting is refused if either rate would be zero or negative, or if buy is not below sell.
+
+**Automatic refresh needs no approval each time.** People approve the rules, and the system applies them within limits.
+
+## 3. Checks and conflicts
+
+1. The response has the expected shape and a positive price.
+2. The source's own timestamp is within the maximum age.
+3. The change since the last accepted value is within the limit.
+4. Where a second source exists, the two agree within a set tolerance.
+
+| Situation | What happens |
 |---|---|
-| Website | Shows the last update time and "rates temporarily unavailable". Hides the converter result |
-| Channel | Skips the post. Never posts an old price as current |
-| Quotes | Refused for that pair |
+| Main source fails | Use the fallback, and alert |
+| Main and fallback disagree | Accept neither. Keep the current snapshot until its maximum age, and alert |
+| Change too large | Hold it. A person confirms it, sets a manual rate, or waits |
+| Everything fails | The snapshot becomes stale at its maximum age |
+| Manual rate ends | Return to automatic if healthy. Otherwise stop. Never extend silently |
+
+**Daily sources.** Frankfurter publishes once or a few times a day. Its age is counted in working days, so it can support an indicative rate. It must **not** produce quotes by itself. For those pairs, staff confirm a rate each day, prefilled from the reference, with an expiry.
+
+### Stale rates
+
+| Place | Behaviour |
+|---|---|
+| Website | Shows the last update and "temporarily unavailable". Hides the calculator result |
+| Channel | Skips the post |
+| Quotes | Refused |
 | Administrators | Critical alert |
 
-### Iranian rial
-If IRR is ever shown, "official" and "market" must be separate, labelled rates. On 31 December 2026 they differed by about 44%. Whether to show IRR at all is open (D-10).
+## 4. Snapshot
 
-## 3. Channel publication (Phase 4A)
+Number, pair, reference price, source, source time, settings version, buy, sell, manual or automatic, valid-until time. Website, channel and quotes read only this. None of them calls a source.
 
-- Daily by default. Administrators choose pairs, time, time zone and languages, and may add more times.
-- Schedules are stored as a local time plus a named zone such as `Europe/Istanbul`, so daylight saving is handled correctly.
-- At the scheduled time, the worker takes the **current** snapshot, the same version the website is serving. The post shows the time, the pairs and "for information only". The snapshot version is stored with the post.
-- Administrators can preview, publish now, pause, and see history.
+## 5. Quotes
 
-Example:
-```
-Indicative rates
-31 Dec 2026, 09:00 (Istanbul)
+A snapshot is information. A **quote** is an offer to one customer.
 
-EUR/USD   1.0870
-USD/TRY   43.4800
-USDT/USD  0.9996
+**Contents:** customer, operation, both amounts, rate, fee, total, network if crypto, snapshot number, settings version, created and expiry time. The server's clock decides. Default time is 60 seconds.
 
-For information only. Not an offer.
-```
-(Sample figures.)
+### When a quote is refused
 
-## 4. Administrator notifications (Phase 1 onward)
-
-| Phase | Events added |
+| Code | Customer sees |
 |---|---|
-| 1 | Service started, health check failed or recovered, job failed, test message |
-| 2 | KYC case to review, staff role changed, repeated failed staff sign-in |
-| 3 | Ledger integrity check failed, approval waiting, reconciliation difference |
-| 4A | Source failed, rates stale, price rejected, channel post failed or unconfirmed |
-| 4B | Low inventory, coverage below limit, exchange paused, exposure limit reached |
-| 5 | Deposit to match, withdrawal to review, withdrawal overdue |
-| 6 | Withdrawal in unknown state, large deposit, hot wallet limit, screening hit |
-| 8 | Support case overdue, daily summary |
+| `RATE_STALE` | We cannot price this now. Try again later |
+| `PAIR_PAUSED`, `SERVICE_DISABLED` | This service is paused |
+| `AMOUNT_TOO_SMALL`, `AMOUNT_TOO_LARGE` | The limit, with the number |
+| `LIMIT_REACHED` | The daily or monthly limit and when it resets |
+| `NOT_VERIFIED`, `NOT_ELIGIBLE` | The next step, or that we do not serve this country |
 
-Each event has a severity (information, warning, critical), a destination and an on/off setting. Critical events also go by **email**. One channel is not enough: Telegram can be blocked or down.
+### When an accepted quote is refused
 
-### Message content
-Allowed: event type, severity, time, environment, an opaque case number and a link to the admin app.
+| Code | Meaning | Money |
+|---|---|---|
+| `QUOTE_EXPIRED` | Accepted too late | Nothing charged. Offer a new quote |
+| `QUOTE_USED` | Already accepted | Returns the first request. No second one |
+| `PRICE_MOVED` | The current rate moved past the tolerance **against us** | Nothing charged. New quote |
+| `PAIR_PAUSED` | Paused in between | Nothing charged |
 
-Never: names, contact details, documents, bank details, addresses, keys, tokens, or an amount tied to a person. Bot chats are not end-to-end encrypted.
+### After acceptance
+
+- An accepted quote creates exactly one request, and the price is fixed.
+- **Paid from balance** (after Phase 3): the total is held at once, so the price stands.
+- **Paid by bank transfer:** the price stands only until the payment window ends. After that the customer accepts a new price or gets a refund (D-21).
+- Staff may still refuse for a listed reason: failed check, payment not received, payer is not the customer, wrong amount, network trouble. A refusal always releases or refunds the full amount.
+- Staff can never change the price, amount or address of a request.
+
+## 6. Channel posts
+
+- Settings: channel, language, pairs, one or more daily times, time zone, template. Preview uses the current snapshot.
+- Times are stored as local time plus a named zone such as `Europe/Istanbul`. A time skipped by a clock change runs at the next valid minute, and a repeated one runs once.
+- At post time the worker takes the current snapshot, stores its number with the post, and sends.
+- "Publish now" uses the approved template and current snapshot. It has its own slot, so it does not replace the scheduled post.
+- A late worker posts only within 15 minutes of the planned time. After that it marks the slot as missed.
+
+## 7. Administrator alerts
+
+| Release or phase | Events |
+|---|---|
+| 1 | Service started, health failed or recovered, job failed, test, source failed, rates stale, sources disagree, change held, channel post failed or unconfirmed, new KYC case, new request, request waiting too long, request uncertain, configuration waiting for approval |
+| 3 | Ledger check failed |
+| 4 | Deposit to match, withdrawal waiting, reconciliation difference |
+| 7 | Screening result to review, unusual activity |
+
+Each category has a severity, recipients and a switch. Critical events also go by email, because Telegram can be blocked or down. A critical category cannot be left without a recipient.
+
+**Allowed in a message:** event, severity, time, environment, case number, link to the admin app. **Never:** names, contact details, documents, bank details, wallet addresses, amounts tied to a person, keys or tokens.
 
 ```
-[STAGING] Warning
-Withdrawal waiting for second approval
-Case WD-2041, 18 min
-https://admin.example/cases/WD-2041
+[SANDBOX] Warning
+Request waiting 30 minutes
+Case PX-2043
+https://admin.example/requests/PX-2043
 ```
 
-The link opens the normal sign-in. It carries no session or token.
+The link opens the normal sign-in and carries no session.
 
-## 5. Delivery
+## 8. Delivery and uncertain results
 
-1. The event and its outbox row commit together.
-2. A worker sends it. Each delivery has a unique key: destination, event and, for the channel, the scheduled slot.
+1. The event and its outbox row are saved together.
+2. A worker sends it. Its unique key is destination plus event, or destination plus scheduled slot.
 3. The result is recorded.
 
-| Result | Action |
-|---|---|
-| Accepted | Store Telegram's message ID. Done |
-| Rejected with 429 | Wait for the time Telegram gives, then retry |
-| Clear failure before sending, or a 5xx answer | Retry with increasing delay, five attempts at most, then alert by email |
-| **Timeout after sending** | Mark `unconfirmed` |
+| Result | Admin alert | Channel post |
+|---|---|---|
+| Accepted | Done, message ID stored | Done, message ID stored |
+| 429 | Wait for the time Telegram gives | Same, inside the 15 minutes |
+| Clear refusal, such as removed from the chat | Stop. Alert by email | Stop. Alert |
+| Failed before the request was sent | Retry, five times at most | Retry inside the 15 minutes |
+| **Timeout, dropped connection or 5xx after sending** | Send once more, marked "possible repeat" | **`unconfirmed`. Never repeated automatically** |
 
-The Telegram Bot API has no idempotency key, so a timeout may mean the message was posted. For an **admin alert**, retry once and mark it as a possible repeat. For the **public channel**, do not retry. Alert an administrator to look, then confirm or resend.
+Telegram has [no key that prevents duplicates](https://core.telegram.org/bots/api), so a lost answer cannot be resolved by the software alone. For an unconfirmed post an administrator looks at the channel and chooses:
+- **"It is in the channel"** closes the slot.
+- **"It is not there, post again"** makes one new attempt, with the current snapshot and the same slot. The person and time are recorded.
 
-## 6. Security
+The next scheduled time runs normally in either case. If a worker crashes after marking a send as started, the slot also becomes `unconfirmed`.
 
-- Separate bots, with separate tokens, for administrator alerts and the public channel. Each environment has its own.
-- Tokens live in the secret store. The admin app can replace a token but never display it.
-- Destinations must be verified by a one-time code posted to the chat before they receive alerts.
-- The channel bot has only the right to post messages.
-- In v1, bots send only. They process no commands, so Telegram cannot approve, move, configure or reveal anything.
+## 9. Security
 
-## 7. Implementation
+- Separate bots and tokens for alerts and channels, and for each environment.
+- A chat receives alerts only after someone posts a one-time code in it.
+- Bots send only. They act on no command. The code check reads updates only while a destination is being verified.
+- The channel bot can only post.
 
-A thin adapter over the Bot API, using grammY (MIT, actively released), called from a pg-boss worker. n8n is not needed for one scheduled post, and would hold the bot token and rate credentials in a system with several critical vulnerabilities in 2025 and 2026.
+## 10. Implementation
 
-CI uses a fake Telegram server. Sandbox delivery to a real private chat runs only when the owner supplies a test bot (D-4).
+grammY (MIT) called from a pg-boss job. Tests use a fake Telegram server that can simulate every row in section 8. The owner's private sandbox bot is used for the demonstration when available.
 
-## 8. Future: customer notifications
+## 11. Later: customer notifications
 
-Opt-in. Linked by a short-lived one-time code confirmed on the website. Language and event preferences, unlink at any time, no money movement.
+Opt-in, linked by a one-time code confirmed on the website, with language and event choices. No money movement.

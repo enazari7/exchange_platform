@@ -1,68 +1,66 @@
 # Security requirements
 
-A threat model per phase and an independent audit are required before real funds.
+## 1. Threats and controls
 
-## 1. Main threats and controls
-
-| Threat | Controls |
-|---|---|
-| Web tier taken over through a framework flaw | Web app holds no secrets, no database access and limited outbound network. The API authorises every request. Critical patches within 48 hours |
-| Insider moves funds | Maker-checker, separation of duties, custody provider's own approval, limits, append-only audit copied off the system |
-| Forged deposit webhook | Signature over the raw body, re-read from the provider, independent chain check, credit once |
-| Customer account takeover | MFA, step-up for withdrawals, waiting period for new destinations, withdrawal block after a security reset, notifications |
-| Staff account takeover | Passkeys only, separate realm, access proxy, short sessions |
-| Double spend or race | Database-enforced ledger rules, idempotency, concurrency tests |
-| Price manipulation or stale price | Cross-check source, deviation limits, maximum age, quote exposure limits |
-| Uncertain external result | `unknown` state, no automatic retry, reconciliation |
-| Address swapped before sending | Destination stored, screened and shown to the approver. Provider allowlist |
-| Supply-chain compromise | Locked dependencies, update delay, scanning, images pinned by digest |
-| Data theft | Data minimised, KYC images at the provider, encryption, redacted logs and telemetry |
-
-## 2. Identity and access
-
-- Keycloak keeps credentials, with Argon2id password hashing (verify the setting in Phase 2). Its admin console and API are not public. Unused features are off.
-- Someone owns Keycloak patching, with a target in days. Its December 2026 releases fixed account-takeover and step-up bypass flaws.
-- Staff use passkeys. Customers may use passkeys or an authenticator app. SMS is not offered as a second factor.
-- Server-side permission and ownership checks. Deny by default.
-- Sessions rotate at sign-in and step-up, and can be revoked at once.
-- Break-glass access is sealed, alarmed and reviewed.
-
-## 3. Separation of duties
-
-| Action | Maker | Checker |
+| Threat | Controls | From phase |
 |---|---|---|
-| Credit a fiat deposit | Operations | Finance |
-| Approve a withdrawal | Operations | Finance, plus custody policy approver for crypto |
-| Ledger correction | Finance | Second finance officer or owner |
-| Rate override, spread or limit change | Treasury | Finance or owner |
-| Staff role change | Administrator | Owner |
+| Web server taken over | It holds no secrets and has no database access. The API checks every request. Critical patches within 48 hours | 1 |
+| Customer account stolen | Verified email, optional second factor in Phase 1, **required** before real money. Alerts on security changes | 1 |
+| Staff account stolen | Separate realm and address, required second factor, short sessions, network restriction. Passkeys before real personal data | 1 |
+| Dishonest or mistaken administrator | Second approval, fixed roles, history, audit copied off the server | 1 |
+| Configuration used to bypass rules | Schemas and hard limits in code. No SQL, scripts or web addresses. Settings cannot switch off approval or audit | 1 |
+| Request changed after approval | Locked fields and stored fingerprint | 1 |
+| Crypto sent twice | Claim before sending, uncertain state, second person | 1 |
+| Address swapped by malware on the operator's computer | Compare address on the wallet device, the platform and the explorer. Test transfer for large amounts | 9 |
+| Hostile upload | Content check, re-encoding, limits, no direct links | 1 |
+| Identity documents leaked | Encrypted per file, viewing by open case only, recorded and watermarked, automatic deletion | 1 |
+| Manipulated or stale price | Second source, change limit, maximum age, quote expiry | 1 |
+| Double posting in the ledger | Database rules, unique keys, parallel tests | 3 |
+| Forged payment proof | Only a matched bank line counts. A screenshot never does | 4 |
+| Own server compromised | Firewall, SSH keys only, automatic security updates, no public database, encrypted backups elsewhere | 1 |
+| Supply chain | Locked versions, scanning, images pinned by digest | 1 |
 
-One person never holds both sides. If only one person is available, the action waits.
+## 2. Roles
 
-## 4. Keys and secrets
+| Role | Can | Cannot |
+|---|---|---|
+| Owner | Roles, approval rules, everything an approver can | Approve own change |
+| Administrator | Draft and approve settings | Change roles. Approve own change |
+| Operations | Confirm, claim and send requests | Approve the same request, or close one they sent |
+| Finance | Approve requests, close, reconcile | Send |
+| KYC reviewer | Decide cases, see documents | See finance or settings |
+| Content editor | Text, FAQ, banners | Anything else |
+| Auditor | Read everything except documents | Change anything |
 
-- No private key in any Phoenix system. Signing happens at the custody provider.
-- Secrets come from a secret store, differ per environment, and are rotated. None in git, images, logs or chat.
-- The web app gets no secret at all.
+One person may hold several roles in a small team. The rule "not your own" applies to the **person**, not the role. A purchase needs at least two people. The payment confirmer and the approver differ, and so do the sender and the closer.
 
-## 5. Telegram
+## 3. Secrets and files
 
-- Notification only. Bots accept no commands in v1.
-- Separate bots and tokens per audience and environment. Channel bot may only post.
-- Verified destinations. No personal, bank, key or document data. Links carry no session.
-- Rate and Telegram workers can reach only listed hosts. No screen accepts a URL.
+- Secrets are files on the server, outside the repository, readable only by the service. Each environment has its own.
+- File encryption keys are kept apart from the files and the database backup.
+- The web app gets no secret. Logs and Telegram get no personal data.
 
-## 6. Emergency controls
+## 4. First release rules
 
-Pause per asset, per pair, per direction and for all withdrawals. **Any one** authorised person can pause. Resuming needs two.
+Synthetic data only. Staging needs a login before any page appears and is closed to search engines. A startup check refuses to run production settings with simulation on, or simulation with a real payment provider configured. Test addresses only.
 
-## 7. Operations
+## 5. Pause
 
-- Dependency, secret and static analysis scans in CI.
-- Central logs and alerts, with an uptime check hosted elsewhere.
-- Encrypted backups, one copy with a different provider. Restore drill before launch, then quarterly.
-- Runbooks: suspected theft, ledger mismatch, provider outage, database loss, data breach, leaked bot token.
+Any one authorised person can pause a pair, a service, the channel or everything. Resuming needs two.
 
-## 8. Before real funds
+## 6. Servers
 
-External penetration test of web, API and admin. Independent review of custody and withdrawals. Independent review of the ledger by an accountant and an engineer. All critical and high findings fixed and retested. AI review does not replace these.
+- Named person for updates to the operating system, Docker, PostgreSQL and Keycloak.
+- Only ports 80 and 443 are public. Keycloak's console and all databases are private.
+- Nightly encrypted backup to a second server. Restore test before Day 10, then every quarter.
+- Uptime check from the second server, by Telegram and email.
+
+## 7. Before real money
+
+1. Outside security test of website, API and admin. Critical and high findings fixed and tested again.
+2. Ledger reviewed by an accountant and an engineer.
+3. Written rule for the company's external wallet: who holds access, second approval, limits, allowed addresses, daily check, lost device.
+4. Runbooks: suspected theft, wrong payment, uncertain transfer, data leak, lost server, leaked token.
+5. Threat model per phase kept up to date.
+
+AI review does not replace points 1 and 2.

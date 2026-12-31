@@ -22,7 +22,7 @@
 
 ## 3. Idempotency
 
-Financial `POST` requests require an `Idempotency-Key`. The server stores the key with the caller, route and a hash of the body.
+Financial and request `POST` calls require an `Idempotency-Key`. The server stores the key with the caller, route and a hash of the body.
 
 | Situation | Result |
 |---|---|
@@ -33,42 +33,41 @@ Financial `POST` requests require an `Idempotency-Key`. The server stores the ke
 
 ## 4. Customer endpoints
 
-| Method and path | Purpose |
-|---|---|
-| `GET /rates` | Current indicative snapshot: version, observation time, status |
-| `GET /wallets`, `GET /wallets/{asset}` | Total, available, held |
-| `GET /activity` | History |
-| `POST /quotes` | Pair, side and amount in. Quote with rate, fee, amount received and expiry out |
-| `POST /quotes/{id}/execute` | Idempotent. Takes only the quote ID |
-| `POST /transfers` | Internal transfer |
-| `POST /fiat/deposits` | Instructions and reference |
-| `POST /withdrawals`, `POST /withdrawals/{id}/cancel` | Request, or cancel before approval |
-| `POST /destinations` | Add a bank account or crypto address. Starts verification |
-| `GET /crypto/deposit-address` | By asset and network |
-| `GET /statements`, `POST /support/cases` | Statements, support |
+| Method and path | Purpose | Phase |
+|---|---|---|
+| `GET /rates` | Current snapshot: number, buy, sell, time, status | 1 |
+| `GET /content/{key}` | Published website text | 1 |
+| `GET /kyc`, `POST /kyc/submissions`, `POST /kyc/documents` | Status, requirements, upload | 1 |
+| `POST /quotes` | Operation, pair and amount in. Rate, fee, total and expiry out | 1 |
+| `POST /requests` | Accept a quote. Takes the quote ID and, for crypto, the address | 1 |
+| `GET /requests`, `GET /requests/{id}` | History, status, receipt | 1 |
+| `POST /requests/{id}/cancel` | Before payment is confirmed | 1 |
+| `GET /balances`, `GET /statements` | After the ledger exists | 3 |
+| `POST /deposits`, `POST /withdrawals` | Instructions, payout request | 4 |
 
-The client never sends a rate, fee, user ID or balance.
+The client never sends a rate, fee, total, user ID or balance. Refusal codes are in [RATES-AND-TELEGRAM.md](RATES-AND-TELEGRAM.md#5-quotes).
 
 ## 5. Admin endpoints
 
-Under `/api/v1/admin`, served only to the admin origin, with a separate permission for each action.
+Under `/api/v1/admin`, served only to the admin address, with a permission for each action.
 
 | Path | Purpose |
 |---|---|
-| `/approvals`, `/approvals/{id}/decisions` | Every maker-checker action uses this one mechanism |
-| `/kyc-cases`, `/customers/{id}/restrictions` | Review and restriction |
-| `/fiat/bank-lines`, `/fiat/deposits/{id}/match` | Record and match |
-| `/reconciliation/runs`, `/reconciliation/items/{id}` | Differences |
-| `/treasury/coverage`, `/treasury/pause` | Coverage. Pause per asset or service |
-| `/rates/sources`, `/rates/pairs`, `/rates/overrides` | Rate configuration |
-| `/channel/schedules`, `/channel/preview`, `/channel/publish`, `/channel/posts` | Channel publication |
-| `/notifications/destinations`, `/rules`, `/test`, `/deliveries` | Administrator alerts |
+| `/config/{kind}/{key}/drafts` | Create, edit, check and preview a draft |
+| `/config/revisions/{id}/submit`, `/approve`, `/return`, `/restore` | One set of endpoints for every setting |
+| `/pauses` | Pause at once, or ask to resume |
+| `/rates/health` | Sources, last values, differences |
+| `/requests`, `/{id}/confirm-payment`, `/approve`, `/refuse`, `/claim`, `/record-sent`, `/mark-uncertain`, `/resolve`, `/complete` | Fulfilment |
+| `/kyc/cases`, `/{id}/claim`, `/{id}/decision`, `/documents/{id}` | Review. Every document view is recorded |
+| `/notifications/destinations`, `/test`, `/deliveries` | Alerts |
+| `/channel/posts`, `/publish`, `/posts/{id}/resolve` | Channel, including unconfirmed posts |
+| `/staff`, `/audit` | Roles, record |
 
-There is no endpoint that sets a balance, accepts a URL for a rate source, returns a bot token, or accepts an incoming Telegram command.
+There is no endpoint that sets a balance, edits a request's terms, accepts a web address for a source, returns a token, or takes a Telegram command.
 
-## 6. Provider webhooks
+## 6. Incoming webhooks
 
-Under `/webhooks/{provider}`: verify the signature over the raw body, reject old timestamps, store the event, answer quickly, process later. A webhook never changes a balance directly.
+None in the first release. Telegram updates are read only while a chat is being verified. If a provider is added later: check the signature over the raw body, refuse old messages, store, answer, then process.
 
 ## 7. Before coding
 

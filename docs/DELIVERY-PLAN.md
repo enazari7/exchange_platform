@@ -1,200 +1,182 @@
 # Delivery plan
 
-Estimates are independent of the earlier 3 to 5 month figure. They are planning ranges, not promises.
+All figures are planning estimates with no delivery history behind them. They are recalculated from evidence after the first release.
 
-## 1. Summary
+## 1. Can it be done in ten days?
 
-| Milestone | Optimistic | Likely | Conservative | Suggested commitment |
-|---|---|---|---|---|
-| M1 Visual demo and working Telegram alerts | 1.5 weeks | 2.5 | 5 | **3** |
-| M2 Live rates and channel posts, private staging | 2.5 | 4.5 | 9 | **6** |
-| M3 Sandbox MVP: register, verify, exchange test funds | 5 | 9.5 | 18.5 | **12** |
-| M4 Feature-complete staging | 7 | 14 | 28 | **18** |
-| M5 Audited and ready for production | 12 | 22 | 42 | **27** |
-| M6 Real money | | **Set by licensing, roughly 6 to 18 months from choosing the entity** | | |
+**A useful, demonstrable release: yes, if critical reviews happen the same day. The full suggested list, at full depth: probably day 12.**
 
-Weeks run from approval of Phase 1. The commitment column adds about 25% to the likely case.
-
-**Two things decide these dates, and neither is coding speed:**
-
-1. **Review turnaround.** The plan has 64 pull requests, 35 of them on the critical path. Each passes PM review, fixes, Codex review and owner approval. The likely case assumes two working days for each. **One extra day per request adds about seven weeks to M4.**
-2. **Licensing.** It probably finishes after the software.
-
-## 2. How the estimate works
-
-Two views, because the brief asks for person-days and the working agreement names an AI implementer.
-
-**Person-days** measure size, as if experienced engineers did the work. They include tests, documentation, review fixes and integration.
-
-**Calendar weeks** follow the real process: Claude implements, two reviews, owner approval, two lanes in parallel after Phase 1. Implementation itself takes roughly 40 to 60 hours of active agent time across all 64 requests, assuming about 150,000 generated tokens for each plus test runs. It is not the bottleneck.
-
-| Case | Turnaround per pull request |
+| | Calendar days from authorisation |
 |---|---|
-| Optimistic | 1 working day |
-| Likely | 2 working days |
-| Conservative | 4 working days |
+| Everything goes well | 9 |
+| Likely, all must-have and should-have items | 12 |
+| Reviews take two working days each | about 20 |
 
-If human engineers built it instead, a team of three (about two effective person-days per working day) would need about 20 weeks for M4 in the likely case.
+Why the full list does not fit safely:
 
-## 3. Estimate by phase
+- Six pull requests must follow one another. **Each day a critical review waits moves the end by up to a day.** Writing the code is not the limit: we estimate 15 to 25 hours of active agent time in total, including test runs.
+- The complete no-code admin is about 20 person-days by itself. Day 10 has the mechanism and the most important screens.
+- A ledger needs its own careful review. Rushing it would put the most dangerous code in the least reviewed release. **So Day 10 has no balances**, and nothing on screen pretends otherwise.
 
-| Phase | Pull requests | Person-days: optimistic | Likely | Conservative | Likely finish, week |
+The clock starts when D-16 to D-18 are answered, not before.
+
+## 2. What Day 10 contains
+
+| Must have | Should have, first to be cut | Built later | Needs outside approval |
+|---|---|---|---|
+| Runs from a fresh copy with one command | 1. Website content editor (otherwise seeded text) | Ledger and balances | Real money (G4) |
+| Home page, dark and light, three languages, mobile | 2. KYC rule editor (otherwise one fixed rule set) | Real deposits and withdrawals | Real identity data (G3) |
+| Registration, sign-in, staff second factor | 3. Several channels and times (otherwise one each) | Custom roles, branding, translation editor | Public site or public channel (G2) |
+| Customer dashboard: status, requests, rates | 4. Fiat exchange requests (otherwise crypto purchase only) | Reports and export | CoinMarketCap in public |
+| Separate admin with fixed roles | | Automated KYC | Any paid service |
+| Drafts, second approval, history, restore, audit | | Customer Telegram bot | Turkish in public (D-8) |
+| Pairs, automatic and manual rates, margins, preview | | Selling crypto (D-19) | |
+| Admin alerts in Telegram | | | |
+| Scheduled post to a sandbox channel | | | |
+| Manual KYC with synthetic documents | | | |
+| Crypto purchase request, start to finish, **simulated** | | | |
+
+**Never cut to save time:** access control, second approval, audit, exact arithmetic, stale-rate refusal, the uncertain state, duplicate protection.
+
+**Always off in this release:** real payments, real wallet addresses, real documents, public access, search engines. A "Sandbox" banner is on every page, and the crypto address field accepts only test addresses.
+
+## 3. Day by day
+
+Every pull request also includes tests, three languages, both themes, its alerts and its documentation. **Bold** items are on the critical path.
+
+| Day | Result | Work | Reuse | Tests | Review | Needs |
+|---|---|---|---|---|---|---|
+| 1 | **Project runs, CI is green** | **PR 1 Foundation:** repository, Compose, database, API and worker, health, logs, outbox. Start PR 2 | NestJS, Next.js, pg-boss | Fresh start, migrations from empty | PR 1 the same day | D-16 to D-18 |
+| 2 | Site and admin shells in both themes and three languages | PR 2 Design system. **PR 3 Identity starts** | shadcn/ui, shadcn-admin, next-intl, next-themes, Vazirmatn | Contrast, RTL screenshots, keyboard | PR 2 | PR 1 |
+| 3 | **Sign-in works. Admin is locked** | **PR 3 Identity and permissions:** two realms, sessions, second factor, fixed roles | Keycloak | Denied access for every role, other customer's data, forged request | **PR 3, both reviewers** | PR 1 |
+| 4 | **Nothing can be changed without control.** First alerts arrive | **PR 4 Configuration, approvals, audit, pause.** PR 5 Telegram alerts | React Hook Form, Zod, grammY | Own change cannot be approved. Restore. Fake server: 429, timeout, repeat | **PR 4, both.** PR 5 | PR 3 |
+| 5 | **Rates are calculated correctly** | **PR 6 Rate engine:** sources, checks, calculation, snapshots | Exact decimal library, Frankfurter | Worked example, random values, stale, conflict, failure | PR 5 closes | PR 4 |
+| 6 | **Admin sets a rate and sees it on the website** | **PR 6** pair screen, manual rate, website rates. PR 7 KYC starts | Pair screen from the concept | Preview equals result. Buy below sell | **PR 6, both** | PR 5 for alerts |
+| 7 | KYC and channel work. **Scope check** | PR 7 Manual KYC. PR 8 Channel posts. **PR 9 Requests starts** | sharp, pg-boss schedules | Hostile files, document access, clock change, unconfirmed post | PR 7 both. PR 8 | PR 4, PR 6 |
+| 8 | **Customer gets a quote and sends a request** | **PR 9 Quotes and requests** | Receipt pattern | Expired, used, moved, paused, double click | | PR 6. PR 7 for status |
+| 9 | **Operator completes a simulated request. Features frozen** | **PR 9** claim, record, uncertain, complete. PR 10 Content and FAQ | Approval screen pattern | Two operators at once, crash after claim, changed terms | **PR 9, both.** PR 10 | PR 8 |
+| 10 | **Demonstration on staging** | **PR 11 Hardening:** full journey tests, restore test, demo data, setup guide, admin guide | Playwright | Full run in three languages and both themes, dependency and secret scan | **PR 11, owner demo** | All |
+
+**Critical path:** PR 1, 3, 4, 6, 9, 11. PRs 2, 5, 7, 8 and 10 run beside it.
+
+**Scope check on Day 7:** if PR 6 is not merged, cut the should-have items in the order listed. We tell you that day, not on Day 10.
+
+**What can run in parallel:** 2 with 3, 5 with 4, 7 with 6, 8 and 10 with 9. Only one open pull request may change shared tables, permissions or the configuration mechanism.
+
+### Demonstration script
+1. A new customer registers in Persian, on a phone, and submits sample documents.
+2. An alert arrives in Telegram. A reviewer asks for a correction, then approves.
+3. An administrator changes the USDT/TRY margin. A second one approves. The website changes.
+4. The scheduled post shows the same rate and number.
+5. The customer gets a quote and sends a purchase request.
+6. Staff confirm the simulated payment, approve, claim and mark it uncertain. Resending is blocked. A second person resolves it.
+7. The rate source is switched off. The website, channel and quotes all stop, and an alert arrives.
+
+## 4. After Day 10
+
+| Phase | Result | PRs | Person-days: optimistic | Likely | Conservative | Likely finish, week |
+|---|---|---|---|---|---|---|
+| 1 First release | As above | 11 | 26 | 42 | 66 | 2 |
+| 2 Evidence and fixes | Fix demo findings. Measure speed and re-estimate | 2 | 3 | 5 | 8 | 3 |
+| 3 Ledger | Accounts, holds, balances, integrity checks | 3 | 14 | 22 | 36 | 5 |
+| 4 Manual fiat | Deposits, withdrawals, bank reconciliation | 3 | 12 | 20 | 32 | 7 |
+| 5 Exchange on the ledger | Immediate fiat exchange. Crypto purchase paid from balance | 2 | 8 | 13 | 21 | 8.5 |
+| 6 Complete admin | Remaining screens in [ADMIN-CONFIGURATION](ADMIN-CONFIGURATION.md#3-screens) | 4 | 12 | 20 | 32 | 9 |
+| 7 Compliance operations | Screening, monitoring, retention, reports, support | 4 | 14 | 23 | 38 | 11 |
+| 8 Ready for a pilot | Independent review, fixes, recovery drill, runbooks | 3 | 12 | 20 | 34 | 17 |
+| **Total** | | **32** | **101** | **165** | **267** | |
+
+**Range for a feature-complete staging system:** 6, 11 or 21 weeks. **For pilot-ready:** 9, 17 or 31 weeks. Suggested commitment, with a quarter added to the likely case: **14 and 21 weeks**. Phase 6 runs beside phases 4 and 5. Phase 8 is mostly waiting for outside people.
+
+**Real money** follows the legal track, which may take longer than all of this.
+
+Phases 9 and later are in [ROADMAP.md](ROADMAP.md).
+
+### What a person-day includes
+Person-days measure size as if experienced engineers did the work. Planning split: 45% building, 20% testing, 15% review, 20% rework. The earlier plan did not show rework. If the first release needs more than 20%, later phases grow in proportion.
+
+**Compared with the earlier plan:** 32 pull requests instead of 64, and 165 likely person-days instead of 228. Most of the saving is the removed custody phase.
+
+## 5. Review
+
+| Type | Pull requests | Rule |
+|---|---|---|
+| Critical: sign-in, configuration approval, money, requests, personal documents, ledger, fiat, production | 3, 4, 6, 7, 9 and later ones like them | Alone. Both reviewers, then owner |
+| Ordinary: design, alerts, channel, content | 2, 5, 8, 10 | Grouped by topic. Same day where possible |
+
+Each pull request says what to look at first, how it was tested and how to undo it. Target: first answer within the same day. If a critical review waits more than one working day, the plan is recalculated and you are told.
+
+## 6. Costs
+
+Prices were checked on 2026-12-31 unless marked as an assumption.
+
+### Existing infrastructure
+$0 extra, if the servers have room (D-18). Not free in reality: someone must patch them, watch disk space and test backups.
+
+### Development and sandbox, a month
+
+| Item | Cost |
+|---|---|
+| Rates: Frankfurter, CoinMarketCap free tier, mocks | $0 |
+| Telegram, fake server in tests | $0 |
+| Email caught inside the sandbox | $0 |
+| Domain, if a new one is wanted | About $1 to $2 (assumption) |
+| **Total** | **$0 to $2.** Within the $0 to $10 target |
+
+Continuous integration runs on GitHub. Private repositories have a monthly allowance of free minutes. Check the account's plan when acting on D-20.
+
+### First limited commercial operation, a month
+
+| Item | Lowest | With paid options |
+|---|---|---|
+| Fiat rates | $0 | $0 |
+| Crypto rates | $0, staff-entered | $35 CoinGecko |
+| Email | $0, [Brevo 300 a day](https://help.brevo.com/hc/en-us/articles/208580669) | A few dollars, [Amazon SES](https://aws.amazon.com/ses/pricing/) |
+| Off-site backup storage | $0 on own second server | About $5 (assumption) |
+| **Fixed total** | **$0** | **About $40 to $45** |
+
+### Depends on use
+
+| Item | Price |
+|---|---|
+| Sanctions screening of a person | $0.20 [Didit](https://didit.me/pricing/) |
+| Optional full automated check | $0.33 Didit |
+| Bank and network fees | Unknown until bank and venue are chosen |
+| Staff time | Probably the largest cost. Every request needs up to three people |
+
+Example: 100 new customers a month with screening and an automated check cost about $53, before the free credit.
+
+### Optional later
+Error tracking on our own server ($0, about 512 MB of memory), Sumsub or Veriff ($49 a month and up), paid address-risk screening (quote needed), managed database, custody (Phase 20 or later).
+
+### Legal, compliance and audit
+
+**We do not give a number, because there is no scope yet.** The earlier $40,000 to $125,000 is withdrawn: it assumed custody systems that no longer exist and used general price ranges.
+
+| Need | What decides the price | Next step |
+|---|---|---|
+| Legal opinion on entity, market, licence, sanctions | Country and services | Ask two or three firms for a fixed price |
+| Licence fees and capital | Country. Can exceed every other cost here | Part of that opinion |
+| Security test of website, API and admin | Number of screens and roles | Write the scope after Phase 5. Get three quotes |
+| Ledger review by an accountant and an engineer | About ten posting rules | Quote after Phase 3 |
+
+**Also outside this budget:** the currency and crypto you must hold to serve customers.
+
+## 7. Risk register
+
+| # | Risk | Chance | Effect | Response | Owner |
 |---|---|---|---|---|---|
-| 1 Foundation and Telegram alerts | 6 | 12 | 18 | 28 | 2.4 |
-| 4A Rates and channel | 5 | 10 | 15 | 24 | 4.4 |
-| 3 Ledger and approvals | 8 | 20 | 30 | 48 | 5.6 |
-| 2 Identity and KYC | 8 | 18 | 28 | 42 | 7.6 |
-| 4B Treasury and exchange | 7 | 15 | 24 | 36 | 9.2 |
-| 5 Manual fiat | 6 | 12 | 20 | 32 | 10.0 |
-| 6 Crypto | 10 | 22 | 35 | 58 | 13.2 |
-| 8 Operations and screening | 8 | 18 | 28 | 44 | 14.0 |
-| 9 Hardening and launch | 6 | 18 | 30 | 50 | 22 |
-| **Total** | **64** | **145** | **228** | **362** | |
-
-Phase 9 takes 5, 8 or 14 weeks, mostly waiting for external testers, fixes and retests. Add 20% contingency to the likely person-days: about 274.
-
-If approved later, the separate IP service adds about 8, 15 or 25 person-days, plus its legal work.
-
-**Critical path:** 1, 4A, 2, 4B, 6, 8, 9.
-
-## 4. Safe parallel work
-
-| At the same time | Why it is safe |
-|---|---|
-| 3 with 4A and 2 | The ledger knows only an opaque customer ID |
-| 5 with 4B | Both use finished ledger functions and separate tables |
-| Legal track with everything | No code dependency |
-| Custody, KYC and rate vendor evaluation with Phase 1 | Needs only sandbox accounts |
-
-**Not safe to parallelise:** two changes to ledger functions, two open migrations on the same tables, or deposits and withdrawals before the reconciliation framework exists.
-
-## 5. External waiting
-
-| Item | Typical wait | Blocks |
-|---|---|---|
-| Entity and licence | 6 to 18 months (S) | G4 |
-| Bank account for a crypto business | Unknown. Often the hardest step | G4 |
-| Custody contract and checks | Plan 4 to 8 weeks (assumption) | Phase 6 production |
-| KYC contract | Plan 2 to 4 weeks (assumption) | G3 |
-| Written permission to publish rates | Plan 2 to 4 weeks (assumption) | G2 |
-| Penetration test, fixes, retest | Plan 4 to 8 weeks (assumption) | G4 |
-| Ledger and custody review | Plan 3 to 6 weeks (assumption) | G4 |
-
-## 6. Initial backlog
-
-Every issue also needs tests, documentation, translated text and its administrator alerts. "Needs" lists dependencies.
-
-### Phase 1
-
-| ID | Issue | Accepted when | Needs |
-|---|---|---|---|
-| 1.1 | Repository, pinned tools, CI | Fresh clone builds. CI runs every check. Versions confirmed compatible | D-1 |
-| 1.2 | PostgreSQL, migrations, API skeleton, health, logs | Migrations run from empty. Unhealthy database is reported | 1.1 |
-| 1.3 | Design system and three locales | Components pass contrast and keyboard checks in all three languages | 1.1, D-2 |
-| 1.4 | Public, customer and admin shells | Screens match the chosen concept at 390 and 1440 px. Sample data is labelled. Admin is a separate app | 1.3 |
-| 1.5 | Outbox, worker and Telegram adapter | Health, startup, failure and test events arrive. 429, timeout and duplicates handled. Critical events also emailed | 1.2 |
-| 1.6 | Admin notification settings, sandbox deployment | Destination verified, events chosen, test sent, delivery status visible. Staging has access control | 1.4, 1.5, D-4 |
-
-Until Phase 2, the admin settings run only behind the staging access proxy.
-
-### Phase 4A
-
-| ID | Issue | Accepted when | Needs |
-|---|---|---|---|
-| 4A.1 | Source adapters and mocks | Two providers and one check source. Timeouts and bad data handled | 1.5 |
-| 4A.2 | Validation and snapshots | Stale and outlying prices rejected. Snapshots cannot be changed | 4A.1 |
-| 4A.3 | Admin rate configuration | Source, pair, priority, refresh and licensed surface are configurable. Unlicensed use is blocked | 4A.2 |
-| 4A.4 | Website rates and converter | Update time shown. Stale state shown. Same version as the API | 4A.2 |
-| 4A.5 | Scheduled channel posts | Same snapshot as the website. Time zone, preview, pause, history. Timeout never double-posts | 4A.3 |
-
-### Phase 3
-
-| ID | Issue | Accepted when | Needs |
-|---|---|---|---|
-| 3.1 | Money type, assets | No floating point. 18 decimals and amounts above 64 bits pass | 1.2 |
-| 3.2 | Ledger tables and posting functions | Unbalanced journal impossible. Application role cannot write directly | 3.1 |
-| 3.3 | Property and concurrency tests | All rules in TESTING section 2 hold | 3.2 |
-| 3.4 | Holds | Reserve, settle, release, exactly once | 3.2 |
-| 3.5 | Idempotency framework | Every row in API section 3 proven | 3.2 |
-| 3.6 | Approvals engine | Maker cannot approve. Edit cancels approval | 1.2 |
-| 3.7 | Internal transfer, wallet views | Limits and eligibility checked. Balances correct | 3.4, 3.5 |
-| 3.8 | Reconciliation framework, integrity checks | Seeded differences found and alerted | 3.2 |
-
-### Phase 2
-
-| ID | Issue | Accepted when | Needs |
-|---|---|---|---|
-| 2.1 | Keycloak deployment, realms, themes | Reproducible setup. Three languages, RTL. Console not public | 1.6 |
-| 2.2 | Sign-in through the API | No token reaches the browser. Revocation is immediate | 2.1 |
-| 2.3 | Registration, verification, recovery | Messages do not reveal whether an account exists | 2.2 |
-| 2.4 | MFA, step-up, staff passkeys | Sensitive action without step-up fails | 2.2 |
-| 2.5 | Permissions, audit log | Negative tests for every role | 2.2, 3.6 |
-| 2.6 | Eligibility | Unlisted country denied | 2.5, D-7 |
-| 2.7 | KYC adapter, sandbox | Every result state handled. A missing result never passes | 2.6, D-9 |
-| 2.8 | KYC review queue, restrictions | Restricted customer cannot move money | 2.7 |
-
-### Later phases
-
-| Phase | Issues |
-|---|---|
-| 4B (7) | Treasury accounts and coverage; spread and fee policy; quote; atomic execution; exposure limits and moved-rate check; exchange screens and receipt; pause controls and hedge records |
-| 5 (6) | Bank accounts and lines; deposit instructions; matching and dual approval; exceptions and recalls; withdrawal with dual approval; bank reconciliation |
-| 6 (10) | Custody adapter and mock; address allocation; deposit intake; independent chain check; confirmations and reorganisation; destination book and screening; withdrawal and provider policy; unknown state; sweeping and hot limits; custody reconciliation |
-| 8 (8) | Support; transaction monitoring; screening queue; Travel Rule data; statements; reports; price alerts and preferences; staff and settings |
-| 9 (6) | Load and failure tests; penetration fixes; ledger review fixes; restore and failover drills; runbooks; limited pilot |
-
-## 7. Costs
-
-### Monthly running cost after launch
-
-Assumes 300 new customers verified a month, low volume, three staff. Euro amounts converted at an assumed 1.15 dollars.
-
-| Item | Lean | Middle | Managed, top tier |
-|---|---|---|---|
-| Hosting, database, backup, monitoring | $355 | $355 | $675 |
-| Fiat rates | $149 | $149 | $1,099 |
-| Crypto rates | $35 | $35 | $500 |
-| KYC | $219 | $555 | $555 |
-| Wallet screening | $750 | $750 | $4,167 |
-| Custody | $299 | $667 | $3,000 |
-| Chain data | $49 | $49 | $49 |
-| **Total** | **about $1,850** | **about $2,550** | **about $10,050** |
-
-Lean is Didit and Cobo. Middle is Sumsub and Dfns. Top tier is the Twelve Data Enterprise plan, Pyth, a top screening vendor and Fireblocks. The hosting figure for the top tier includes our assumption of about $150 for storage and traffic.
-
-**During the build:** about $50 to $100 a month. Rate licences add $184 when real rates are first shown publicly.
-
-### One-time cost before real money
-
-| Item | Range | Basis |
-|---|---|---|
-| Web, API and admin penetration test with retest | $20,000 to $45,000 | [Published ranges](https://www.blazeinfosec.com/post/how-much-does-penetration-testing-cost) |
-| Custody and withdrawal review | $10,000 to $50,000 | [Wide published range](https://cisomarketplace.services/services/crypto-exchange-security) |
-| Independent ledger review | $10,000 to $30,000 | Our assumption. No published price found |
-| **Total** | **$40,000 to $125,000** | |
-
-### Not included, and probably larger
-
-- **Inventory.** The company must hold the assets it sells. This is working capital, not a fee.
-- **Licence, capital and legal advice.** Examples: MiCA own funds of [€125,000](https://regulatorycounsel.co.uk/licences/eu-mica-casp) (S). Dubai charges [AED 100,000 to apply and AED 200,000 a year](https://rulebooks.vara.ae/rulebook/schedule-2-supervision-and-authorisation-fees) for each activity. Türkiye TRY 250 million (S).
-- Staff, including an AML officer, insurance, statutory audit, taxes, hedging fees and AI tool subscriptions.
-
-## 8. What can wait, and what cannot
-
-**Can wait without weakening safety:** price alerts, reports beyond statements, Chatwoot (email first), ETH and extra networks, hedging automation, SOC 2 or ISO 27001 unless a partner asks, a light theme.
-
-**Cannot wait:** ledger tests, dual approval, reconciliation, screening, staff passkeys, the `unknown` state, pause controls, restore drill, independent audits.
-
-**Best way to launch sooner:** launch with **fewer assets**. Fiat pairs and one crypto network cut Phase 6 and its audit more than any change of tools.
-
-## 9. Main risks
-
-| Risk | Effect | Response |
-|---|---|---|
-| No bank accepts the business | No launch | Start now. Test the model with banks before Phase 5 |
-| Licence slower than software | Idle product | Do not hire or contract for launch until the date is known |
-| Slow reviews | About seven weeks per extra day | Agree turnaround. Review in fixed slots. Keep requests small |
-| Vendor refuses the business | Rework | Adapters, and two candidates each |
-| Ledger defect | Loss | Tests, external review, limited pilot, daily reconciliation |
-| Currency movement on inventory | Loss | Exposure limits, hedging, small inventory |
-| One person holds two duties | Fraud or delay | Three authorised people before Phase 5 goes live |
+| 1 | Exchanging crypto or holding balances needs a licence we do not have | High | No launch | Start D-6 now. Launch without stored balances (D-22) | Product Owner |
+| 2 | Dealing with a sanctioned party, a rial service or an Iran-resident customer | High without policy | Loss of banks, personal exposure | D-7, D-17, counsel | Product Owner |
+| 3 | Operator sends crypto twice or to the wrong place | Medium | Direct loss | Claim, lock, uncertain state, second approval in the external wallet, daily check | Operations |
+| 4 | Company wallet keys lost or stolen | Medium | Direct loss | Written custody rule, small stock, approvals on the wallet | Product Owner |
+| 5 | Fake identity documents pass manual review | High | Fraud, compliance failure | Low limits, video call, automated second opinion | Compliance |
+| 6 | Price moves while a transfer is on its way | High | Loss on each trade | Payment window, tolerance, margins (D-21) | Finance |
+| 7 | Rate provider refuses or changes terms | Medium | No automatic crypto rate | Manual rate always works. Two adapters | Claude |
+| 8 | Reviews wait | High | Day 10 slips day by day | Agreed days, daily slot, scope check on Day 7 | Product Manager |
+| 9 | Own servers fail or lack capacity | Medium | Downtime, data loss | Second server, restore test, capacity check on Day 1 | Product Owner |
+| 10 | Keycloak or Next.js flaw | High over a year | Account takeover | Named person, patches within days | Claude proposes, owner applies |
+| 11 | Administrator error in a form | High | Wrong prices | Preview, limits, second approval, restore, pause | Administrator |
+| 12 | Demo mistaken for a working exchange | Medium | Legal and trust damage | Access control, banner, no balances | Product Owner |
+| 13 | Nobody available as second person | Medium | Work stops | Three authorised people (D-12) | Product Owner |
+| 14 | Ledger defect | Low | Loss | Separate phase, random tests, outside review | Claude |

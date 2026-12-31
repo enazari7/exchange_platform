@@ -1,77 +1,66 @@
 # Architecture
 
-Status: revised proposal, pending decision D-1. Evidence and alternatives are in [PLATFORM-EVALUATION.md](PLATFORM-EVALUATION.md).
+Status: preferred in principle by the owner. The exact dependency list waits for D-16.
 
 ## 1. Principles
 
-1. **One authoritative ledger**, inside the application's PostgreSQL. No second system holds balances.
-2. **Own the core, buy the commodity.** We build quotes, orders, ledger, approvals and reconciliation. We reuse identity, KYC, custody, screening, rates, queueing, support and monitoring.
-3. **Assume the web tier can be compromised.** It holds no secrets and makes no decisions.
-4. **No network call inside a ledger transaction.** External effects go through an outbox and are reconciled.
-5. **Fail closed.** Missing, stale or doubtful data stops the action.
-6. **Fewest moving parts.** A component stays only if removing it would cost more.
+1. **One ledger**, inside our own PostgreSQL.
+2. **Build the exchange rules, reuse the rest.**
+3. **No crypto keys anywhere in the platform.**
+4. **A setting is data, not code**, and it is versioned.
+5. **Stop when in doubt.** Missing or stale data refuses the action.
+6. **Fewest parts.** Six containers run the first release.
 
 ## 2. System view
 
 ```mermaid
 flowchart LR
-  subgraph Public
-    U[Customer browser]
-    TG[Public Telegram channel]
-  end
-  subgraph WZ[Web zone]
-    W[Web app: Next.js<br/>no secrets]
-  end
-  subgraph SZ[Staff zone, behind access proxy]
-    A[Admin app: static React]
-  end
-  subgraph AZ[App zone]
+  U[Customer] --> CA
+  ST[Staff] --> CA
+  subgraph SRV[Owner's server, Docker Compose]
+    CA[Caddy<br/>TLS and routing]
+    W[Web: Next.js<br/>no secrets]
+    AD[Admin: static React<br/>separate address]
     API[API: NestJS]
-    WK[Workers: same code, pg-boss]
+    WK[Worker: same code]
     KC[Keycloak<br/>customer and staff realms]
+    PG[(PostgreSQL)]
+    F[(Encrypted files)]
   end
-  subgraph DZ[Data zone]
-    PG[(PostgreSQL 18<br/>ledger, outbox, jobs)]
-    S3[(Private object storage)]
-  end
-  subgraph Providers
-    R[Rate APIs]
-    K[KYC and screening]
-    C[Custody]
-    N[Chain data]
-    T[Telegram, email]
-  end
-  U --> W --> API
-  U --> KC
-  A --> API
-  API --> PG
-  API --> S3
+  CA --> W & AD & API & KC
+  W --> API
+  API --> PG & F & KC
   WK --> PG
-  API --> KC
-  WK --> R & K & C & N & T
-  T --> TG
+  WK --> R[Rate sources]
+  WK --> T[Telegram, email]
+  OP[Operator] -.->|sends crypto outside the platform| X[External wallet or venue]
 ```
 
-Everything in the app zone is one codebase, a modular monolith deployed as two processes: API and workers.
+The containers are Caddy (which also serves the static admin files), web, API, worker, Keycloak and PostgreSQL.
 
 ## 3. Stack
 
-| Concern | Choice | Change from the first baseline |
+| Concern | Choice | Why this and not something else |
 |---|---|---|
-| Runtime | Node.js 26 LTS, TypeScript | Versions pinned in Phase 1 after a compatibility check |
-| Web app | Next.js 16 for public and customer pages | Kept. Holds no database access or provider keys |
-| Admin app | Static React app (Vite), separate origin, behind an access proxy | **Changed.** Was a second shell. No server rendering means less to attack |
-| API | NestJS, OpenAPI | Kept |
-| Database | PostgreSQL 18, managed, with a synchronous standby and point-in-time recovery | Kept, now specified |
-| Data access | Prisma 7 for ordinary tables, plain SQL functions for the ledger | **Changed.** Prisma 8 is days old. The ledger must not depend on an ORM |
-| Jobs and schedules | pg-boss, in PostgreSQL | **Changed.** Replaces Redis and BullMQ |
-| Live rates in the browser | HTTP polling with caching, or server-sent events | **Changed.** Replaces WebSocket. Indicative rates move every 30 seconds or slower |
-| Identity | Keycloak, self-hosted | **New.** The baseline implied building this |
-| UI | shadcn/ui on Base UI, TanStack Table, Tailwind, next-intl, Vazirmatn | Made specific |
-| Files | S3-compatible private storage, short-lived signed links | Kept |
-| Deployment | Docker images pinned by digest. Compose for development and staging, Kamal for production | Made specific. Coolify is rejected for production |
+| Public and customer site | Next.js 16.5 or later | Search-friendly pages, three languages. Holds no secrets |
+| Admin | React with Vite, separate address | Static files, small attack surface. Uses the MIT [shadcn-admin](https://github.com/satnaing/shadcn-admin) layout |
+| API and worker | NestJS 12, one codebase, two processes | Modules, permissions and API description built in |
+| Database | PostgreSQL 18 | Ledger, jobs, configuration and outbox in one place |
+| Data access | Prisma 7, plus SQL functions for the ledger | Prisma 8 became stable only this month. Confirm on Day 1 |
+| Jobs and schedules | pg-boss | No Redis |
+| Rates in the browser | HTTP polling with caching | No WebSocket |
+| Identity | Keycloak 26.8.4 or later, standard theme with our colours | Reset, sessions, second factor and roles ready-made |
+| Forms and rules | React Hook Form with Zod 4 | One schema for form, API and import |
+| Interface | shadcn/ui, Tailwind, next-intl, next-themes | RTL and both themes |
+| Telegram | grammY | Small library |
+| Files | Encrypted volume behind a storage interface | MinIO's repository is [archived](https://github.com/minio/minio). S3 can be added later |
+| Proxy | Caddy | Automatic certificates |
+| Deployment | Docker Compose, images pinned by digest | Enough for one or two servers |
+| Monitoring | Uptime Kuma on a second server, Beszel, structured logs | Free and small |
 
-### Repository layout
+**Keycloak is the one heavy part.** Its documentation gives [1,250 MB as a base](https://www.keycloak.org/high-availability/single-cluster/concepts-memory-and-cpu-sizing) with 10,000 cached sessions, and it needs prompt security updates. **Strongest argument against:** Better Auth runs inside the API, needs no extra service, and would save perhaps half a day in the first release. We still choose Keycloak. It keeps passwords out of our financial code, and moving users later means password and second-factor resets. If the server has less than 6 GB of free memory, tell us before Day 1 and we will use Better Auth.
+
+**Not used:** Redis, BullMQ, WebSocket, a CMS, a low-code tool, n8n, Coolify, Kubernetes, a message broker, an external ledger, any custody or chain service.
 
 ```
 apps/web  apps/admin  apps/api
@@ -81,108 +70,107 @@ infrastructure/  docs/
 
 ## 4. Modules
 
-| Module | Owns | Must not |
+| Module | Owns | Phase |
 |---|---|---|
-| identity | Keycloak integration, sessions, step-up | Store passwords |
-| access | Permissions, limits, eligibility | Trust roles sent by a client |
-| approvals | Maker-checker requests for every sensitive action | Allow a maker to approve their own request |
-| ledger | Accounts, journals, balances, holds | Call the network |
-| treasury | Inventory, exposure, coverage, hedging records | Change customer accounts directly |
-| rates | Sources, snapshots, overrides | Set executable prices without a spread policy |
-| exchange | Quotes, orders | Execute on an expired quote |
-| fiat | Bank accounts, deposits, withdrawals | Credit on an uploaded receipt |
-| crypto | Custody adapter, addresses, transactions | Hold or see private keys |
-| screening | KYC, sanctions, wallet risk, monitoring | Auto-clear a failed or missing check |
-| reconciliation | Internal and external comparison | Repair differences silently |
-| notify | Outbox delivery to Telegram and email | Carry sensitive data or accept commands |
-| support, audit | Cases, append-only audit log | |
+| identity, access | Sessions, permissions, eligibility | 1 |
+| configuration | Drafts, versions, approvals of settings | 1 |
+| audit | Append-only record | 1 |
+| notify | Outbox, Telegram, email | 1 |
+| rates | Sources, checks, snapshots | 1 |
+| publishing | Channel schedules and posts | 1 |
+| kyc | Cases, documents, limits | 1 |
+| requests | Quotes, requests, fulfilment | 1 |
+| content | Website text, FAQ, banners | 1 |
+| ledger | Accounts, journals, holds | 3 |
+| fiat | Bank lines, deposits, withdrawals, reconciliation | 4 |
+| compliance | Screening, monitoring, retention | 7 |
+
+Modules talk through their public functions, never through each other's tables. That is what allows growth without a rewrite.
 
 ## 5. Money
 
-### Ledger
-- Double entry. Every journal sums to zero **per asset**.
-- Amounts are integers in the asset's smallest unit, stored as `NUMERIC(38,0)` and handled as `BigInt`. A 64-bit column is not enough: it overflows at about 9.2 ETH.
-- All writes go through SQL posting functions. The application's database role has no direct insert, update or delete rights on ledger tables.
-- Accounts are locked in a fixed order, so concurrent journals cannot deadlock or overdraw.
-- A **hold** is a journal that moves value from the customer's `available` account to their `held` account. The hold has its own lifecycle record, but the balance change is always a journal.
-- A mistake is fixed with a reversing journal. History is never edited.
+- Amounts are whole numbers in the smallest unit, stored as `NUMERIC(38,0)` and handled as `BigInt`. Rates are exact decimals.
+- Every journal sums to zero per asset. Only SQL posting functions can write the ledger.
+- A hold is a journal from `available` to `held`.
+- Mistakes are corrected with a new, approved journal. History is never edited.
+- Crypto never appears as a customer balance. The company's own coins are tracked as inventory records for accounting, not as wallets.
 
-### An exchange of 1,000.00 USD for EUR
-Fee 5.00 USD, customer rate 0.9180.
+**Buying 500 USDT for 22,125.00 TRY, paid from balance**
 
-| Account | Asset | Debit | Credit |
+| Step | Account | Debit | Credit |
 |---|---|---|---|
-| Customer available (liability) | USD | 1,000.00 | |
-| Fee revenue | USD | | 5.00 |
-| Treasury FX position | USD | | 995.00 |
-| Treasury FX position | EUR | 913.41 | |
-| Customer available (liability) | EUR | | 913.41 |
+| Accepted | Customer TRY available | 22,125.00 | |
+| | Customer TRY held | | 22,125.00 |
+| Closed | Customer TRY held | 22,125.00 | |
+| | Crypto sales clearing | | 21,975.00 |
+| | Fee income | | 150.00 |
 
-Each asset balances on its own. The quote, order, journal and outbox rows commit in **one** transaction.
+If refused, the hold is reversed in full.
 
-Calculation order: subtract the fee, apply the rate, round the customer's amount **down** to the asset's precision.
+**Before Phase 3 there is no ledger, so there are no balances on screen.** The first release records requests and simulated payment confirmations, labelled as such. This keeps a half-built ledger out of a rushed release.
 
-### Treasury risk
-A quote with a fixed price is a free option for the customer. Controls:
+## 6. Requests and fulfilment
 
-- Short expiry, set per pair. Starting proposal: 30 seconds for fiat pairs, 15 seconds for pairs with BTC or ETH.
-- A cap on open quotes per customer and on total open quote exposure per asset.
-- At execution, the order is refused if the current rate has moved past a set tolerance. The customer sees why and gets a new quote.
-- Spread must cover hedge cost. Entry-tier taker fees at major venues are 0.40% to 0.80%.
-- Wider spread or a pause while fiat markets are closed.
-- **Coverage** (treasury assets divided by customer liabilities, per asset) is calculated continuously. Below 100%, exchange into that asset stops and an alert is sent.
-
-### Money leaving the system
 ```mermaid
 stateDiagram-v2
-  [*] --> requested: amount held
-  requested --> review
-  review --> approved: second person approves
-  review --> rejected: hold released
-  requested --> cancelled: by customer, hold released
-  approved --> sending
-  sending --> completed: confirmed, hold settled
-  sending --> failed: proven not sent, hold released
-  sending --> unknown: timeout or conflicting answer
-  unknown --> completed: reconciled as sent
-  unknown --> failed: reconciled as not sent
+  [*] --> awaiting_payment: quote accepted
+  awaiting_payment --> paid: staff confirm payment
+  awaiting_payment --> expired: window ended
+  awaiting_payment --> cancelled: by customer
+  paid --> approved: second person
+  paid --> refused: refund or release
+  approved --> sending: one operator claims
+  approved --> refused: refund or release
+  sending --> sent: reference recorded
+  sending --> uncertain: any doubt
+  uncertain --> sent: proven sent
+  uncertain --> approved: proven not sent, by a second person
+  sent --> completed: another person checks it
 ```
-`unknown` never retries by itself and never releases the hold.
 
-### Money entering the system
-- **Crypto:** a webhook is only a hint. The worker verifies its signature over the raw body, reads the transaction again from the custodian, checks it against an independent chain source, waits for the required confirmations, screens the source, then credits once. The unique key is network, transaction and output or log index.
-- **Fiat:** staff record a bank line, match it to a reference, and a second person approves the credit.
+A late payment on an expired request is kept as an unmatched payment. The customer gets a new price or a refund.
 
-## 6. Custody
+| Danger | Protection |
+|---|---|
+| Two operators send | One claim per request, enforced by the database. The operator claims **before** sending |
+| Same operator sends twice | After claiming, the only buttons are "Record as sent" and "I am not sure". There is no "send again" |
+| Uncertain result | `uncertain` blocks everything. A second person must attach evidence, such as the wallet history or explorer, to release it |
+| Same transaction used for two requests | Unique network and transaction reference |
+| Address changed | Locked at acceptance. The approval stores a fingerprint of address, network, amount and price, and any difference stops the claim |
+| Wrong address | Format and checksum check per network, a warning, and a visible flag on first use |
+| One dishonest person | Payment check, approval and sending are separated. The person who sends cannot close |
+| Forgotten request | Alerts by age. A claim does not expire by itself, because the crypto may have been sent |
 
-- The provider holds keys in its MPC or HSM system. No Phoenix service, database or log ever contains one.
-- Phoenix owns the address book, limits, approvals, ledger and reconciliation.
-- Withdrawals are approved twice: by Phoenix, then by the provider's own policy engine with its own approver. Compromise of our API alone must not be enough to move funds.
-- Hot balance is capped. The rest sits in cold or higher-approval custody.
-- Every provider call carries our own unique reference.
+**What software cannot do here:** it cannot stop an operator from sending twice from an external wallet. Before real money, that wallet or venue account must require its own second approval, have limits and a list of allowed addresses, and be reconciled daily. The company also needs a written rule for who holds access. The platform holds no keys, but **the company's own stock still needs safe keeping**.
 
-## 7. Rates and Telegram
+## 7. Configuration, rates and Telegram
 
-Rate workers write immutable, versioned snapshots. The website, the channel and the quote engine all read those snapshots and never call a rate API themselves. Notifications are written to an outbox in the same transaction as the event, then delivered by a worker. See [RATES-AND-TELEGRAM.md](RATES-AND-TELEGRAM.md).
+[ADMIN-CONFIGURATION.md](ADMIN-CONFIGURATION.md) and [RATES-AND-TELEGRAM.md](RATES-AND-TELEGRAM.md). Events for Telegram are saved in the same transaction as the change that caused them.
 
 ## 8. Identity
 
-- Two Keycloak realms: customers and staff. Staff sign in with passkeys only.
-- The API runs the OIDC flow and issues an opaque, HttpOnly session cookie. The browser never holds tokens.
-- Withdrawals, new destinations and security changes need step-up authentication.
-- Keycloak proves who someone is. **Phoenix** decides what they may do. Financial permissions and approval rules live in the application.
+- Two realms: customers and staff. The realm setup is a file in the repository without secrets.
+- Staff must use a second factor: an authenticator app in the first release, passkeys before real personal data.
+- The API runs the sign-in flow. The browser gets only an HttpOnly session cookie.
+- Keycloak says who someone is. Phoenix decides what they may do.
 
 ## 9. Environments
 
-Development, test, staging and production are separate, with separate credentials, databases and provider accounts. Staging sits behind access control, because a public Turkish site may itself have legal effect ([COMPLIANCE.md](COMPLIANCE.md)). Nothing is deployed to production before the launch gates.
+Development on any machine with Docker. Staging on the owner's server, behind access control, with synthetic data. Production is separate, with its own credentials, and nothing is deployed there before the gates.
 
-Recovery targets to confirm: lose no committed ledger entry if one node fails, and restore service within 4 hours after losing the region. **[Proposed]**
+**Backups:** encrypted, nightly at first, to a second server. A restore is tested before Day 10 and on a schedule after that. Continuous archiving (pgBackRest) starts with the ledger in Phase 3.
 
-## 10. What would change this design
+**One server is a single point of failure.** That is acceptable for staging. Decide on a standby before real money (D-15).
+
+## 10. Extension points
+
+Kept as interfaces, with nothing built behind them: rate source, KYC provider, file storage, message channel, fulfilment method. A future custody provider would be a new fulfilment method.
+
+## 11. What would change this design
 
 | Trigger | Response |
 |---|---|
-| Sustained ledger load above what one PostgreSQL primary can serve | Evaluate TigerBeetle |
-| Nobody can own weekly Keycloak patching | Reconsider a hosted identity service |
-| Regulator requires a named vendor, local hosting or certified HSM | Vendor and hosting choices reopen. The adapters limit the impact |
-| Price updates needed faster than about once a second | Add WebSocket |
+| Server short of memory | Better Auth instead of Keycloak, before Day 1 |
+| Rates needed faster than once a second | Add streaming |
+| Real documents at volume | S3-compatible storage and malware scanning |
+| Custody approved (Phase 20 or later) | New project phase with its own security review |
