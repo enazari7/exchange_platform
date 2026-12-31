@@ -29,29 +29,36 @@ stateDiagram-v2
 | Risk | Settings | To publish |
 |---|---|---|
 | Low | Website text, FAQ, service descriptions, banners, translations, alert recipients for non-critical events | One person with that permission, after preview |
-| High | Currencies, pairs, sources, margins, fees, limits, decimals, manual rates, channels, schedules, post templates, payment instructions, KYC rules, retention, critical alert recipients, branding, customer message templates | A second person |
+| High | Currencies, pairs, sources, price levels, special prices, fees, limits, manual prices, **company bank accounts and payment instructions**, approval limits, channels, schedules, post templates, KYC and bank account rules, retention, critical alert recipients, branding, customer message templates | A second person |
 | Owner | Staff roles, approval rules | The owner, with fresh sign-in |
 | Emergency | Pause a pair, service or channel | **Any one** authorised person, at once. Resuming needs two |
 
-Permissions exist **before** any setting can be changed. In the first release, sign-in, roles and approvals are finished before the rate and channel screens ([DELIVERY-PLAN.md](DELIVERY-PLAN.md#3-day-by-day)). There is no "approve my own change" switch, even in the sandbox. The demo uses two test staff accounts.
+Permissions exist **before** any setting can be changed: sign-in is PR 2, approvals are PR 3, prices are PR 5. There is no "approve my own change" switch, even in the sandbox. The demo uses two test staff accounts.
 
 ## 3. Screens
 
-| Area | Controls | Release |
+| Area | The administrator can | PR |
 |---|---|---|
-| Currencies and rates | Active switch, source lists, percent and fixed adjustments, fee, minimum, maximum, decimals, live calculation of the result | 1 |
-| Alerts | Recipient, categories, severity, test button, delivery history | 1 |
-| Channel posts | Channel, language, times, time zone, pairs, template, preview, publish now, pause, history | 1 |
-| KYC | Rules per country and level, reasons, queue | 1 basic, 6 full |
-| Requests | Queue, claim, approve, record, investigate | 1 |
-| Website content | Home text, FAQ, banners per language, with preview | 1 basic, 6 full |
-| Payment instructions | Bank details and reference format per currency | 4 |
-| Customer messages | Templates for email per language | 6 |
-| Roles | Choose from fixed permission groups. Custom roles later | 1 fixed, 6 custom |
-| Languages | Override translated texts, show missing ones | 6 |
-| Branding | Logo, accent choices that pass contrast checks, contact details | 6 |
-| Reports | Filters, columns, CSV export with formula protection | 6 |
-| Import and export | Configuration file without secrets. Import creates a draft and shows differences | 6 |
+| Company bank accounts | Add an account with bank, country, currency, holder and identifiers. Switch receiving and paying on or off. Set daily and monthly limits, instructions per language and internal notes. See history | 3 |
+| Currencies and pairs | Add, activate, set decimals, units, limits and payment window | 3, 5 |
+| Rate sources | Choose main and fallback sources, age and change limits, manual price | 5 |
+| Price levels | Create, rename, set default, set rules per pair, special customer prices, preview | 5 |
+| Customers | Search, change price level, block, see history | 5, 6 |
+| KYC and bank account rules | Fields and documents per country, reasons, instructions | 6 |
+| Requests | Work queues, assign, approve, investigate | 7, 10, 11 |
+| Approval limits | Amount per currency where a second person is needed | 7 |
+| Alerts | Recipient, categories, severity, test button, delivery history | 8 |
+| Channel posts | Channel, level, language, times, time zone, pairs, template, preview, publish now, pause, history | 12 |
+| Reports | Filters, periods, export, bank balances, expenses | 9, 13 |
+| Website content | Home text, services, FAQ, announcements, per language, with preview | 14. Seeded text before that |
+| Customer messages | Email and site notices per language | 14 |
+| Languages | Change texts, see missing ones | 14 |
+| Branding | Logo, accent choices that pass contrast checks, contact details | 14 |
+| Roles | Fixed groups from PR 2. Custom roles | 14 |
+| Service switches | Turn a service, pair or currency on or off | 3 |
+| Import and export | A file without secrets. Import creates a draft and shows differences | 14 |
+
+A company account with open requests can be closed for new ones, but not deleted. The amounts already used today count towards its limits.
 
 ## 4. Help for the administrator
 
@@ -81,13 +88,14 @@ SQL, scripts, free-form HTML, a web address for a data source, a stored secret, 
 
 | Option | Free edition | Problem for us |
 |---|---|---|
-| **Own admin with [shadcn-admin](https://github.com/satnaing/shadcn-admin) layout** (MIT, RTL, light and dark), React Hook Form and Zod | All | We build the screens. **Chosen** |
-| [Refine](https://github.com/refinedev/refine) (MIT) | Data hooks | Little help with approvals. Last core release April 2026 |
-| [React-admin](https://react-admin-ee.marmelab.com/) | Core is MIT | Roles, audit log and history are in the paid edition, from €145 a month |
+| **[shadcn-admin-kit](https://github.com/marmelab/shadcn-admin-kit)** (MIT, 1.0.7) on ra-core 5.15, the engine of react-admin | Lists, filters, sorting, forms, export, access checks, translations, both themes. Released in October 2026 | Approval, history and audit screens are ours. The code is copied into our repository, so updates are manual. RTL must be tested in PR 2. **Chosen** |
+| Own screens on the [shadcn-admin](https://github.com/satnaing/shadcn-admin) layout (MIT) | Layout only | Our choice in revision 2. With about 25 lists and forms in the new scope, it would mean writing the same table and filter code many times. **Fallback** |
+| [React-admin](https://react-admin-ee.marmelab.com/) | Core is MIT | Same engine with Material design, which does not match ours. Roles, audit log and history are paid, from €145 a month |
+| [Refine](https://github.com/refinedev/refine) (MIT) | Data hooks | Gives less ready-made interface. Last core release April 2026 |
 | [Payload CMS](https://payloadcms.com/docs/versions/overview) (MIT) | Drafts, versions, live preview, Persian | Best content tool. But a second login, role model and database owner, and [three](https://github.com/payloadcms/payload/security/advisories/GHSA-v49j-62m6-pgrr) [critical](https://github.com/payloadcms/payload/security/advisories/GHSA-f7hx-52q9-hcrf) [flaws](https://github.com/payloadcms/payload/security/advisories/GHSA-97rh-rhh2-7vjv) in September 2026 |
 | [Directus](https://directus.com/docs/licensing/open-innovation-grant) | Free under $5M revenue, with telemetry | Direct table access. Revision history limited |
 | [Strapi](https://strapi.io/pricing-self-hosted) | Draft and publish | History and preview are paid, audit log is enterprise |
 | Appsmith, ToolJet, Budibase | Yes | Audit is paid. Each had a critical flaw fixed recently. They write to the database directly, past our rules |
 | [JSON Forms](https://jsonforms.io/docs/), [react-jsonschema-form](https://rjsf-team.github.io/react-jsonschema-form/docs/) | All | Good for unknown schemas. Ours are known |
 
-**Why one admin:** rates need drafts, approval, history and restore anyway, and website content can use the same mechanism. **Strongest argument against:** Payload's page editor is better than what we will build. Reconsider it if the site grows a blog, with its own database.
+**Why one admin:** prices need drafts, approval, history and restore anyway, and website content can use the same mechanism. **Strongest argument against:** Payload's page editor is better than what we will build. Reconsider it if the site grows a blog, with its own database.

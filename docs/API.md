@@ -33,41 +33,46 @@ Financial and request `POST` calls require an `Idempotency-Key`. The server stor
 
 ## 4. Customer endpoints
 
-| Method and path | Purpose | Phase |
+| Method and path | Purpose | PR |
 |---|---|---|
-| `GET /rates` | Current snapshot: number, buy, sell, time, status | 1 |
-| `GET /content/{key}` | Published website text | 1 |
-| `GET /kyc`, `POST /kyc/submissions`, `POST /kyc/documents` | Status, requirements, upload | 1 |
-| `POST /quotes` | Operation, pair and amount in. Rate, fee, total and expiry out | 1 |
-| `POST /requests` | Accept a quote. Takes the quote ID and, for crypto, the address | 1 |
-| `GET /requests`, `GET /requests/{id}` | History, status, receipt | 1 |
-| `POST /requests/{id}/cancel` | Before payment is confirmed | 1 |
-| `GET /balances`, `GET /statements` | After the ledger exists | 3 |
-| `POST /deposits`, `POST /withdrawals` | Instructions, payout request | 4 |
+| `GET /rates` | Public level only. The one response that may be cached publicly | 5 |
+| `GET /me/rates` | The signed-in customer's own rates. Never cached outside the browser | 5 |
+| `GET /content/{key}` | Published website text | 9 |
+| `GET /kyc`, `POST /kyc/submissions`, `POST /kyc/documents` | Status, requirements, upload | 6 |
+| `GET, POST /bank-accounts` | Own accounts and their status | 6 |
+| `GET /wallets`, `GET /wallets/{asset}/entries` | Available, reserved, total, history | 4 |
+| `POST /quotes` | Type, currencies and amount in. Rate, fee, total and expiry out | 7 |
+| `POST /requests` | Accept a quote. Takes the quote ID and, where needed, own bank account or crypto address | 7 |
+| `GET /requests`, `GET /requests/{id}` | History, status, payment details, receipt | 7 |
+| `POST /requests/{id}/receipts`, `/accept-price`, `/cancel` | Upload proof, accept a new price, cancel | 7 |
+| `GET /notifications` | Notices on the site | 8 |
 
-The client never sends a rate, fee, total, user ID or balance. Refusal codes are in [RATES-AND-TELEGRAM.md](RATES-AND-TELEGRAM.md#5-quotes).
+One set of request endpoints serves all five services. The client never sends a rate, fee, total, price level, user ID or balance. Refusal codes are in [RATES-AND-TELEGRAM.md](RATES-AND-TELEGRAM.md#6-quotes).
 
 ## 5. Admin endpoints
 
-Under `/api/v1/admin`, served only to the admin address, with a permission for each action.
+Under `/api/v1/admin`, served only to the admin address, with a permission for each action. Lists follow one pattern for filters, sorting and pages, so the admin kit can use them all.
 
 | Path | Purpose |
 |---|---|
-| `/config/{kind}/{key}/drafts` | Create, edit, check and preview a draft |
-| `/config/revisions/{id}/submit`, `/approve`, `/return`, `/restore` | One set of endpoints for every setting |
+| `/config/{kind}/{key}/drafts`, `/config/revisions/{id}/submit`, `/approve`, `/return`, `/restore` | One set of endpoints for every setting |
 | `/pauses` | Pause at once, or ask to resume |
-| `/rates/health` | Sources, last values, differences |
-| `/requests`, `/{id}/confirm-payment`, `/approve`, `/refuse`, `/claim`, `/record-sent`, `/mark-uncertain`, `/resolve`, `/complete` | Fulfilment |
-| `/kyc/cases`, `/{id}/claim`, `/{id}/decision`, `/documents/{id}` | Review. Every document view is recorded |
-| `/notifications/destinations`, `/test`, `/deliveries` | Alerts |
-| `/channel/posts`, `/publish`, `/posts/{id}/resolve` | Channel, including unconfirmed posts |
+| `/rates/health`, `/prices/preview` | Sources. Price for a chosen customer, level and amount |
+| `/customers`, `/{id}/price-level` | Customers and their price level |
+| `/requests`, `/requests/{id}/commands` | Queue, and **one** endpoint for every step: review, send payment details, settle, approve, reject, claim, record sent, uncertain, resolve, complete |
+| `/kyc/cases`, `/bank-accounts`, `/documents/{id}` | Reviews. Every document view is recorded |
+| `/ledger/corrections` | Ask for a correction with reason and evidence. Another person approves it |
+| `/reports/{name}`, `/exports` | Reports and files |
+| `/notifications/destinations`, `/test`, `/deliveries`, `/channel/posts` | Telegram |
 | `/staff`, `/audit` | Roles, record |
 
-There is no endpoint that sets a balance, edits a request's terms, accepts a web address for a source, returns a token, or takes a Telegram command.
+Each command carries an ID, the state the person saw, and the channel. If the state has changed, nothing happens and the current state is returned.
+
+There is no endpoint that sets a balance, edits a request's terms, accepts a web address for a source, or returns a token.
 
 ## 6. Incoming webhooks
 
-None in the first release. Telegram updates are read only while a chat is being verified. If a provider is added later: check the signature over the raw body, refuse old messages, store, answer, then process.
+None in v1. The alert bot reads updates only while a chat is being verified. Telegram approval, if added later, uses the same command endpoint with the staff member's linked identity. For any provider: check the signature over the raw body, refuse old messages, store, answer, then process.
 
 ## 7. Before coding
 

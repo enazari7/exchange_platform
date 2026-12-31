@@ -1,5 +1,7 @@
 # Phase 0, revision 2
 
+> **Superseded.** Kept as a record. The final requirements of 2026-12-31 changed wallets, price levels, phases and estimates. Read [revision 3](PHASE-0-REVISION-3.md). Phase numbers and links below refer to commit `eccea98`.
+
 | | |
 |---|---|
 | Author | Claude Code |
@@ -33,12 +35,12 @@ There were no written comments on the pull request when this was prepared. These
 
 | Concern | Resolution | Where |
 |---|---|---|
-| Rate settings and publication come before permissions and approval exist | Order changed. Sign-in and roles on Day 3, approvals on Day 4, rates from Day 5, channel on Day 7. No way to approve your own change, even in the sandbox | [Plan](../DELIVERY-PLAN.md#3-day-by-day), [Configuration](../ADMIN-CONFIGURATION.md#2-who-can-change-what) |
-| Quote validity and refusal unclear | Contents, server clock, default time, codes before and after acceptance, effect on money, payment window | [Quotes](../RATES-AND-TELEGRAM.md#5-quotes) |
-| Telegram results can be ambiguous, posts can repeat | Table for every result. The channel never repeats by itself. A person resolves it. Crash during sending is covered | [Delivery](../RATES-AND-TELEGRAM.md#8-delivery-and-uncertain-results) |
-| Effort estimates too optimistic | Rework shown as 20%. Three cases. Dependence on reviews stated. New estimate from evidence in Phase 2 | [Plan](../DELIVERY-PLAN.md#4-after-day-10) |
-| Too many pull requests | 64 became 32, of which 11 are in the first release. Critical areas stay separate | [Review](../DELIVERY-PLAN.md#5-review) |
-| Unverified platform and audit costs | Paid platforms removed as defaults. Audit figure withdrawn until there is a scope and quotes | [Costs](../DELIVERY-PLAN.md#6-costs) |
+| Rate settings and publication come before permissions and approval exist | Order changed. Sign-in and roles on Day 3, approvals on Day 4, rates from Day 5, channel on Day 7. No way to approve your own change, even in the sandbox | [Plan](../DELIVERY-PLAN.md), [Configuration](../ADMIN-CONFIGURATION.md#2-who-can-change-what) |
+| Quote validity and refusal unclear | Contents, server clock, default time, codes before and after acceptance, effect on money, payment window | [Quotes](../RATES-AND-TELEGRAM.md) |
+| Telegram results can be ambiguous, posts can repeat | Table for every result. The channel never repeats by itself. A person resolves it. Crash during sending is covered | [Delivery](../RATES-AND-TELEGRAM.md) |
+| Effort estimates too optimistic | Rework shown as 20%. Three cases. Dependence on reviews stated. New estimate from evidence in Phase 2 | [Plan](../DELIVERY-PLAN.md) |
+| Too many pull requests | 64 became 32, of which 11 are in the first release. Critical areas stay separate | [Review](../DELIVERY-PLAN.md) |
+| Unverified platform and audit costs | Paid platforms removed as defaults. Audit figure withdrawn until there is a scope and quotes | [Costs](../DELIVERY-PLAN.md) |
 
 ## 4. What is confirmed, recommended and open
 

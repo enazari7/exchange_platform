@@ -9,7 +9,7 @@
 - **Status has an icon and words**, not only a colour.
 - **Say what happens next** and who does it.
 - **A failure says what happened to the money.**
-- **Never pretend.** Sandbox pages say so. No balance appears before the ledger exists.
+- **Never pretend.** Sandbox pages say so. Money that has not been checked is never shown as available.
 
 ## 2. Colour tokens
 
@@ -47,18 +47,26 @@ IBM Plex Sans for Latin, Vazirmatn for Persian, both open licences and self-host
 
 ## 5. Pages
 
-| Area | First release | Later |
+| Area | Pages | PR |
 |---|---|---|
-| Public | Home with calculator, rates, how it works, services, FAQ, sign-in | Legal pages before anything is public |
-| Customer | Home, buy crypto, exchange request, activity, verification, settings | Balances, deposit, withdraw, statements, support |
-| Admin | Overview, requests, KYC, currencies and rates, channel posts, alerts, website content, staff, audit | Deposits, withdrawals, reconciliation, reports, branding, languages |
-
-The customer home and purchase screens in the concept show balances. They picture the product after Phase 5. In the first release those places show requests and verification status, and "pay from" is a simulated bank transfer.
+| Public | Home with calculator, rates at the public level, how it works, services, FAQ | 1, 5 |
+| Customer | Home with wallets, own rates and open requests | 4 to 7 |
+| | Buy currency, deposit, payment details, receipt upload | 7 |
+| | Convert, withdraw. Buy crypto | 10, 11 |
+| | Bank accounts, verification, activity, receipts, notices, settings, security | 2 to 9 |
+| Admin | Overview with work queues, requests, customers, KYC, bank account checks | 6, 7 |
+| | Currencies and rates, price levels, company accounts, staff, audit | 2 to 5 |
+| | Alerts, reports, channel posts, content, languages, branding | 8 to 14 |
 
 ## 6. Key screens
 
+- **Customer home:** what waits for the customer comes first, then the approximate total, then available and reserved for each currency. The total is marked as approximate. No charts.
+- **Payment details:** the exact amount and reference are the largest things on the page. It says how long the price holds, whose account must pay, and that a receipt is not yet a credit.
+- **Settlement:** staff enter what the bank shows beside the customer's receipt. Three buttons: "Money arrived, credit wallet", "Amount is different", "I am not sure".
+- **Price levels:** all levels in one table with the final prices, the safety check in words, a preview for a chosen customer, and the order in which rules apply.
 - **Rate editor:** settings on one side, each calculation step on the other. History below.
-- **Request:** progress with names, locked address, one input, two buttons: "Record as sent" and "I am not sure it was sent".
+- **Payout and crypto delivery:** progress with names, locked address, one input, two buttons: "Record as sent" and "I am not sure it was sent".
+- **Reports:** period, filters, one table per currency. Profit says that it is not available yet.
 - **Channel posts:** template with insertable fields, live preview, and a clear choice for an unconfirmed post.
 - **Verification:** documents, comparison, and the reason the customer will read.
 
@@ -68,4 +76,4 @@ WCAG 2.2 AA. Text 4.5:1, borders 3:1, targets 44 px, visible focus, full keyboar
 
 ## 8. Components
 
-shadcn/ui and the MIT shadcn-admin layout, TanStack Table, React Hook Form, next-themes. A chart library only when a chart is needed.
+shadcn/ui, shadcn-admin-kit for admin lists and forms, React Hook Form, next-themes. A chart library only when a chart is needed.

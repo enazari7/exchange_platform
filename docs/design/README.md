@@ -2,7 +2,7 @@
 
 One design, two themes, three languages. It combines Concept A, Night Desk, with the approval screen and receipt from Concept C, as the Product Owner confirmed on 2026-12-31. The earlier concepts remain in the git history at commit `0eab756`.
 
-**These are static mockups with synthetic sample data**, not a working application. The customer screens that show balances picture the product after Phase 5. The first release has no balances.
+**These are static mockups with synthetic sample data**, not a working application. Names, accounts, addresses and prices are invented. The same numbers appear in every screen and in the [price example](../RATES-AND-TELEGRAM.md#2-price-levels).
 
 ## Public home
 
@@ -14,21 +14,46 @@ Persian: [dark](screens/home-fa-dark.png), [light](screens/home-fa-light.png). T
 
 ## Customer
 
+### Home: wallets, own rates, open requests
 | Dark | Light |
 |---|---|
 | ![Customer home, dark](screens/customer-en-dark.png) | ![Customer home, light](screens/customer-en-light.png) |
+
+### Buying currency: payment details and receipt
+| Dark | Light |
+|---|---|
+| ![Payment details, dark](screens/pay-en-dark.png) | ![Payment details, light](screens/pay-en-light.png) |
+
+### Buying crypto from the wallet
+| Dark | Light |
+|---|---|
 | ![Buy crypto, dark](screens/buy-en-dark.png) | ![Buy crypto, light](screens/buy-en-light.png) |
 
-Persian: [home, light](screens/customer-fa-light.png), [buy crypto, dark](screens/buy-fa-dark.png).
+Persian: [home](screens/customer-fa-light.png), [payment details](screens/pay-fa-dark.png), [buy crypto](screens/buy-fa-dark.png).
 
 ## Administration
 
-### Overview
+### Overview: work queues first
 | Dark | Light |
 |---|---|
 | ![Overview, dark](screens/admin-en-dark.png) | ![Overview, light](screens/admin-en-light.png) |
 
-### Fulfilling a crypto purchase
+### Settlement: check the bank, then credit
+| Dark | Light |
+|---|---|
+| ![Settlement, dark](screens/settle-en-dark.png) | ![Settlement, light](screens/settle-en-light.png) |
+
+### Price levels
+| Dark | Light |
+|---|---|
+| ![Price levels, dark](screens/tiers-en-dark.png) | ![Price levels, light](screens/tiers-en-light.png) |
+
+### Reports
+| Dark | Light |
+|---|---|
+| ![Reports, dark](screens/reports-en-dark.png) | ![Reports, light](screens/reports-en-light.png) |
+
+### Delivering a crypto purchase
 | Dark | Light |
 |---|---|
 | ![Request, dark](screens/request-en-dark.png) | ![Request, light](screens/request-en-light.png) |
@@ -48,13 +73,15 @@ Persian: [home, light](screens/customer-fa-light.png), [buy crypto, dark](screen
 |---|---|
 | ![Verification, dark](screens/kyc-en-dark.png) | ![Verification, light](screens/kyc-en-light.png) |
 
-Persian: [overview](screens/admin-fa-dark.png), [request](screens/request-fa-light.png), [rate editor](screens/pair-fa-dark.png), [channel](screens/channel-fa-dark.png), [verification](screens/kyc-fa-light.png).
+Persian: [overview](screens/admin-fa-dark.png), [settlement](screens/settle-fa-light.png), [price levels](screens/tiers-fa-dark.png), [reports](screens/reports-fa-light.png), [crypto delivery](screens/request-fa-light.png), [rate editor](screens/pair-fa-dark.png), [channel](screens/channel-fa-dark.png), [verification](screens/kyc-fa-light.png).
 
 ## Mobile and tablet
 
 ![Mobile, dark, English and Persian](screens/mobile-dark.png)
 ![Mobile, light, three languages](screens/mobile-light.png)
 ![Tablet](screens/tablet.png)
+
+Not drawn: conversion, withdrawal, bank account and company account forms. They use the same request, receipt and form patterns shown here.
 
 ## Changes to the suggested palette
 

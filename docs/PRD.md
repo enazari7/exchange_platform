@@ -1,82 +1,84 @@
 # Product requirements
 
-Labels: **[C]** confirmed by the Product Owner. **[P]** proposed by the architect. **[Open D-n]** waits for a decision in the [register](DECISIONS.md).
+Labels: **[C]** confirmed by the Product Owner. **[P]** proposed by the architect. **[D-n]** waits for a decision in the [register](DECISIONS.md).
 
 ## 1. Product
 
-PhoenixExchange is a small, centralized instant exchange that a non-technical administrator can run. Customers see a full price, send a request, and follow it to a receipt. **[C]**
+An online version of a traditional exchange office. Customers see their price, send a request, pay by bank transfer, and hold the result in a wallet. Staff check every payment and make every payout. **[C]**
 
 | Topic | Requirement | Status |
 |---|---|---|
-| Market | International, subject to country and legal eligibility | C |
-| Languages | English, Persian (RTL), Turkish | C |
-| Themes | Dark and light, manual choice and system default | C |
-| Trading | Company sets the price. No P2P, order book or advanced trading | C |
-| Rates | Automatic from a reference source, or manual | C |
-| Fiat | Manual deposits and withdrawals, internal accounting | C |
-| Crypto | Purchase only, delivered by an operator to an external wallet | C |
-| Custody | None. No customer crypto balance and no keys | C |
-| KYC | Manual at first | C |
-| Selling crypto to us | Not in the first release | Open D-19 |
-| Stored fiat balances at launch | Built, then switched on after legal advice | Open D-22 |
-| Iranian IP service | Outside v1 | C |
+| Model | Centralized. The company sets the price | C |
+| Languages, themes | English, Persian (RTL), Turkish. Dark, light, system. Phone, tablet, desktop | C |
+| Wallet currencies | IRR shown as toman or rial, USD, EUR, TRY, AED, GBP. Administrators add and activate more | C. IRR in public waits for D-17 |
+| Payments | Bank transfers, made and checked by people | C |
+| Crypto | Purchase only, sent by staff to the customer's own address | C |
+| Custody, trading, P2P | None | C |
+| KYC | Manual, provider can be added later | C |
+| Price levels | Required in v1 | C |
+| Holding customer money | Built and tested now. Real use waits for legal advice | D-6 |
 
 ## 2. Services
 
 | Service | What the customer does | How it completes | First appears |
 |---|---|---|---|
-| Buy crypto | Chooses coin, network and amount, enters own wallet address, accepts a quote, pays | Operator sends it externally and records the reference | Phase 1, simulated |
-| Exchange fiat | Buys or sells one currency for another | Phase 1: simulated request. Phase 5: immediate, from balance | Phase 1 |
-| Deposit fiat | Gets instructions and a reference, sends a bank transfer | Staff match the bank line, a second person approves | Phase 4 |
-| Withdraw fiat | Asks for a payout to a verified account in their own name | Two people approve, staff pay, then reconcile | Phase 4 |
+| Buy currency | Chooses currency and amount, sees own price, pays by bank transfer, uploads a receipt | Staff see the money in the bank and approve. The wallet is credited once | PR 7 |
+| Deposit | The same, without an exchange | The same | PR 7 |
+| Convert | Changes one wallet currency into another | Staff approve. Both sides move together | PR 10 |
+| Withdraw | Asks for a payout to a verified account | Staff send it by bank and record the reference | PR 10 |
+| Buy crypto | Pays by bank transfer or from the wallet, gives an external address | Staff send it outside the platform and record the reference | PR 11 |
 
-## 3. Buying crypto
+Step-by-step flows, states and problem cases: [WORKFLOWS.md](WORKFLOWS.md).
 
-1. The customer picks the coin, network and amount.
-2. They see the rate, fee and exact total, and get a quote with an expiry time.
-3. They enter an external address. The system checks its format for that network and warns that mistakes cannot be reversed.
-4. They submit. The price, amount, network and address are now locked.
-5. Staff confirm the payment. A second person approves the request.
-6. One operator claims it, sends the crypto outside the platform, and records the transaction reference.
-7. Another person checks the transaction on a public block explorer and closes the request.
-8. The customer gets a receipt.
+## 3. Customer account
 
-To change an address, the customer cancels and starts again. Nobody, including staff, can edit it. States and safeguards are in [ARCHITECTURE.md](ARCHITECTURE.md#6-requests-and-fulfilment).
+- **Verification:** status, what is missing, reasons for a correction. [KYC.md](KYC.md)
+- **Bank accounts:** several per customer, checked separately from identity. [Details](KYC.md#2-customer-bank-accounts)
+- **Wallet:** for each currency the available, reserved and total amount, plus money on its way that has not been checked yet. Money on its way is never spendable.
+- **Dashboard:** approximate total, wallets, own rates, actions, open requests, recent activity, verification, bank accounts, notifications, receipts, settings, security. No trading charts.
 
-## 4. Prices and quotes
+## 4. Prices
 
-- **Indicative rate:** public, for information, on the website and the channel.
-- **Quote:** a price for one customer, one operation and one amount, with an expiry. Only a quote can be accepted, and only once.
-- If we cannot give a price, we say why and charge nothing. Reasons and codes are in [RATES-AND-TELEGRAM.md](RATES-AND-TELEGRAM.md#5-quotes).
+- The public page shows the public level. A signed-in customer sees their own.
+- One calculation serves the website, requests, Telegram and reports. The browser never sends a price or a level.
+- Every request keeps the source, reference price, time, level, rule version, adjustments, fees and final price. Later changes do not touch it.
 
-## 5. Verification
+Specification: [RATES-AND-TELEGRAM.md](RATES-AND-TELEGRAM.md).
 
-A customer has one status: not started, waiting for review, needs correction, approved, rejected or restricted. Each status sets limits. Full specification: [KYC.md](KYC.md).
+## 5. Administration
 
-## 6. Administration
+The overview is a set of work queues: identity checks, new requests, payment details to send, receipts to check, withdrawals, conversions, crypto to deliver. Beside them: what we owe customers, what our bank accounts hold, rate health, volume and alerts.
 
-A normal administrator manages currencies, rates, fees, limits, KYC rules, instructions, requests, Telegram, website content, translations, roles, reports and branding in forms with previews. Full specification: [ADMIN-CONFIGURATION.md](ADMIN-CONFIGURATION.md).
+A normal administrator manages everything in the [settings list](ADMIN-CONFIGURATION.md#3-screens) with drafts, preview, history and restore. No screen can edit a balance directly, run SQL or scripts, or show a secret. **[C]**
 
-No screen can edit a balance, run SQL or scripts, accept a web address for a data source, or show a secret. **[C]**
+## 6. Reports
+
+By day, week, month or chosen dates, with filters and export. Profit appears only after the owner's formula is approved. [REPORTING.md](REPORTING.md)
 
 ## 7. Telegram
 
-Alerts to administrators, and scheduled rate posts to channels. Full specification: [RATES-AND-TELEGRAM.md](RATES-AND-TELEGRAM.md).
+| What | When |
+|---|---|
+| Alerts to a private staff group, with a link to the admin | First release |
+| Scheduled and manual rate posts to channels, per level if wanted | PR 12 |
+| Approving inside Telegram | Later, after its own security review |
+| Customer bot | Future roadmap. A receipt sent there will reach the same request as the website |
 
 ## 8. Rules for every financial action
 
-1. Authorised by the server.
-2. Repeating a request has no second effect.
+1. The server checks who is asking and what they may do.
+2. Doing it twice, from any channel, has no second effect.
 3. Exact arithmetic. No floating point.
-4. Recorded in the ledger once Phase 3 is live. Before that, everything is labelled as a simulation and **no balance is shown**.
-5. Audited with person, time and reason.
-6. Checked against the bank or the chain when value leaves.
-7. Refused when rates are stale, limits are passed or the customer is not eligible.
+4. Recorded in the ledger. A mistake is corrected with a new entry, never by editing.
+5. Recorded with person, time, channel and reason.
+6. Money counts only after a person has seen it in the bank.
+7. Refused when a price is too old, a limit is passed or the customer is not eligible.
+8. Available money can never go below zero.
 
 ## 9. First release
 
-The scope for Day 10 is in [DELIVERY-PLAN.md](DELIVERY-PLAN.md#2-what-day-10-contains). It uses synthetic data only and stays behind access control.
+[What Day 10 contains](DELIVERY-PLAN.md#3-the-first-ten-days). Synthetic data only, behind access control, with a "Sandbox" banner.
 
 ## 10. Later
 
-Customer Telegram bot, automated KYC, selling crypto, internal transfers between customers, price alerts, native apps, merchant API, referrals. Custody and automated crypto from Phase 20. P2P and order book are separate decisions.
+See the [roadmap](ROADMAP.md#3-future).

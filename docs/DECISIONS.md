@@ -1,66 +1,70 @@
 # Decision register
 
-Only the Product Owner can move an item to "Confirmed". Last updated 2026-12-31.
+Only the Product Owner can move an item to "Confirmed". Last updated 2026-12-31, after the final consolidated requirements.
 
 ## 1. Confirmed by the owner
 
-### Product
-- Phoenix brand. International market, subject to country and legal eligibility. English, Persian (RTL) and Turkish.
-- Centralized instant exchange. No P2P, order book or advanced trading in the initial release.
-- Fulfilment is immediate or operator-assisted, depending on the operation.
-- Internal fiat accounting, and balances as applicable. Fiat deposits and withdrawals are manual.
-- **No crypto custody.** Crypto purchases are delivered by an operator to the customer's own external wallet. No customer crypto balances, deposit addresses, private keys, hot or cold wallets, custody provider, or automated chain processing. These wait until Phase 20 or later and need separate approval.
-- **Manual KYC** first. Automated KYC is an optional later integration.
-- Automatic and manual rates. The Phoenix rate is the reference price with configurable buy and sell adjustments. Website and Telegram channel use the same approved snapshot.
-- Administrator Telegram alerts in the first working release, and new alerts with every later module. Customer Telegram notifications in a future release.
-- Telegram never authorises financial or privileged actions.
-- Routine configuration needs no code, database change or redeployment.
-- **D-3:** The Iranian IP service is outside v1, in a separate legally gated project (gate GX).
+### Business
+- PhoenixExchange is a **centralized, operator-managed online currency exchange**: a digital version of a traditional exchange office. Phoenix brand. English, Persian (RTL) and Turkish.
+- **In v1:** registration, manual KYC, verified customer bank accounts, wallets in several currencies, live and manual rates, price levels, currency purchase, deposit, conversion and withdrawal, crypto purchase with delivery to the customer's own wallet, admin queues, Telegram alerts, reports, settings without code.
+- **Not in v1:** P2P, order book, automated trading, crypto custody, customer crypto balances, blockchain infrastructure, automated bank payments, crypto sales by customers.
+- Every payment in or out is made and checked by a person. A receipt picture is not proof of payment.
+- Customers have **fiat wallets**. A wallet is a debt we owe the customer, kept in a double-entry ledger.
+- Company bank accounts and price levels are managed in the admin. Price levels are required in v1, and their names are never fixed in code.
+- Customers may only fund from, and withdraw to, a verified account in their own name.
+- The profit formula comes from the owner. Until then nothing is shown as profit.
+- Telegram: administrator alerts in the first release, scheduled channel posts in the first roadmap, a customer bot later. Direct approval inside Telegram is wanted later, through the same service as the website. Being in the group is not permission.
+- **D-3:** the Iranian IP service stays outside v1 (gate GX).
 
 ### Delivery
-- The first demonstrable release is the target for about ten calendar days after implementation is authorised. It is not a real-money launch.
-- Use existing servers, self-hosting, open source and free APIs first. Target about $0 to $10 a month of new external spending during development. No purchase without the owner's approval.
-- Group low-risk changes into fewer pull requests. Keep separate reviews for authentication, money, payments and fulfilment, critical security and production changes.
-- Claude implements, ChatGPT is Product Manager and first reviewer, Codex is second reviewer. The owner authorises merges and production.
+- Existing servers, open source and free services first. Development target $0 to $10 a month. No purchase without approval.
+- Claude builds, reviews and tests. ChatGPT reviews first, Codex second. The owner approves merges and production.
+- Low-risk work is grouped. Money, sign-in, permissions and settlement keep their own reviews.
 
-### Earlier questions this settles
+### Earlier questions now closed
 
 | ID | Outcome |
 |---|---|
-| D-1 | Architecture **preferred in principle**. The exact dependency list is D-16 |
-| D-2 | **Confirmed.** Concept A with C's approval and receipt patterns, recoloured, in dark and light |
-| D-4 | **Confirmed.** The owner supplies a private sandbox bot when needed. Work does not wait for it |
-| D-5 | **Changed.** Two working days is a planning assumption. Aim for same-day review |
-| D-9 | **Changed.** No KYC vendor at first |
-| D-13 | **Changed.** No custody vendor. Launch assets remain open, below |
-| D-14 | **Settled.** External wallet address only |
+| D-1, D-2, D-4, D-5, D-9, D-13, D-14 | Settled by the first directive. Details in revision 2, commit `eccea98` |
+| D-19 Selling crypto to us | **Closed.** Future roadmap |
+| D-22 Start without stored balances | **Closed.** Wallets are the centre of v1. What the law requires for holding customer money is now part of D-6 |
 
 ## 2. Needed before implementation starts
 
 | ID | Question | Recommendation | If you choose otherwise |
 |---|---|---|---|
-| D-16 | Approve this baseline and start the ten-day clock? | Yes, with the dependency list in [ARCHITECTURE.md](ARCHITECTURE.md#3-stack) | Name the part to change |
-| D-17 | Exclude Iranian exchanges, price sites and identity providers until sanctions counsel gives a written opinion? | **Yes, including in development.** OFAC treats every Iranian exchange as blocked, named or not. [Evidence](RATE-SOURCES.md#2-iranian-exchanges) | We would need counsel's written opinion first. The adapters allow it later |
-| D-18 | Which server hosts staging, and who reviews on which days? | One server with about 4 cores, 8 GB of memory and 80 GB of disk, plus a second small one for uptime checks and backups. Reviewers available daily | Day 10 moves by up to a day for each day a critical review waits |
-| D-19 | Can customers also **sell** crypto to Phoenix in the first release? | **No.** Your scope defines purchases only. Selling means receiving coins at a company address, matching them and screening their source | Add it after Phase 7 as an operator-assisted flow |
-| D-20 | Make this repository private? | **Yes, now.** It is public. It describes our security design, compliance exposure and vendor analysis | Move sensitive documents elsewhere. Copies made while it was public cannot be recalled |
+| D-16 | Approve this baseline and its component list? | Yes. [Components](PLATFORM-EVALUATION.md#1-build-or-reuse-by-module) | Name the part to change |
+| D-18 | Which server hosts the test system, and who is available each day to pass work between reviewers? | One server, about 4 cores, 8 GB of memory, 80 GB of disk, and a small second one for backups. One named person, daily | Each day a review waits moves the end by up to a day |
+| D-20 | Make this repository private? | **Yes, now.** It is public and describes our security design and legal exposure | Move sensitive documents elsewhere. Copies already made cannot be recalled |
+| D-21 | How long is a price held while a bank transfer is on its way? | The [price policy](WORKFLOWS.md#3-price-policy-for-approval): final when payment details are sent, held 60 minutes, then a new price or a refund | Give another time per currency. The rules stay the same |
+| D-23 | When does an action need a second person? | One authorised person may settle below an amount you set per currency. A second is always needed above it, and for ledger corrections, prices, company accounts and roles. The person who approves a payout does not send it | Two people for everything: safer, slower, needs more staff |
 
-D-19 reads "purchase and sale requests" in the directive as customers buying and selling **fiat** currencies, plus buying crypto.
+Development can start with D-21 and D-23 on the recommended values, because both are settings.
 
-## 3. Needed before real customers or money
+## 3. Needed before a feature is switched on
+
+| ID | Question | Needed for | Recommendation |
+|---|---|---|---|
+| D-17 | May we use Iranian rate sources and identity providers, and offer rial or toman wallets? | Any live connection to them, and IRR in public | Written opinion from sanctions counsel first. Build and test with synthetic data meanwhile. [Evidence](RATE-SOURCES.md) |
+| D-24 | What is the profit formula? | The profit report | You supply it. All source data is saved from the first day. [Details](REPORTING.md#4-profit-and-loss) |
+| D-25 | Which Claude plan is used, and what is the spending limit? | Measuring against the token budget | Tell us the plan and the usage page before and after PR 1. [Details](TOKEN-BUDGET.md#6-subscription-or-api) |
+
+## 4. Needed before real customers or money
 
 | ID | Question | Recommendation |
 |---|---|---|
-| D-6 | Legal entity and first market | Start with counsel now. Removing custody does **not** remove licensing: exchanging crypto for money is itself usually a regulated service |
-| D-7 | Written policy of no customers resident in Iran? | Yes, with proof of address, unless counsel sets another control |
-| D-8 | When may Turkish be public? | Build it now, publish after counsel clears it |
-| D-10 | Rate sources in public, and whether to show IRR | Start with Frankfurter and staff-entered crypto rates. Leave IRR out until counsel advises |
-| D-11 | Margins, fees, limits, launch assets and how much currency to hold | Owner's commercial choice. The system ships with safe sandbox values |
+| D-6 | Legal entity, first market, licence, and the rules for holding customer money | Start with counsel **now**. This is the longest lead time in the project |
+| D-7 | Written policy on customers resident in Iran | None accepted, with proof of address, unless counsel sets another control |
+| D-8 | When may Turkish be public? | Built now, published after counsel clears it |
+| D-10 | Which rate source is used in public | Staff-entered rates until a source gives written permission |
+| D-11 | Real margins, fees, limits, coins, and how much currency to hold | Owner's commercial choice. Test values ship with the system |
 | D-12 | Who holds which duty | At least three authorised people |
-| D-15 | Production hosting, domain, scope of the independent security review | After D-6. Get quotes against a written scope |
-| D-21 | How long is a price held while a bank transfer is on its way? | A payment window per pair, 30 minutes for crypto at first. After it, the customer accepts a new price or gets a refund |
-| D-22 | Should customers store fiat balances with us at first commercial use? | **Start without.** Each request is paid for separately. Build the ledger anyway, and switch balances on when counsel confirms what holding customer money requires |
+| D-15 | Production hosting, domain, scope of the outside security test | After D-6. Ask for quotes against a written scope |
 
-## 4. Withdrawn or superseded
+## 5. Withdrawn or superseded
 
-Redis, BullMQ, WebSocket, admin inside the public web app, available balance as posted minus holds, custody vendors (Dfns, Cobo, Fireblocks), chain data vendors, Sumsub as a default, Twelve Data as a default, managed cloud hosting as a default, Kamal, the 64-pull-request backlog, and the $40,000 to $125,000 audit estimate.
+- "No balances in the first release" (revision 2). The ledger moves into the first release, because every flow depends on it.
+- The 32-pull-request plan and its person-day estimates. The plan is now 17.
+- The 60-second price for bank payments. It remains for payments from the wallet.
+- Second approval for every single request. See D-23.
+- Earlier removals stand: Redis, BullMQ, WebSocket, a CMS, custody and chain vendors, paid KYC and rate defaults, managed hosting, and the $40,000 to $125,000 audit estimate.

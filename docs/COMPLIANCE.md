@@ -4,16 +4,18 @@ This records facts for qualified counsel to test. It is **not legal advice**, an
 
 ## 1. Why this comes first
 
-Licensing takes roughly 6 to 18 months [S] and is likely to outlast the software build. It also decides the vendors, hosting location and languages that can be published. The legal track should start now, in parallel with Phase 1.
+Licensing takes roughly 6 to 18 months [S] and is likely to outlast the software build. It also decides the vendors, hosting location and languages that can be published. The legal track should start now, in parallel with the build.
 
 **Removing custody does not remove licensing.** Exchanging crypto for money is itself listed as a crypto-asset service in the EU's [MiCA regulation, article 3(1)(16)(c)](https://eur-lex.europa.eu/eli/reg/2023/1114/oj), and other countries have similar rules. Two features carry separate obligations, so counsel should treat them separately:
 
 | Feature | Question for counsel |
 |---|---|
 | Selling crypto delivered to an external wallet | Licence, Travel Rule data for the transfer, screening of the destination |
-| Holding customers' fiat balances | Whether this is a payment, e-money or deposit activity, and how the money must be kept apart |
+| **Holding customers' fiat balances, now the centre of v1** | Whether this is a payment, e-money or deposit activity, and how the money must be kept apart |
+| Exchanging currency for the public | Exchange office licence in the chosen country. Some countries allow it only in person |
+| Rial or toman wallets | Sanctions, in almost every banking relationship |
 
-Starting without stored balances (D-22) may remove the second question at launch.
+The wallet can be built and tested without a licence. Using it with real customer money cannot. If counsel advises against stored balances at launch, a setting can require that each purchase is paid out at once, but the business would then differ from the confirmed model.
 
 ## 2. Facts that affect the product
 
@@ -27,8 +29,8 @@ Turkish stays a confirmed language and will be built. **[Proposed D-8]** Do not 
 
 ### Iran
 - On 24 August 2026, OFAC made the digital asset and technology sectors of the Iranian economy [subject to sanctions](https://www.federalregister.gov/documents/2026/08/27/2026-17487/publication-of-a-determination-issued-pursuant-to-executive-order-13902). It can reach people of any nationality.
-- Several Iranian exchanges, and firms in Istanbul and Dubai, were designated in 2026 ([example](https://home.treasury.gov/news/press-releases/sb0576)). OFAC says **every** Iranian digital asset exchange is blocked, [listed or not](https://ofac.treasury.gov/faqs/1250), and that non-US persons who deal with the designated ones [may face sanctions](https://ofac.treasury.gov/faqs/1257). This is why D-17 excludes them as rate sources. See [RATE-SOURCES.md](RATE-SOURCES.md#2-iranian-exchanges) and, for identity providers, [KYC.md](KYC.md#6-iranian-providers).
-- On 6 November 2026 OFAC [designated eight Canadian money businesses](https://home.treasury.gov/news/press-releases/sb0686) over exchanging rials and other currencies for digital assets. Small firms outside the US are within reach.
+- Several Iranian exchanges, and firms in Istanbul and Dubai, were designated in 2026 ([example](https://home.treasury.gov/news/press-releases/sb0576)). OFAC says **every** Iranian digital asset exchange is blocked, [listed or not](https://ofac.treasury.gov/faqs/1250), and that non-US persons who deal with the designated ones [may face sanctions](https://ofac.treasury.gov/faqs/1257). This is why we do not use them as rate sources (D-17). See [RATE-SOURCES.md](RATE-SOURCES.md#2-iranian-exchanges) and, for identity providers, [KYC.md](KYC.md#7-iranian-providers).
+- On 6 November 2026 OFAC [designated eight Canadian money businesses](https://home.treasury.gov/news/press-releases/sb0686) over exchanging rials and other currencies for digital assets. Small firms outside the US are within reach. **This is close to our own model:** rial wallets and crypto purchases in one product. Counsel must see this first.
 - UN and EU measures were reimposed in [September 2025](https://www.consilium.europa.eu/en/press/press-releases/2025/09/29/iran-sanctions-snapback-council-reimposes-restrictive-measures/).
 - Some international vendors exclude Iran, including for end users ([example](https://www.turnkey.com/legal/terms)).
 
@@ -52,10 +54,11 @@ Country eligibility is **deny by default**. A country is opened only with a reco
 
 | Gate | Opens | Requires |
 |---|---|---|
-| G1 | Phase 1 build | Owner approves the baseline (D-16 to D-18) |
+| G1 | Start of building | Owner approves the baseline (D-16, D-18) |
 | G2 | Any public page or channel | Counsel clears the countries, languages and wording. Rate licences cover both surfaces |
 | G3 | Real personal data | Entity, privacy basis, retention schedule, trained reviewers, staff passkeys, malware scanning or an equivalent control, contract with any KYC provider |
-| G4 | Real money | Licence or written legal basis, bank account, written rule for the company's external crypto wallet, manual KYC accepted by counsel, screening in use, outside security and ledger reviews closed, staffing for dual control, runbooks and restore drill |
+| G4 | Real money | Licence or written legal basis, bank account, written rule for the company's external crypto wallet, rules for holding customer money, manual KYC accepted by counsel, screening in use, outside security and ledger reviews closed, staffing for dual control, runbooks and restore drill |
+| GR | Live Iranian rate source or provider, or IRR in public | Written sanctions opinion (D-17), and written permission from the source |
 | G5 | General launch | Limited pilot with low limits, reconciled daily without unexplained differences |
 | GX | Iranian IP work of any kind | Written opinion from sanctions counsel and a separate entity |
 

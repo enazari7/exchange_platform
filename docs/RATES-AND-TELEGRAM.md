@@ -1,71 +1,114 @@
-# Rates and Telegram specification
+# Rates, price levels and Telegram
 
 Requirements are confirmed. Mechanisms are proposed (D-16). Source research: [RATE-SOURCES.md](RATE-SOURCES.md).
 
-## 1. From reference price to Phoenix rate
+## 1. From reference price to customer price
 
 ```mermaid
 flowchart LR
   S1[Main source] --> V[Checks]
-  S2[Fallback source] --> V
-  M[Manual rate<br/>second approval, expiry] --> C
-  V -->|accepted| C[Calculate buy and sell<br/>from published settings]
+  S2[Fallback sources<br/>same market] --> V
+  M[Manual price<br/>second approval, expiry] --> R
+  V -->|accepted| R[(Reference snapshot<br/>numbered, never edited)]
   V -->|refused| AL[Alert, keep or stop]
-  C --> SN[(Snapshot<br/>numbered, never edited)]
-  SN --> WEB[Website]
-  SN --> CH[Telegram channel]
-  SN --> Q[Quote]
+  R --> E[Price engine<br/>level and customer rules]
+  E --> WEB[Website, public level]
+  E --> ME[Customer or partner, own level]
+  E --> CH[Telegram channel, level of that channel]
+  E --> Q[Quotes and requests]
 ```
 
-The outside source gives a **reference price**. Phoenix decides what it buys and sells at.
+The source gives a **reference price** with separate buy and sell values. If a source gives only one value, both are the same. Phoenix then sets its own prices.
 
 | Direction | Formula | Rounding |
 |---|---|---|
-| We buy | reference × (1 + buy percent) + buy fixed amount | Down |
-| We sell | reference × (1 + sell percent) + sell fixed amount | Up |
+| We buy | reference buy × (1 − percent) − fixed amount | Down |
+| We sell | reference sell × (1 + percent) + fixed amount | Up |
 
-Adjustments carry a sign. Buying normally uses negative values. The percentage is applied first, then the fixed amount, then rounding.
+Adjustments are what **we take**, so they are entered as positive numbers. Buy and sell have their own. Percent first, then fixed amount, then limits, then rounding. A fee is separate and charged once.
 
-**Worked example, USDT/TRY** (sample figures, same as the mockup)
+## 2. Price levels
 
-| | We buy | We sell |
-|---|---|---|
-| Reference | 43.5000 | 43.5000 |
-| Percent: −0.80%, +0.90% | −0.3480 | +0.3915 |
-| Fixed: −0.05, +0.05 | −0.0500 | +0.0500 |
-| Before rounding | 43.1020 | 43.9415 |
-| **Rate, 2 decimals** | **43.10** | **43.95** |
+Levels such as Public, Standard, Gold or Partner are data. An administrator creates, renames, orders and retires them, sets the default for new customers, and assigns customers. **A price level is not a KYC level and gives no permissions.**
 
-A customer who buys 500 USDT pays 500 × 43.95 = 21,975.00, plus a fee of 150.00: **22,125.00 TRY**. The fee is always separate.
+**Which rule applies.** The first one found is used **as a whole**. Rules are never mixed.
 
-All arithmetic uses exact decimals. Each pair is stored in one direction only, and the reverse is calculated once, not configured separately.
+1. A special price for this customer and pair, with an end date and reason
+2. The customer's level for this pair
+3. The default for this pair
+4. The general default
 
-## 2. Settings per pair
+Copying the parent's values into a new rule is one click. That gives the convenience of inheritance without hidden combinations.
 
-Main and fallback source, refresh interval, maximum age, maximum change, buy and sell adjustments, fee, minimum and maximum, decimals, quote time, payment window, active switch. All go through [draft, preview and second approval](ADMIN-CONFIGURATION.md).
+**Each rule holds:** percent and fixed amount for buy and for sell, fee (percent, fixed, or both, with a minimum and maximum), smallest and largest price allowed, rounding, or a manual price with an expiry.
 
-A setting is refused if either rate would be zero or negative, or if buy is not below sell.
+**Worked example, USD/TRY** (sample figures, same as the mockup). Reference: buy 43.4200, sell 43.5900.
 
-**Automatic refresh needs no approval each time.** People approve the rules, and the system applies them within limits.
+| Level | We take | We buy | We sell | 1,000 USD costs, with a 100 TRY fee |
+|---|---|---|---|---|
+| Public | 0.55% + 0.05 | 43.13 | 43.88 | 43,980.00 TRY |
+| Standard | 0.45% + 0.04 | 43.18 | 43.83 | 43,930.00 TRY |
+| Gold | 0.35% + 0.02 | 43.24 | 43.77 | 43,870.00 TRY |
+| Partner | 0.15% + 0.00 | 43.35 | 43.66 | 43,760.00 TRY |
 
-## 3. Checks and conflicts
+Gold, we sell: 43.5900 × 1.0035 + 0.02 = 43.762565, rounded up to **43.77**.
+
+### Checks before a price rule can be published
+
+| Check | Why |
+|---|---|
+| Buy is below sell in every level | No negative margin |
+| The **lowest** sell price of any level is above the **highest** buy price of any level | Otherwise two customers could earn money by trading through us |
+| Going round three currencies never returns more than the start | No loss through inconsistent pairs |
+| The fee appears once, even when two rates are combined | No double fee |
+| Change from the published price is within a set limit | Catches typing mistakes |
+
+A special customer price passes the same checks. The preview shows the result for a chosen customer and amount before anyone approves.
+
+**Pairs without their own rule** are calculated through one pivot currency chosen by the administrator, using our sell price on one side and our buy price on the other. Each pair is stored in one direction only.
+
+### Private prices stay private
+
+- The public address returns the public level and nothing else. Own prices come from a signed-in address that no shared cache may store.
+- A partner channel is linked to one level. Its preview names the level in large type, and publishing a non-public level to a new channel needs a second person.
+- Level names and special prices never appear in public pages, public errors or alerts.
+
+### What a request keeps
+
+Source, market, reference prices and time, level, rule version, adjustments, fee, price at submission, final price, expiry and settlement price. Changing a level or rule later does not change it.
+
+## 3. Sources and settings
+
+Per pair: main source, ordered fallbacks, refresh interval, maximum age, maximum change, symbol and unit mapping (for example toman to rial), decimals, minimum and maximum amount, payment window, active switch. All go through [draft, preview and second approval](ADMIN-CONFIGURATION.md).
+
+**Every source belongs to a market:** Istanbul, Tehran or international. These prices can differ by far more than our margin.
+
+| Fallback | Behaviour |
+|---|---|
+| Same market | Automatic, if the administrator allows it. Alert sent |
+| Another market | **Never automatic.** A person sees both prices and approves the change |
+| Nothing valid | An approved manual price, or quotes stop |
+
+**Automatic refresh needs no approval each time.** People approve the rules, and the system applies them within limits. Adapters are written in code and chosen from a list. Nobody can type a web address.
+
+## 4. Checks and conflicts
 
 1. The response has the expected shape and a positive price.
-2. The source's own timestamp is within the maximum age.
+2. The source's own time is within the maximum age.
 3. The change since the last accepted value is within the limit.
-4. Where a second source exists, the two agree within a set tolerance.
+4. Where a second source of the same market exists, the two agree within a set tolerance.
 
 | Situation | What happens |
 |---|---|
-| Main source fails | Use the fallback, and alert |
-| Main and fallback disagree | Accept neither. Keep the current snapshot until its maximum age, and alert |
-| Change too large | Hold it. A person confirms it, sets a manual rate, or waits |
+| Source down, refused us, or changed its format | Use an allowed fallback, and alert |
+| Sources disagree | Accept neither. Keep the current snapshot until its maximum age, and alert |
+| Change too large | Hold it. A person confirms it, sets a manual price, or waits |
 | Everything fails | The snapshot becomes stale at its maximum age |
-| Manual rate ends | Return to automatic if healthy. Otherwise stop. Never extend silently |
+| Manual price ends | Return to automatic if healthy. Otherwise stop. Never extend silently |
 
-**Daily sources.** Frankfurter publishes once or a few times a day. Its age is counted in working days, so it can support an indicative rate. It must **not** produce quotes by itself. For those pairs, staff confirm a rate each day, prefilled from the reference, with an expiry.
+**Daily sources** such as Frankfurter support information only. For quotes, staff confirm a price each day, prefilled from the reference, with an expiry.
 
-### Stale rates
+### Stale prices
 
 | Place | Behaviour |
 |---|---|
@@ -74,17 +117,13 @@ A setting is refused if either rate would be zero or negative, or if buy is not 
 | Quotes | Refused |
 | Administrators | Critical alert |
 
-## 4. Snapshot
+## 5. Snapshot
 
-Number, pair, reference price, source, source time, settings version, buy, sell, manual or automatic, valid-until time. Website, channel and quotes read only this. None of them calls a source.
+Number, pair, market, source, source time, reference buy and sell, manual or automatic, valid-until time. Every price on every channel is calculated from a snapshot by the one price engine. Nothing else calls a source.
 
-## 5. Quotes
+## 6. Quotes
 
-A snapshot is information. A **quote** is an offer to one customer.
-
-**Contents:** customer, operation, both amounts, rate, fee, total, network if crypto, snapshot number, settings version, created and expiry time. The server's clock decides. Default time is 60 seconds.
-
-### When a quote is refused
+A rate is information. A **quote** is an offer to one customer: both amounts, rate, fee, total, expiry. The server's clock decides. How long a price holds, and what happens when payment is late, is in the [price policy](WORKFLOWS.md#3-price-policy-for-approval).
 
 | Code | Customer sees |
 |---|---|
@@ -92,41 +131,35 @@ A snapshot is information. A **quote** is an offer to one customer.
 | `PAIR_PAUSED`, `SERVICE_DISABLED` | This service is paused |
 | `AMOUNT_TOO_SMALL`, `AMOUNT_TOO_LARGE` | The limit, with the number |
 | `LIMIT_REACHED` | The daily or monthly limit and when it resets |
-| `NOT_VERIFIED`, `NOT_ELIGIBLE` | The next step, or that we do not serve this country |
+| `NOT_VERIFIED`, `NOT_ELIGIBLE`, `NO_BANK_ACCOUNT` | The next step, or that we do not serve this country |
+| `NOT_ENOUGH_FUNDS` | What is available |
+| `QUOTE_EXPIRED`, `PRICE_MOVED` | Nothing charged. Here is a new price |
+| `QUOTE_USED` | Shows the first request. No second one is made |
 
-### When an accepted quote is refused
+Staff can refuse a request for a listed reason. They can never change its price, amount or address.
 
-| Code | Meaning | Money |
-|---|---|---|
-| `QUOTE_EXPIRED` | Accepted too late | Nothing charged. Offer a new quote |
-| `QUOTE_USED` | Already accepted | Returns the first request. No second one |
-| `PRICE_MOVED` | The current rate moved past the tolerance **against us** | Nothing charged. New quote |
-| `PAIR_PAUSED` | Paused in between | Nothing charged |
+## 7. Channel posts
 
-### After acceptance
+Built in PR 12.
 
-- An accepted quote creates exactly one request, and the price is fixed.
-- **Paid from balance** (after Phase 3): the total is held at once, so the price stands.
-- **Paid by bank transfer:** the price stands only until the payment window ends. After that the customer accepts a new price or gets a refund (D-21).
-- Staff may still refuse for a listed reason: failed check, payment not received, payer is not the customer, wrong amount, network trouble. A refusal always releases or refunds the full amount.
-- Staff can never change the price, amount or address of a request.
-
-## 6. Channel posts
-
-- Settings: channel, language, pairs, one or more daily times, time zone, template. Preview uses the current snapshot.
+- Settings: channel, language, **price level**, currencies and pairs, one or more daily times, time zone, template. Preview uses the current snapshot.
 - Times are stored as local time plus a named zone such as `Europe/Istanbul`. A time skipped by a clock change runs at the next valid minute, and a repeated one runs once.
 - At post time the worker takes the current snapshot, stores its number with the post, and sends.
 - "Publish now" uses the approved template and current snapshot. It has its own slot, so it does not replace the scheduled post.
 - A late worker posts only within 15 minutes of the planned time. After that it marks the slot as missed.
 
-## 7. Administrator alerts
+## 8. Administrator alerts
 
-| Release or phase | Events |
+Alerts go to a private staff group from PR 8. Each later module adds its own.
+
+| Subject | Events |
 |---|---|
-| 1 | Service started, health failed or recovered, job failed, test, source failed, rates stale, sources disagree, change held, channel post failed or unconfirmed, new KYC case, new request, request waiting too long, request uncertain, configuration waiting for approval |
-| 3 | Ledger check failed |
-| 4 | Deposit to match, withdrawal waiting, reconciliation difference |
-| 7 | Screening result to review, unusual activity |
+| Customers | New registration, identity check waiting, bank account waiting |
+| Requests | New purchase, deposit, conversion, withdrawal or crypto purchase. Receipt uploaded. Waiting too long. Uncertain |
+| Settlement | Payment waiting for a second person. Bank reference used before |
+| Rates | Source failed, price stale, sources disagree, change held, fallback used |
+| Money checks | Ledger check failed, bank difference found |
+| System | Started, failed, recovered, job failed, channel post unconfirmed, setting waiting for approval |
 
 Each category has a severity, recipients and a switch. Critical events also go by email, because Telegram can be blocked or down. A critical category cannot be left without a recipient.
 
@@ -134,14 +167,26 @@ Each category has a severity, recipients and a switch. Critical events also go b
 
 ```
 [SANDBOX] Warning
-Request waiting 30 minutes
-Case PX-2043
+Receipt uploaded, waiting 30 minutes
+Request PX-2043
 https://admin.example/requests/PX-2043
 ```
 
 The link opens the normal sign-in and carries no session.
 
-## 8. Delivery and uncertain results
+### Approving inside Telegram, later
+
+Wanted by the owner, not in v1. It is added only when all of these exist, with its own review:
+
+- each staff member's Telegram account linked to their Phoenix account, confirmed from the website
+- the **same command service** as the website, with the same permissions, limits and second-person rule
+- buttons that work once, expire within minutes and name one request in one state
+- a fresh confirmation in the admin for anything above a small limit
+- a complete record, and a switch to turn it off at once.
+
+Being a member of the group never gives permission. What happens when two people act at the same moment is in [WORKFLOWS.md](WORKFLOWS.md#9-website-and-telegram-at-the-same-moment).
+
+## 9. Delivery and uncertain results
 
 1. The event and its outbox row are saved together.
 2. A worker sends it. Its unique key is destination plus event, or destination plus scheduled slot.
@@ -161,17 +206,17 @@ Telegram has [no key that prevents duplicates](https://core.telegram.org/bots/ap
 
 The next scheduled time runs normally in either case. If a worker crashes after marking a send as started, the slot also becomes `unconfirmed`.
 
-## 9. Security
+## 10. Security
 
 - Separate bots and tokens for alerts and channels, and for each environment.
 - A chat receives alerts only after someone posts a one-time code in it.
-- Bots send only. They act on no command. The code check reads updates only while a destination is being verified.
+- In v1 bots only send. They act on no command. The code check reads updates only while a destination is being verified.
 - The channel bot can only post.
 
-## 10. Implementation
+## 11. Implementation
 
-grammY (MIT) called from a pg-boss job. Tests use a fake Telegram server that can simulate every row in section 8. The owner's private sandbox bot is used for the demonstration when available.
+grammY (MIT) called from a pg-boss job. Tests use a fake Telegram server that can simulate every row in section 9. The owner's private sandbox bot is used for the demonstration when available.
 
-## 11. Later: customer notifications
+## 12. Later: customer bot
 
-Opt-in, linked by a one-time code confirmed on the website, with language and event choices. No money movement.
+Linked by a one-time code confirmed on the website. Shows status, receives receipts and sends notices. It uses the same request commands, so a receipt sent on Telegram and one sent on the website land in the same request, and the second is recognised as a repeat.
