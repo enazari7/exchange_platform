@@ -1,0 +1,2 @@
+# Claude Code
+Follow AGENTS.md and docs/*.md. First assignment: review Phase 0 only, identify gaps and contradictions, propose amendments and Phase 1 task breakdown. Do not implement application code or merge until owner approves baseline. For subsequent issues, implement only accepted scope, add tests and docs, open PR, report evidence and risks. Never claim tests ran unless executed.

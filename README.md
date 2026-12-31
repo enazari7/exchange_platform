@@ -1,7 +1,3 @@
 # PhoenixExchange
-
-Centralized international multi-currency exchange. Phase 0: governance and documentation only. No live funds.
-
-Product Owner approves decisions and merges; ChatGPT manages product and first review; Claude Code implements; Codex independently reviews.
-
-See AGENTS.md and docs/ for the proposed baseline. Never commit secrets or customer data. Production launch requires legal, financial and independent security approval.
+International centralized multi-currency exchange. Phase 0: proposed governance baseline, pending review. No live funds or deployed application.
+Read [PRD](docs/PRD.md), [decisions](docs/DECISIONS.md), [architecture](docs/ARCHITECTURE.md), [roadmap](docs/ROADMAP.md) and [agent rules](AGENTS.md).
