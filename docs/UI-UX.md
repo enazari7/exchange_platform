@@ -29,7 +29,7 @@ Three original concepts, with desktop, mobile and Persian screens, are in [desig
 
 **Admin:** overview, review queue, KYC, deposits, withdrawals, reconciliation, treasury, rates, Telegram, customers, fees and limits, reports, support, staff, audit, settings. Desktop first. On mobile: view, approve, reject and pause.
 
-The IP service pages are removed from the v1 navigation if D-3 is approved.
+The IP service has no pages in v1 (D-3, confirmed 2026-12-31).
 
 ## 4. Admin review screen
 

@@ -12,7 +12,7 @@
 
 **APPROVED WITH CHANGES.**
 
-- **Phase 1 is ready to authorise** once the owner decides D-1 to D-5 in the [decision register](../DECISIONS.md). It handles no money, no customer data and no regulated activity.
+- **Phase 1 is ready to authorise** once the owner decides D-1, D-2, D-4 and D-5 in the [decision register](../DECISIONS.md). It handles no money, no customer data and no regulated activity.
 - **Later phases are not yet authorised.** Each has its own decisions and gates.
 - **Real money is not close.** Licensing, banking and audits decide that date, not the software.
 
@@ -28,7 +28,7 @@ References are to the reviewed commit. "Resolved in docs" means that the documen
 
 | ID | Finding | Impact | Recommendation | State |
 |---|---|---|---|---|
-| P0-1 | The Iranian IP service sits in the exchange's scope and roadmap (`PRD.md` user journeys, `ROADMAP.md` phase 7) | Sanctions exposure for the whole company. In August 2026 OFAC made Iran's digital asset and technology sectors sanctionable. Could end banking, KYC and custody relationships | Separate project, separate entity, no work without a written opinion | **Owner: D-3** |
+| P0-1 | The Iranian IP service sits in the exchange's scope and roadmap (`PRD.md` user journeys, `ROADMAP.md` phase 7) | Sanctions exposure for the whole company. In August 2026 OFAC made Iran's digital asset and technology sectors sanctionable. Could end banking, KYC and custody relationships | Separate project, separate entity, no work without a written opinion | Resolved. Owner approved D-3 on 2026-12-31 |
 | P0-2 | No entity or market, while the roadmap leads to launch (`DECISIONS.md` open items, `COMPLIANCE.md`) | Serving EU clients without a licence is a breach since July 2026. A Turkish website alone counts as targeting Türkiye | Start legal work now. Gates G1 to G5. Hold back public Turkish | Gates written. **Owner: D-6, D-7, D-8** |
 
 ### P1, high
@@ -136,4 +136,4 @@ Running cost is about $1,850 to $2,550 a month for a lean launch, and about $10,
 
 Unchanged: `AGENTS.md`, `CLAUDE.md`, `REVIEW.md`, `CLAUDE-REVIEW-BRIEF.md`.
 
-No confirmed decision was changed. D-3, D-7, D-8 and D-14 propose to change, narrow, delay or interpret one, and wait for the owner.
+The review itself changed no confirmed decision. The owner approved D-3 on 2026-12-31, after the review was delivered, and the documents were updated to match. D-7, D-8 and D-14 propose to narrow, delay or interpret a confirmed decision, and still wait for the owner.

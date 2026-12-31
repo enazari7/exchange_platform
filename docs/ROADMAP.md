@@ -1,6 +1,6 @@
 # Delivery roadmap
 
-Status: revised proposal, pending decisions D-1 and D-3. Issues, estimates and costs are in [DELIVERY-PLAN.md](DELIVERY-PLAN.md).
+Status: revised proposal, pending decision D-1. D-3 is confirmed. Issues, estimates and costs are in [DELIVERY-PLAN.md](DELIVERY-PLAN.md).
 
 ## 1. Phases
 
@@ -17,9 +17,9 @@ Status: revised proposal, pending decisions D-1 and D-3. Issues, estimates and c
 | 8 | Support, screening and monitoring, reports, operations | 5, 6 |
 | 9 | Hardening, audits, recovery drills, controlled launch | All, plus gates G3 and G4 |
 | L | Entity, licence, banking and vendor contracts | **Starts now, runs in parallel** |
-| X | Iranian IP service. Formerly Phase 7. Separate project | Gate GX only |
+| X | Iranian IP service. Formerly Phase 7. Separate project, outside v1 (D-3) | Gate GX only |
 
-Phase numbers are kept so that earlier references still work. If the owner rejects D-3, X returns as Phase 7.
+Phase numbers are kept so that earlier references still work. There is no Phase 7.
 
 ## 2. Order of work
 

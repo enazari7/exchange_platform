@@ -25,7 +25,7 @@ Turkish stays a confirmed language and will be built. **[Proposed D-8]** Do not 
 Speaking Persian is not residence in Iran, and Persian-speaking customers elsewhere can be a legitimate market. But the product must be able to **prove** residence and block ineligible customers. **[Proposed D-7]** Adopt a written policy: no customers resident in Iran, proof of address required, location screening, and no advice to anyone on hiding their location.
 
 ### Iranian IP subscription
-**[Proposed D-3]** Move this out of v1. It would be a separate business, with its own entity, accounts and infrastructure, and it starts only after a written opinion from sanctions counsel.
+**[Confirmed D-3, 2026-12-31]** This is out of v1. It is a separate, legally gated project. Gate GX requires its own entity and a written opinion from sanctions counsel before any work, and it must share no accounts or infrastructure with the exchange. The reasons:
 
 - It means buying connectivity **from** Iran. The US rule on communications services covers supplying them [**to** Iran](https://www.ecfr.gov/current/title-31/section-560.540). We found nothing that clearly covers the reverse.
 - Iranian infrastructure companies are themselves [designated](https://home.treasury.gov/news/press-releases/jy1518).

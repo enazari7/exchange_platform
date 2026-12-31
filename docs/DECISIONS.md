@@ -17,6 +17,9 @@ Only the Product Owner can move an item to "Confirmed". Record the date and reas
 - Reuse established components where they improve time, cost, reliability and maintenance. No specific vendor, architecture, timeline or price is approved.
 - Claude may revise Phase 0 documentation on the review branch, and must not override confirmed decisions silently.
 
+**2026-12-31, after the Phase 0 review:**
+- **D-3:** The Iranian IP service moves out of v1 into a separate, legally gated project. No work starts on it until gate GX in [COMPLIANCE.md](COMPLIANCE.md) opens. Reason: sanctions exposure and risk to banking, KYC and custody relationships. This replaces its earlier place in the v1 scope and Phase 7.
+
 ## 2. Decisions needed
 
 "Changes a confirmed item" shows where a recommendation touches something the owner already decided.
@@ -27,7 +30,6 @@ Only the Product Owner can move an item to "Confirmed". Record the date and reas
 |---|---|---|---|---|
 | D-1 | Approve the revised architecture? | Yes. Own ledger in PostgreSQL, Keycloak, pg-boss instead of Redis and BullMQ, polling instead of WebSocket, separate admin app | Keep the first stack. Or an external ledger | No |
 | D-2 | Which visual direction? | Concept A, with the review screen and receipt from Concept C | B or C alone | No |
-| D-3 | Take the Iranian IP service out of v1? | Yes. Separate, legally gated project | Keep as Phase 7 behind gate GX. Or drop it | **Yes.** It is in the current scope |
 | D-4 | Provide a sandbox Telegram bot and private test chat? | Yes, created by the owner | Phase 1 is proven with a fake server only | No |
 | D-5 | What review turnaround can we rely on? | Two working days per pull request | Longer, with later dates | No |
 

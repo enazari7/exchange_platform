@@ -23,7 +23,7 @@ PhoenixExchange is a centralized instant exchange. Customers trade against compa
 | Fiat | Manual processing | Confirmed |
 | Hosting | Cloud VPS or dedicated servers | Confirmed |
 | Build approach | Production-oriented design, sandbox first, reuse before building | Confirmed |
-| Iranian IP subscription | A product line, independent of the exchange | Confirmed as an idea. **[Proposed D-3]** move it out of v1 into a separate, legally gated track |
+| Iranian IP subscription | Not part of v1. A separate, legally gated project (gate GX) | Confirmed, D-3, 2026-12-31 |
 | Launch assets | Candidates: USD, EUR, TRY, USDT, BTC, ETH | Open D-13 |
 | Base display currency | USD, EUR or TRY, chosen by the user | Proposed |
 
