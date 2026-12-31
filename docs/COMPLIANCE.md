@@ -1,2 +1,52 @@
-# Launch gates
-International does not mean unrestricted. Obtain qualified legal advice on entity jurisdiction, exchange/custody/payment licensing, sanctions, AML/KYC, transaction monitoring, reporting, travel rule where applicable, privacy, consumer disclosures, tax and record retention. Country eligibility deny by default until approved. Manual bank operations still require authorized accounts, verified ownership, source-of-funds controls and reconciliation. Iranian IP service requires separate legal and provider review, abuse prevention and must not facilitate evasion of financial restrictions. No live deposits, withdrawals, trading or IP provisioning until applicable approvals, contracts, independent security/accounting audits, treasury controls, support and incident procedures are verified. No legal conclusions are assumed.
+# Compliance and launch gates
+
+This records facts for qualified counsel to test. It is **not legal advice**, and it assumes no conclusion. Checked 2026-12-31. Items marked [S] come from secondary sources.
+
+## 1. Why this comes first
+
+Licensing takes roughly 6 to 18 months [S] and is likely to outlast the software build. It also decides the vendors, hosting location and languages that can be published. The legal track should start now, in parallel with Phase 1.
+
+## 2. Facts that affect the product
+
+### European Union
+MiCA's transitional period ended on 1 July 2026. Firms without authorisation may not serve or solicit EU clients, and firms outside the EU [may not provide MiCA services to them](https://www.esma.europa.eu/sites/default/files/2026-06/ESMA75-113276571-1710%5FPublic%5FStatement%5FMiCA%5Ftransitional%5Fperiod%5Fends.pdf) outside a narrow exception.
+
+### Türkiye
+[Communiqué III-35/B.2, article 9](https://mevzuat.spk.gov.tr/api/Mevzuat/File/264) treats a foreign crypto provider as targeting residents of Türkiye if **any one** of these is true: it opens a workplace there, it **creates a Turkish-language website**, or it promotes itself there. Reported 2026 minimum capital is [TRY 250 million for a platform](https://hukukcularevi.com/en/foreign-crypto-exchange-turkey-platform-cmb-licence-capital-markets-law-35b-99a-share-acquisition/) [S].
+
+Turkish stays a confirmed language and will be built. **[Proposed D-8]** Do not publish it, or post Turkish rates to the channel, until counsel clears it.
+
+### Iran
+- On 24 August 2026, OFAC made the digital asset and technology sectors of the Iranian economy [subject to sanctions](https://www.federalregister.gov/documents/2026/08/27/2026-17487/publication-of-a-determination-issued-pursuant-to-executive-order-13902). It can reach people of any nationality.
+- Several Iranian exchanges, and firms in Istanbul and Dubai, were designated in 2026 ([example](https://home.treasury.gov/news/press-releases/sb0576)).
+- UN and EU measures were reimposed in [September 2025](https://www.consilium.europa.eu/en/press/press-releases/2025/09/29/iran-sanctions-snapback-council-reimposes-restrictive-measures/).
+- Several vendors in our shortlist exclude Iran, some of them for end users as well ([example](https://www.turnkey.com/legal/terms)).
+
+Speaking Persian is not residence in Iran, and Persian-speaking customers elsewhere can be a legitimate market. But the product must be able to **prove** residence and block ineligible customers. **[Proposed D-7]** Adopt a written policy: no customers resident in Iran, proof of address required, location screening, and no advice to anyone on hiding their location.
+
+### Iranian IP subscription
+**[Proposed D-3]** Move this out of v1. It would be a separate business, with its own entity, accounts and infrastructure, and it starts only after a written opinion from sanctions counsel.
+
+- It means buying connectivity **from** Iran. The US rule on communications services covers supplying them [**to** Iran](https://www.ecfr.gov/current/title-31/section-560.540). We found nothing that clearly covers the reverse.
+- Iranian infrastructure companies are themselves [designated](https://home.treasury.gov/news/press-releases/jy1518).
+- Its legal status inside Iran is unsettled.
+- An exchange must detect Iranian IP addresses. Selling them under the same brand contradicts that control, and could cost us banking, KYC and custody relationships.
+
+## 3. Obligations to plan for
+
+Entity and licence, AML programme and responsible officer, KYC and source of funds, sanctions screening, transaction monitoring and reporting, Travel Rule, segregation of customer funds, privacy, disclosures, complaints, tax, record retention.
+
+Country eligibility is **deny by default**. A country is opened only with a recorded approval.
+
+## 4. Gates
+
+| Gate | Opens | Requires |
+|---|---|---|
+| G1 | Phase 1 build | Owner approves the baseline |
+| G2 | Any public page or channel | Counsel clears the countries, languages and wording. Rate licences cover both surfaces |
+| G3 | Real personal data | Entity, privacy basis, KYC contract, retention schedule |
+| G4 | Real money | Licence or written legal basis, bank and custody contracts, all audits closed, staffing for dual control, runbooks and restore drill |
+| G5 | General launch | Limited pilot with low limits, reconciled daily without unexplained differences |
+| GX | Iranian IP work of any kind | Written opinion from sanctions counsel and a separate entity |
+
+Until G2, staging stays behind access control. Until G4, there are no live deposits, withdrawals or trades.
