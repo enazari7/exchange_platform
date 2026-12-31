@@ -6,13 +6,13 @@ How much Claude usage the project needs, what it would cost, and how to keep it 
 
 | Whole project, PR 1 to 17 | Optimistic | **Expected** | Conservative |
 |---|---|---|---|
-| Input, not cached | 30 K | **45 K** | 84 K |
-| Output, thinking included | 3.3 M | **4.8 M** | 8.7 M |
-| Cache read | 164 M | **351 M** | 853 M |
+| Input, not cached | 30 K | **45 K** | 85 K |
+| Output, thinking included | 3.3 M | **4.8 M** | 8.8 M |
+| Cache read | 166 M | **355 M** | 862 M |
 | Cache write | 18 M | **33 M** | 73 M |
-| Total usage | 185 M | **388 M** | 934 M |
-| API-equivalent cost, all Opus 5.6 | $220 | **$410** | $910 |
-| With Sonnet 5.6 for ordinary work | $190 | **$350** | $780 |
+| Total usage | 187 M | **393 M** | 945 M |
+| API-equivalent cost, all Opus 5.6 | $220 | **$410** | $920 |
+| With Sonnet 5.6 for ordinary work | $190 | **$360** | $790 |
 | Sessions | 17 | **25 to 30** | 40 to 50 |
 
 **These are estimates with wide error.** Expect them to be wrong by a third in either direction until PR 1 has been measured.
@@ -25,11 +25,11 @@ Phase 0 is the only real data. Read from the session's own usage records, up to 
 
 | Phase 0 | Input | Output | Cache read | Cache write | API-equivalent |
 |---|---|---|---|---|---|
-| Main sessions | 149 | 352,946 | 18.1 M | 1.7 M | $25 |
+| Main sessions | 160 | 366,670 | 19.4 M | 2.1 M | $28 |
 | Research subagents | 88 | 113,612 | 5.5 M | 2.0 M | $13 |
-| **Total** | 237 | 466,558 | 23.7 M | 3.8 M | **$38** |
+| **Total** | 248 | 480,282 | 25.0 M | 4.1 M | **$42** |
 
-- About $82 of cost for every million tokens written, everything included.
+- About $87 of cost for every million tokens written, everything included.
 - Thinking is counted inside output and cannot be separated in the records.
 - Most of the volume is text read again from the cache, at 5% of the normal input price.
 - Phase 0 was research and writing. Coding has more, smaller steps. That is why the ratios below are assumptions, not measurements.
@@ -54,30 +54,30 @@ Expected case, all on Opus 5.6:
 
 | Phase | Input | Output | Cache read | Cache write | Total | API-equivalent | Sessions |
 |---|---|---|---|---|---|---|---|
-| 1 First release | 25 K | 2.7 M | 200 M | 19 M | 221 M | $234 | 13 to 16 |
+| 1 First release | 26 K | 2.8 M | 204 M | 19 M | 225 M | $238 | 13 to 16 |
 | 2 All services | 7 K | 0.8 M | 55 M | 5.3 M | 62 M | $66 | 4 to 5 |
 | 3 Reports, administration | 6 K | 0.6 M | 45 M | 4.0 M | 49 M | $51 | 3 to 4 |
 | 4 Complete test system | 2 K | 0.2 M | 18 M | 1.4 M | 20 M | $20 | 2 |
 | 5 Pilot readiness, software | 4 K | 0.5 M | 33 M | 3.1 M | 37 M | $39 | 3 |
-| **Total** | 45 K | 4.8 M | 351 M | 33 M | 388 M | $409 | 25 to 30 |
+| **Total** | 45 K | 4.8 M | 355 M | 33 M | 393 M | $414 | 25 to 30 |
 
 Range by phase:
 
 | Phase | Optimistic | Expected | Conservative |
 |---|---|---|---|
-| 1 First release | 105 M, $127 | 221 M, $234 | 532 M, $518 |
+| 1 First release | 107 M, $129 | 225 M, $238 | 542 M, $528 |
 | 2 All services | 30 M, $36 | 62 M, $66 | 147 M, $144 |
 | 3 Reports, administration | 23 M, $27 | 49 M, $51 | 119 M, $115 |
 | 4 Complete test system | 8.9 M, $10 | 20 M, $20 | 48 M, $46 |
 | 5 Pilot readiness, software | 18 M, $21 | 37 M, $39 | 89 M, $87 |
-| **Total** | 185 M, $222 | 388 M, $409 | 934 M, $909 |
+| **Total** | 187 M, $224 | 393 M, $414 | 945 M, $919 |
 
 By milestone, expected case:
 
 | Milestone | Input | Output | Cache read | Cache write | Total | API-equivalent |
 |---|---|---|---|---|---|---|
 | A First running app | 3 K | 260 K | 20 M | 1.6 M | 21 M | $22 |
-| B First usable sandbox demonstration | 18 K | 2.0 M | 146 M | 14 M | 162 M | $172 |
+| B First usable sandbox demonstration | 19 K | 2.0 M | 149 M | 14 M | 166 M | $176 |
 | C Complete first customer and admin flow, polished | 2 K | 180 K | 14 M | 1.1 M | 15 M | $15 |
 | D Wallet and accounting core | 3 K | 290 K | 21 M | 2.1 M | 23 M | $25 |
 | E Conversion and withdrawal added | 3 K | 340 K | 24 M | 2.4 M | 27 M | $29 |
@@ -90,16 +90,16 @@ Written tokens by activity, expected case:
 
 | Activity | Output tokens | Share |
 |---|---|---|
-| Planning and short research | 320 K | 7% |
+| Planning and short research | 330 K | 7% |
 | Code | 1.2 M | 26% |
 | Finding and reading code | 360 K | 8% |
-| Tests | 790 K | 17% |
-| Debugging | 500 K | 11% |
+| Tests | 800 K | 17% |
+| Debugging | 510 K | 11% |
 | Refactoring and self-review | 250 K | 5% |
-| Documents | 140 K | 3% |
-| Fixes after FIRST | 480 K | 10% |
-| Fixes after SECOND | 250 K | 5% |
-| Final regression | 140 K | 3% |
+| Documents | 150 K | 3% |
+| Fixes after FIRST | 490 K | 10% |
+| Fixes after SECOND | 260 K | 5% |
+| Final regression | 150 K | 3% |
 | Review subagents | 320 K | 7% |
 | **Total** | 4.8 M | 100% |
 
@@ -128,7 +128,7 @@ Main work is counted with 1-hour cache writes and subagents with 5-minute ones, 
 | Fixes after a review | The model that built it, same context rules | |
 | Translation checks, renaming, sorting log output | Haiku 5.5 | Very cheap |
 
-Using Sonnet for the ordinary pull requests brings the expected $410 to about **$350**.
+Using Sonnet for the ordinary pull requests brings the expected $410 to about **$360**.
 
 ## 6. Subscription or API
 
@@ -141,7 +141,7 @@ Using Sonnet for the ordinary pull requests brings the expected $410 to about **
 
 Sources: [plans](https://claude.com/pricing), [limits](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), [extra use](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans.md).
 
-**Can it fit a subscription? Probably yes with Max, but we cannot prove it.** Anthropic does not publish the limits in tokens. Expected use is about $19 of API-equivalent on each day of the first release. Anthropic reports an [average of about $13 per developer and active day](https://code.claude.com/docs/en/costs), with 90% below $30, so our plan is a normal to heavy load, not an extreme one. Pro is likely to stop the work often.
+**Can it fit a subscription? Probably yes with Max, but we cannot prove it.** Anthropic does not publish the limits in tokens. Expected use is about $18 of API-equivalent on each day of the first release. Anthropic reports an [average of about $13 per developer and active day](https://code.claude.com/docs/en/costs), with 90% below $30, so our plan is a normal to heavy load, not an extreme one. Pro is likely to stop the work often.
 
 **What we need from you (D-25):** the plan name, and the weekly bar from `/usage` before and after PR 1. From that we can calculate how many pull requests fit in a week.
 

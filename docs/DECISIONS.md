@@ -13,6 +13,7 @@ Only the Product Owner can move an item to "Confirmed". Last updated 2026-12-31,
 - Company bank accounts and price levels are managed in the admin. Price levels are required in v1, and their names are never fixed in code.
 - Customers may only fund from, and withdraw to, a verified account in their own name.
 - **D-23, approval:** one authorised administrator may process and approve ordinary requests. No second administrator is needed in the first operating model. Claiming, locks, fresh sign-in, single payout and full history protect the money instead. A second approval can be switched on per action later. [Rules](WORKFLOWS.md#8-who-may-do-what)
+- **D-21, price validity:** no fixed duration. Administrators set quote validity and payment deadlines by customer, level, pair, service, amount and market condition. An accepted quote keeps its price, commission, rule version and deadline. A late payment is repriced only if the customer accepts. [Rules](WORKFLOWS.md#3-price-validity)
 - **Commission** is separate from the exchange margin, set by threshold rules, and may be zero. [COMMISSIONS.md](COMMISSIONS.md)
 - **Rates** refresh on a schedule by market hours, first 10 or 15 minutes when open and 60 minutes when closed.
 - **Email** must be verified before an account works. Resend is the preferred provider. A second factor is required for staff and optional for customers at first.
@@ -41,9 +42,6 @@ Only the Product Owner can move an item to "Confirmed". Last updated 2026-12-31,
 |---|---|---|---|
 | D-16 | Approve this baseline and its component list? | Yes. [Components](PLATFORM-EVALUATION.md#1-build-or-reuse-by-module) | Name the part to change |
 | D-18 | Which server hosts the test system, and who is available each day to pass work between reviewers? | One server, about 4 cores, 8 GB of memory, 80 GB of disk, and a small second one for backups. One named person, daily | Each day a review waits moves the end by up to a day |
-| D-21 | How long is a price held while a bank transfer is on its way? | The [price policy](WORKFLOWS.md#3-price-policy-for-approval): final when payment details are sent, held 60 minutes, then a new price or a refund | Give another time per currency. The rules stay the same |
-
-Development can start with D-21 on the recommended values, because they are settings.
 
 ## 3. Needed before a feature is switched on
 
@@ -70,7 +68,7 @@ Development can start with D-21 on the recommended values, because they are sett
 
 - "No balances in the first release" (revision 2). The ledger moves into the first release, because every flow depends on it.
 - The 32-pull-request plan and its person-day estimates. The plan is now 17.
-- The 60-second price for bank payments. It remains for payments from the wallet.
+- Fixed price holds of 60 seconds or 60 minutes, and locking the price only when payment details are sent. Replaced by D-21: configurable, locked at acceptance.
 - Required second approval, for every request or above a limit. Replaced by D-23. The mechanism stays, switched off.
 - Making the repository private now. See D-20.
 - Earlier removals stand: Redis, BullMQ, WebSocket, a CMS, custody and chain vendors, paid KYC and rate defaults, managed hosting, and the $40,000 to $125,000 audit estimate.

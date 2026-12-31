@@ -46,7 +46,7 @@ What we save from the first request, because it cannot be rebuilt later:
 | Source, reference buy and sell price, time | Rate snapshot |
 | Price level, rule version, adjustments | Request |
 | [Commission record](COMMISSIONS.md#7-charged-once), also when it is zero | Request |
-| Price at submission, final price, settlement price | Request |
+| Accepted price, any later accepted price, settlement price | Request |
 | Reference price at the moment of settlement | Settlement |
 | What the company paid for the currency or coin, when staff enter it | Position record |
 | Bank and network costs | Expense linked to the request |

@@ -29,7 +29,7 @@ stateDiagram-v2
 | Risk | Settings | To publish |
 |---|---|---|
 | Low | Website text, FAQ, service descriptions, banners, translations, **support and social links**, alert recipients for non-critical events | One person with that permission, after preview |
-| High | Currencies, pairs, sources, price levels, special prices, **commission rules**, market hours, refresh schedules, limits, manual prices, **company bank accounts and payment instructions**, claim times, channels, schedules, post templates, KYC and bank account rules, retention, critical alert recipients, branding, customer message and email templates | One person with that permission, after preview, with a fresh sign-in. Company accounts also alert all owners |
+| High | Currencies, pairs, sources, price levels, special prices, **commission rules**, price validity rules, market hours, refresh schedules, limits, manual prices, **company bank accounts and payment instructions**, claim times, channels, schedules, post templates, KYC and bank account rules, retention, critical alert recipients, branding, customer message and email templates | One person with that permission, after preview, with a fresh sign-in. Company accounts also alert all owners |
 | Owner | Staff roles, approval rules | An owner, with a fresh sign-in |
 | Emergency | Pause a pair, service or channel | **Any one** authorised person, at once. Resuming needs a fresh sign-in |
 
@@ -40,10 +40,11 @@ Permissions exist **before** any setting can be changed: sign-in is PR 2, settin
 | Area | The administrator can | PR |
 |---|---|---|
 | Company bank accounts | Add an account with bank, country, currency, holder and identifiers. Switch receiving and paying on or off. Set daily and monthly limits, instructions per language and internal notes. See history | 3 |
-| Currencies and pairs | Add, activate, set decimals, units, limits and payment window | 3, 5 |
+| Currencies and pairs | Add, activate, set decimals, units and limits | 3, 5 |
 | Rate sources | Choose main and fallback sources, age and change limits, manual price | 5 |
 | Market hours and refresh | Calendar, holidays, both intervals, overrides, refresh now, suspend until a time | 5 |
 | Price levels | Create, rename, set default, set rules per pair, special customer prices, preview | 5 |
+| Price validity | Rules for quote validity and payment deadline by customer, level, pair, currency, service, amount and market condition. Volatile switch, preview. [Rules](WORKFLOWS.md#3-price-validity) | 5 |
 | Commissions | Rules by service, customer, level, pair and currency. Threshold, percent, fixed, minimum, maximum, exemptions, on and off, preview around the threshold. [Rules](COMMISSIONS.md) | 5 |
 | Customers | Search, change price level, block, see history | 5, 6 |
 | KYC and bank account rules | Fields and documents per country, reasons, instructions | 6 |

@@ -62,10 +62,11 @@ IBM Plex Sans for Latin, Vazirmatn for Persian, both open licences and self-host
 ## 6. Key screens
 
 - **Customer home:** what waits for the customer comes first, then the approximate total, then available and reserved for each currency. The total is marked as approximate. No charts.
-- **Payment details:** the exact amount and reference are the largest things on the page. It says how long the price holds, whose account must pay, and that a receipt is not yet a credit.
+- **Payment details:** the exact amount and reference are the largest things on the page. A countdown and the exact end time show how long the price holds. It says whose account must pay, and that a receipt is not yet a credit.
 - **Settlement:** staff enter what the bank shows beside the customer's receipt. Three buttons: "Money arrived, credit wallet", "Amount is different", "I am not sure".
 - **Price levels:** all levels in one table with the final prices, the safety check in words, a preview for a chosen customer, and the order in which rules apply.
 - **Commissions:** all rules in one table, services without a rule, and a preview just below, at and above the threshold.
+- **Price validity:** the same table and preview pattern, with one column for each market condition.
 - **Rate editor:** settings on one side, each calculation step on the other. History below.
 - **Payout and crypto delivery:** progress with names, locked address, one input, two buttons: "Record as sent" and "I am not sure it was sent".
 - **Reports:** period, filters, one table per currency. Profit says that it is not available yet.

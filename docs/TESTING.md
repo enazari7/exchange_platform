@@ -17,6 +17,7 @@ Format, lint, types, unit and integration tests against real PostgreSQL, build, 
 | 5 Prices | The worked example matches exactly. Thousands of random rules: buy below sell in each level, lowest sell above highest buy, no gain by going round currencies even with zero commission, rounding never against us. Rule order. Preview equals result. A customer price never appears in a public or cached answer. Stale, failed, conflicting, jumping and malformed sources. No automatic move to another market |
 | 5 Commission | 999.99, 1,000.00 and 1,000.01, and the same for TRY, EUR and a currency without decimals. All nine places in the order. Overlapping rules refused. No rule means zero. Minimum, maximum, rounding. Preview equals result. A later rule change leaves old requests alone |
 | 5 Schedule | Open, closed, holiday, both clock changes, opening moment. Overrides. Suspended price still ages. A refresh never changes a promised price. Call limit of the source respected |
+| 5 Validity | Every place in the rule order. Range edges and overlaps. Each market condition, and changes exactly at a border. Volatile on and off. No default: quotes refused. No duration exists in the code. Preview equals result |
 | 6 KYC and accounts | Wrong file type with a safe name, huge image, damaged file, metadata removed, no access without the open case, every view recorded, missing screening blocks approval. Name difference blocks an account |
 | 7 Purchase | Section 4 |
 | 8 Telegram | Fake server returns success, 429, refusal, 5xx, timeout before and after sending. No sensitive data in any message. Support links refuse unsafe addresses such as `javascript:` |
@@ -41,7 +42,12 @@ These tests are the condition for keeping our own ledger.
 | Server stops between any two steps | Everything or nothing |
 | Settle after cancel or expiry | Refused. Money goes to "unmatched" |
 | Same bank reference on two requests | Second refused |
-| Too little, too much, late, price moved | As in the [price policy](WORKFLOWS.md#3-price-policy-for-approval) |
+| Too little, too much | As in the [validity rules](WORKFLOWS.md#3-price-validity) |
+| Rate, price rule, commission rule or validity rule changed after acceptance | The accepted deal is unchanged |
+| Paid one second before, at and after the deadline, checked days later | Before and at: agreed price. After: late payment |
+| Late payment without an answer from the customer | Nothing credited |
+| Payment details sent late | Minimum time given, never beyond the longest hold |
+| Extension by two people, after the end, beyond the limit | One move, refused, refused |
 | Two administrators approve at the same moment, one-person rule | One credit, one commission |
 | Claim ends or is taken over while the first person presses approve | One result. The other is told |
 | Second approval switched on | A second, different person is required |

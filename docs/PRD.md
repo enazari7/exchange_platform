@@ -18,6 +18,7 @@ An online version of a traditional exchange office. Customers see their price, s
 | Price levels | Required in v1 | C |
 | Email | Verified before the account works. Reset and security notices from the first release | C |
 | Commission | Separate from the rate, by threshold. May be zero. [COMMISSIONS.md](COMMISSIONS.md) | C |
+| Price validity | Set by administrators, never fixed in code. An accepted price is kept. [Rules](WORKFLOWS.md#3-price-validity) | C |
 | Approval | One authorised person. Second approval can be switched on later | C |
 | Support | Floating button with WhatsApp, Telegram, Instagram and other links | C |
 | Holding customer money | Built and tested now. Real use waits for legal advice | D-6 |
@@ -46,7 +47,7 @@ Step-by-step flows, states and problem cases: [WORKFLOWS.md](WORKFLOWS.md).
 - The public page shows the public level. A signed-in customer sees their own.
 - One calculation serves the website, requests, Telegram and reports. The browser never sends a price or a level.
 - Rates refresh by market hours, and the page shows the last update.
-- Every request keeps the source, reference price, time, level, rule version, adjustments, commission and final price. Later changes do not touch it.
+- Every request keeps the source, reference price, time, level, rule version, adjustments, commission, accepted price and deadline. Later changes do not touch it.
 
 Specification: [RATES-AND-TELEGRAM.md](RATES-AND-TELEGRAM.md).
 

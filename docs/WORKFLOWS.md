@@ -1,6 +1,6 @@
 # Workflows
 
-How each service works from start to finish, for the customer and for staff. The business steps and the one-person rule (D-23) are **confirmed**. The price policy (D-21) is proposed.
+How each service works from start to finish, for the customer and for staff. The business steps, the one-person rule (D-23) and configurable price validity (D-21) are **confirmed**.
 
 ## 1. Rules shared by every request
 
@@ -17,9 +17,9 @@ A deposit is the same flow without an exchange: the currency paid is the currenc
 | Step | Customer | Staff | System |
 |---|---|---|---|
 | 1 | Sees own price, chooses currency and amount | | Calculates price, commission and total |
-| 2 | Submits | Alert in the queue and in Telegram | Stores the price and its evidence |
+| 2 | Accepts the quote | Alert in the queue and in Telegram | **Locks price, commission and deadline**, with the evidence |
 | 3 | | Claims the request, checks it, picks a company account | Shows only active accounts with room in their limits |
-| 4 | Sees bank details, exact amount and reference | | Locks the final price, starts the payment window |
+| 4 | Sees bank details, exact amount and reference | | Shows the countdown. Makes sure enough time to pay is left |
 | 5 | Pays from own verified account, uploads the receipt | Alert | |
 | 6 | | **Opens the bank** and enters what really arrived: amount, account, reference, payer, time | Refuses a bank reference that was used before |
 | 7 | | Approves | Credits the wallet **once**, in the same transaction |
@@ -30,14 +30,18 @@ stateDiagram-v2
   [*] --> submitted
   submitted --> under_review: staff open it
   under_review --> awaiting_instructions: accepted
-  awaiting_instructions --> awaiting_payment: details sent, price locked
+  awaiting_instructions --> awaiting_payment: details sent
   awaiting_payment --> receipt_submitted: receipt uploaded
   receipt_submitted --> awaiting_settlement: checking the bank
   awaiting_payment --> awaiting_settlement: money seen without a receipt
   awaiting_settlement --> approved: only if second approval is on
   approved --> completed: wallet credited
   awaiting_settlement --> completed: approved, wallet credited
-  awaiting_payment --> expired: window ended
+  awaiting_payment --> expired: deadline passed
+  expired --> awaiting_settlement: found, was paid in time
+  expired --> late_payment: found, was paid late
+  late_payment --> awaiting_settlement: old price kept, or new price accepted
+  late_payment --> rejected: money returned
   awaiting_settlement --> investigation: any doubt
   investigation --> awaiting_settlement: solved
   investigation --> rejected: money returned
@@ -46,21 +50,77 @@ stateDiagram-v2
   awaiting_payment --> cancelled: customer has not paid
 ```
 
-## 3. Price policy, for approval
+## 3. Price validity
 
-This is decision **D-21**. The times are settings per currency.
+Decision **D-21, approved**: how long a price holds is set by administrators, never in code. **Every duration below is an example**, stored as an ordinary setting.
 
-1. **The price at submission is a guide.** The page says so.
-2. **The price becomes final when payment details are sent.** If it differs from the price at submission, the customer sees the new one before paying.
-3. **It is held for 60 minutes.** What counts is when the customer **sent** the transfer according to the bank, not when the receipt was uploaded. The money may arrive up to 3 working days later.
-4. **Paid late:** inside a small tolerance (suggested 0.5%), the old price stands. Otherwise the customer chooses the new price or a refund.
-5. **Paid too little:** wait for the rest within the window, or convert what arrived if the customer agrees, or refund.
-6. **Paid too much:** convert the agreed amount. The rest is credited in the currency paid, or returned.
-7. **If the rate source stops** after the price is locked, the locked price stands. New requests pause.
+### Two separate times
 
-**Strongest argument against:** the company carries the price risk for an hour plus bank time. The answer is a wider margin or shorter window for volatile currencies, and a limit on the total amount held at locked prices.
+| | Quote validity | Payment deadline |
+|---|---|---|
+| Question | How long may the customer think? | How long may the customer take to pay? |
+| Runs | From the quote until "Accept" | From "Accept" until the transfer is sent |
+| When it ends | The quote is gone. Nothing happened | The request expires. A late payment has its own steps |
+| Example | 60 seconds | 60 minutes for currency, 5 minutes for crypto |
 
-**Paid from the wallet** (conversion, crypto): the money is already here, so the price is final at submission and the quote lasts 60 seconds.
+**Accepting locks the deal:** price, commission, validity rule and version, and the deadline as a fixed time. New rates and changed settings never touch it. Paying from the wallet reserves the money at once, so only quote validity matters there, and the price stands however long staff take.
+
+**Staff delay is not the customer's problem.** The rule also holds a **minimum time to pay** after payment details are sent (example 30 minutes) and a **longest total hold** (example 2 hours). If details come late, the deadline moves by itself to give the minimum time. If the longest hold would be passed, no details are sent, and the customer is offered a new price first. All three values are stored at acceptance, shown to the customer, and every move is recorded.
+
+### Rules
+
+A rule has conditions and times. It uses the same [order as commissions](COMMISSIONS.md#4-which-rule-applies), in the same code.
+
+1. **Who:** this customer, then price level (VIP and partner are levels), then everyone.
+2. **What:** pair, then currency, then any.
+3. **Service:** a rule for this service comes before a rule for all services.
+4. **Amount range:** the range that contains the amount. The lower end is included, the upper end is not. Overlapping ranges are refused. Ranges use the [same amount](COMMISSIONS.md#3-what-is-measured-by-service) as commissions. An amount in no range goes to the next rule in the order.
+5. **Nothing found:** the global default, which must exist. Without one, quotes are refused.
+
+One rule is used as a whole. It may give different times for different market conditions. An empty one uses the normal time.
+
+| Condition, first match wins | Comes from |
+|---|---|
+| Volatile | Switched on by a person until a chosen time, or automatically when the price moved more than a set percent within a set time |
+| Holiday or special day, chosen weekdays, market closed | The [market calendar](RATES-AND-TELEGRAM.md#refresh-schedules) |
+| Normal | Market open |
+
+In volatile conditions a rule can also say "no new quotes".
+
+### What administrators can do
+
+| Action | Effect |
+|---|---|
+| Preview | Choose customer or level, service, pair, amount and moment. Shows the rule, why it won, and the resulting times |
+| Extend one deadline | Before it ends, with reason, inside a limit set by the owner. The customer is told. A deadline is **never shortened** |
+| Stop new quotes | For a pair, service or level, until a chosen time. Accepted deals continue |
+| History | Versions, author and restore, like every [setting](ADMIN-CONFIGURATION.md) |
+
+**The customer sees** a countdown from the server's clock and the exact end time, a reminder before the deadline (time is a setting), and a notice when it ended, saying what to do if they already paid.
+
+### Was it paid in time?
+
+What counts is when the customer **sent** the transfer according to the bank, not when the receipt was uploaded or staff looked. If the bank shows no sending time, staff check the customer's bank confirmation and record what they relied on. A receipt picture alone is not enough. The money may arrive later, up to a set number of working days (example 3).
+
+### Late payment
+
+The money is recorded but **not credited**. Staff choose one:
+
+| Choice | Needs |
+|---|---|
+| Keep the old price | Permission and a reason |
+| Offer a new price | **The customer accepts it.** The offer has its own quote validity and can be repeated |
+| Return the money | Staff, or the customer's choice |
+
+No answer is never a yes. The request stays open with reminders until the customer or staff decide.
+
+### Amount differs, or rates stop
+
+- **Too little:** wait for the rest until the deadline, or exchange what arrived if the customer agrees, or return it.
+- **Too much:** exchange the agreed amount. The rest is credited in the currency paid, or returned.
+- **The rate source stops:** accepted deals stand. New quotes pause.
+
+**What this costs:** the company carries the price risk until the deadline plus the bank's time. Shorter times for volatile pairs, wider margins and a limit on the total amount held at locked prices keep it small.
 
 ## 4. Payment problems
 
@@ -68,7 +128,9 @@ This is decision **D-21**. The times are settings per currency.
 |---|---|
 | Payer is another person or account | Nothing credited. Goes to investigation, then compliance decides on a return |
 | Same receipt or bank reference twice | Refused by the database. The first request is shown |
-| Money arrives after expiry or cancellation | Kept as **unmatched money** in the ledger. Staff link it to a new request or return it |
+| Paid before the deadline, seen later | The agreed price stands, however long the check takes |
+| Paid after the deadline | [Late payment](#late-payment) |
+| Money arrives after cancellation, or fits no request | Kept as **unmatched money** in the ledger. Staff link it to a new request or return it |
 | Sent to a different company account than assigned | Both accounts are recorded, and staff confirm |
 | Receipt but no money | Stays in "awaiting settlement". Reminder after a set time |
 | Money without a receipt | Can be settled. The receipt only helps |
@@ -115,7 +177,7 @@ The customer picks coin, network and amount, and enters an external address. The
 | Way to pay | Before delivery |
 |---|---|
 | Bank transfer | Sections 2 to 4 apply. When the money is confirmed it is **reserved** for this request |
-| From the wallet | The amount is reserved at submission |
+| From the wallet | The amount is reserved when the quote is accepted |
 
 From there both are the same: approve, claim, send **outside the platform**, record the transaction reference, check it on a public explorer, close. One person may do all of it. States are those of a withdrawal.
 

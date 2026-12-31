@@ -46,7 +46,7 @@ Financial and request `POST` calls require an `Idempotency-Key`. The server stor
 | `POST /quotes` | Type, currencies and amount in. Rate, commission, total and expiry out | 7 |
 | `POST /requests` | Accept a quote. Takes the quote ID and, where needed, own bank account or crypto address | 7 |
 | `GET /requests`, `GET /requests/{id}` | History, status, payment details, receipt | 7 |
-| `POST /requests/{id}/receipts`, `/accept-price`, `/cancel` | Upload proof, accept a new price, cancel | 7 |
+| `POST /requests/{id}/receipts`, `/accept-price`, `/cancel` | Upload proof, accept a new price after a late payment, cancel | 7 |
 | `GET /notifications` | Notices on the site | 8 |
 
 One set of request endpoints serves all five services. The client never sends a rate, commission, total, price level, user ID or balance. Refusal codes are in [RATES-AND-TELEGRAM.md](RATES-AND-TELEGRAM.md#6-quotes).
@@ -59,10 +59,11 @@ Under `/api/v1/admin`, served only to the admin address, with a permission for e
 |---|---|
 | `/config/{kind}/{key}/drafts`, `/config/revisions/{id}/submit`, `/approve`, `/return`, `/restore` | One set of endpoints for every setting |
 | `/commissions/preview` | Rule used, reason and result around the threshold |
+| `/validity/preview` | Rule used, reason and resulting times |
 | `/pauses` | Pause at once, or ask to resume |
 | `/rates/health`, `/rates/refresh`, `/prices/preview` | Sources. Refresh now. Price for a chosen customer, level and amount |
 | `/customers`, `/{id}/price-level` | Customers and their price level |
-| `/requests`, `/requests/{id}/commands` | Queue, and **one** endpoint for every step: review, send payment details, settle, approve, reject, claim, record sent, uncertain, resolve, complete |
+| `/requests`, `/requests/{id}/commands` | Queue, and **one** endpoint for every step: review, send payment details, settle, extend deadline, resolve late payment, approve, reject, claim, record sent, uncertain, resolve, complete |
 | `/requests/{id}/claim`, `/release`, `/assign`, `/take-over` | Who is working on it |
 | `/kyc/cases`, `/bank-accounts`, `/documents/{id}` | Reviews. Every document view is recorded |
 | `/ledger/corrections` | Post a correction with reason, evidence and a fresh sign-in |

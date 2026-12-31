@@ -76,8 +76,8 @@ Splitting a large purchase never avoids a commission, because small amounts are 
 ## 6. When the amount changes
 
 1. The quote shows rate, commission and final amount before the customer confirms.
-2. The rule **version** is fixed at submission. A rule changed later does not touch the request.
-3. If the final price changes, the same version is calculated again, and the customer sees the new total before paying.
+2. The rule **version** is fixed when the quote is accepted. A rule changed later does not touch the request.
+3. If the customer accepts a new price after a late payment, the same version is calculated again, and the new total is shown before they accept.
 4. Paid too little and the customer agrees to exchange what arrived: the same version is applied to the smaller amount. This can bring it below the threshold, so the new commission is shown before the customer agrees.
 5. Paid too much: the agreed amount counts. No second commission.
 6. Refused or cancelled: no commission.

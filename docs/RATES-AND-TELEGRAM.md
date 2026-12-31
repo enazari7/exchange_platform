@@ -75,11 +75,11 @@ A special customer price passes the same checks. The preview shows the result fo
 
 ### What a request keeps
 
-Source, market, reference prices and time, level, rule version, adjustments, [commission record](COMMISSIONS.md#7-charged-once), price at submission, final price, expiry and settlement price. Changing a level or rule later does not change it.
+Source, market, reference prices and time, level, rule version, adjustments, [commission record](COMMISSIONS.md#7-charged-once), accepted price, validity rule and deadline, settlement price. Changing a level or rule later does not change it.
 
 ## 3. Sources and settings
 
-Per pair: main source, ordered fallbacks, refresh schedule, maximum age, maximum change, symbol and unit mapping (for example toman to rial), decimals, minimum and maximum amount, payment window, active switch. All go through [draft, preview and publishing](ADMIN-CONFIGURATION.md).
+Per pair: main source, ordered fallbacks, refresh schedule, maximum age, maximum change, symbol and unit mapping (for example toman to rial), decimals, minimum and maximum amount, active switch. How long a price holds has [its own rules](WORKFLOWS.md#3-price-validity). All go through [draft, preview and publishing](ADMIN-CONFIGURATION.md).
 
 **Every source belongs to a market:** Istanbul, Tehran or international. These prices can differ by far more than our margin.
 
@@ -114,7 +114,7 @@ Second-by-second prices are not needed. **Starting values:** every 15 minutes wh
 |---|---|---|
 | Fetching | When we ask the source | 15 or 60 minutes |
 | Publishing | When customers see a new price | When a snapshot or price rule is accepted. Can be set to wait for a person |
-| Quote | How long an accepted price is promised | 60 seconds from the wallet, 60 minutes for a bank transfer |
+| Promise | How long a quote may be accepted, and how long the customer may take to pay | [Validity rules](WORKFLOWS.md#3-price-validity) |
 | Channel | When Telegram gets a post | 09:00 and 18:00 |
 
 A refresh never changes a price already promised to a customer.
@@ -153,7 +153,7 @@ Number, pair, market, source, source time, reference buy and sell, manual or aut
 
 ## 6. Quotes
 
-A rate is information. A **quote** is an offer to one customer: both amounts, rate, commission, total, expiry. The server's clock decides. How long a price holds, and what happens when payment is late, is in the [price policy](WORKFLOWS.md#3-price-policy-for-approval).
+A rate is information. A **quote** is an offer to one customer: both amounts, rate, commission, total, expiry. The server's clock decides. How long a price holds, and what happens when payment is late, is in the [validity rules](WORKFLOWS.md#3-price-validity).
 
 | Code | Customer sees |
 |---|---|
@@ -163,7 +163,8 @@ A rate is information. A **quote** is an offer to one customer: both amounts, ra
 | `LIMIT_REACHED` | The daily or monthly limit and when it resets |
 | `NOT_VERIFIED`, `NOT_ELIGIBLE`, `NO_BANK_ACCOUNT` | The next step, or that we do not serve this country |
 | `NOT_ENOUGH_FUNDS` | What is available |
-| `QUOTE_EXPIRED`, `PRICE_MOVED` | Nothing charged. Here is a new price |
+| `QUOTE_EXPIRED` | Nothing charged. Here is a new price |
+| `QUOTES_SUSPENDED` | No new prices right now. Open requests continue |
 | `QUOTE_USED` | Shows the first request. No second one is made |
 
 Staff can refuse a request for a listed reason. They can never change its price, amount or address.
@@ -186,7 +187,7 @@ Alerts go to a private staff group from PR 8. Each later module adds its own.
 |---|---|
 | Customers | New registration, identity check waiting, bank account waiting |
 | Requests | New purchase, deposit, conversion, withdrawal or crypto purchase. Receipt uploaded. Waiting too long. Uncertain |
-| Settlement | Payment waiting too long. Bank reference used before. Second approval waiting, if switched on |
+| Settlement | Payment waiting too long. Deadline near without payment details. Late payment found. Bank reference used before. Second approval waiting, if switched on |
 | Sensitive actions | Company account, role, approval rule or ledger correction changed: to all owners |
 | Rates | Source failed, price stale, sources disagree, change held, fallback used |
 | Money checks | Ledger check failed, bank difference found |

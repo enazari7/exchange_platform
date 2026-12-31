@@ -21,9 +21,9 @@ This describes the model. It is not a migration.
 | Reports | `bank_balances`, `reconciliation_items`, `expenses`, `stock_lots`, `profit_rules` | 13 |
 | Compliance | `screening_results`, `monitoring_alerts` | 16 |
 
-Currencies, pairs, sources, price rules, commission rules, market calendars, refresh schedules, approval rules, support links, limits, templates, KYC rules, account field lists, FAQ and banners are kinds of `config_revisions`. There is no separate settings table to keep in step.
+Currencies, pairs, sources, price rules, commission rules, validity rules, market calendars, refresh schedules, approval rules, support links, limits, templates, KYC rules, account field lists, FAQ and banners are kinds of `config_revisions`. There is no separate settings table to keep in step.
 
-**A request stores its price evidence:** source, market, reference buy and sell, snapshot number, price level, rule version, adjustments, price at submission, final price, expiry and settlement price. Its commission is one row in `request_commissions` with the [fields listed there](COMMISSIONS.md#7-charged-once), also when it is zero.
+**A request stores its price evidence:** source, market, reference buy and sell, snapshot number, price level, rule version, adjustments, accepted price, time of acceptance, validity rule and version, market condition, deadline with its limits, any later price the customer accepted, and settlement price. Its commission is one row in `request_commissions` with the [fields listed there](COMMISSIONS.md#7-charged-once), also when it is zero.
 
 Identity credentials live in Keycloak's own database. Files live on the encrypted volume. The database keeps a random file name, a checksum and the encryption key reference. Bank account numbers are encrypted, with only the last digits readable in lists.
 
@@ -56,6 +56,7 @@ There are **no** tables for crypto balances, deposit addresses or keys.
 | One commission rule per case | No two active rules for the same service, person, currency and time |
 | A transaction serves one request | Unique network and transaction reference |
 | Terms never change after acceptance | Columns not updatable by the application role |
+| A deadline is only ever moved later | Each move is a new row in `request_events` with reason and person or rule. Extensions stop at the stored limit |
 | Approval matches what was seen | Stored fingerprint of the terms |
 | Second approval, where switched on | Check that the two people differ |
 | Published settings and snapshots never change | No update right on those rows, except the state column of revisions |

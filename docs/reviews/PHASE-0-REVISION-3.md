@@ -21,7 +21,7 @@
 Keycloak for sign-in, and shadcn-admin-kit for about 25 admin lists and forms. After them pg-boss, next-intl, grammY and ExcelJS. No ready-made exchange or accounting product fits. [Matrix](../PLATFORM-EVALUATION.md#1-build-or-reuse-by-module)
 
 **3. Earliest realistic working release?**
-A useful sandbox on **Day 10**, the finished first release on **Day 12**. Day 5 if every review comes back within hours. Day 34 if reviews are slow and need two rounds.
+A useful sandbox shown on Day 10 and merged on **Day 11**. The finished first release on **Day 13**. Day 5 if every review comes back within hours. Day 35 if reviews are slow and need two rounds.
 
 **4. What exists within ten days?**
 Registration, manual KYC, bank accounts, wallets on the real ledger with test money, price levels, and a purchase from request to one single credit, with Telegram alerts, in three languages and both themes. [List](../DELIVERY-PLAN.md#3-the-first-ten-days)
@@ -30,16 +30,16 @@ Registration, manual KYC, bank accounts, wallets on the real ledger with test mo
 All five customer services on **Day 15**. Feature-complete test system on **Day 18**, between 8 and 51.
 
 **6. How long is each phase, with both reviews?**
-Expected finish: phase 1 Day 12, phase 2 Day 15, phase 3 Day 17, phase 4 Day 18, phase 5 Day 20. [Table](../DELIVERY-PLAN.md#per-phase-expected-case)
+Expected finish: phase 1 Day 13, phase 2 Day 15, phase 3 Day 17, phase 4 Day 18, phase 5 Day 20. [Table](../DELIVERY-PLAN.md#per-phase-expected-case)
 
 **7. How many pull requests are needed?**
 17. Ten are critical and stay alone.
 
 **8. How many tokens?**
-About 388 million in total, of which 4.8 million are written. Most of the rest is cached text read again. [By phase](../TOKEN-BUDGET.md#4-usage-by-phase)
+About 393 million in total, of which 4.8 million are written. Most of the rest is cached text read again. [By phase](../TOKEN-BUDGET.md#4-usage-by-phase)
 
 **9. What would that cost at API prices?**
-About **$410**, between $220 and $910. About $350 if Sonnet does the ordinary work.
+About **$410**, between $220 and $920. About $360 if Sonnet does the ordinary work.
 
 **10. Does it fit a Claude subscription?**
 Probably with Max. It cannot be proven, because the limits are not published in tokens. We need the plan name and the weekly usage bar before and after PR 1.
@@ -48,7 +48,7 @@ Probably with Max. It cannot be proven, because the limits are not published in 
 $0 to $2 while building. $0 to about $75 for a small live operation, plus $0.20 to $0.33 for each new customer who is screened or checked automatically. Licence, legal and outside tests are separate and have no number yet.
 
 **12. Which decisions are needed first?**
-D-16 baseline and D-18 server and daily contact. D-21 price policy can start on the recommended values. D-20 and D-23 are decided. [Register](../DECISIONS.md#2-needed-before-implementation-starts)
+D-16 baseline and D-18 server and daily contact. D-20, D-21 and D-23 are decided. [Register](../DECISIONS.md#2-needed-before-implementation-starts)
 
 **13. What are the biggest blockers?**
 For the software: waiting for reviews. For launch: licence, rules for holding customer money, and sanctions questions around rial and Iranian sources. For automatic market prices: no written permission yet from any preferred source.
@@ -76,7 +76,7 @@ Build one complete path first, purchase to credited wallet, and add the other se
 | Crypto purchase first | Currency purchase first | It is the core business |
 | Admin screens written by hand | shadcn-admin-kit | The new scope has many more lists and forms |
 | Any fallback source | Only the same market | Istanbul and Tehran prices differ |
-| 60-second price for bank payments | Final when payment details are sent, 60 minutes | A bank transfer takes longer than a minute |
+| 60-second price for bank payments | Configurable validity, locked at acceptance (D-21) | Owner decision |
 | Person-days | Active hours, waits and calendar days, apart | Reviews decide the calendar |
 
 ## 5. Where I could be wrong
@@ -120,12 +120,13 @@ Added after commit `984bb025f9e0222ae1f601823e44ecd4a9f469cb`. The architecture 
 |---|---|---|
 | Repository, D-20 | Public now, private before the first real customer | [Gates](../COMPLIANCE.md#4-gates) |
 | Approval, D-23 | One authorised person. Claims, fresh sign-in, one payout. Second approval built in, switched off | [Rules](../WORKFLOWS.md#8-who-may-do-what), [remaining risks](../SECURITY.md#9-one-person-operation) |
+| Price validity, D-21 | Set by administrators. Locked at acceptance. A new price needs the customer's agreement | [Rules](../WORKFLOWS.md#3-price-validity) |
 | Commission | Threshold rules, one rule at a time, free at the threshold | [COMMISSIONS](../COMMISSIONS.md) |
 | Rate refresh | Market calendar, 15 and 60 minutes, four separate clocks | [Schedules](../RATES-AND-TELEGRAM.md#refresh-schedules) |
 | Email | Keycloak links, Resend by SMTP, three languages | [Email](../SECURITY.md#8-email-verification-and-recovery) |
 | Support button | Own small component, safe links only | [Button](../UI-UX.md#9-support-and-social-button) |
 | Reports | Margin, commission, free transactions, exemptions and bank costs apart | [Reports](../REPORTING.md#2-reports) |
-| Time and cost | About 4 hours, 23 million tokens, $23 and one day more | [Plan](../DELIVERY-PLAN.md#1-summary-expected-case) |
+| Time and cost | About 4.5 hours, 27 million tokens and $27 more. First release two days later, complete test system one day later | [Plan](../DELIVERY-PLAN.md#1-summary-expected-case) |
 
 **What the reviewers should know**
 

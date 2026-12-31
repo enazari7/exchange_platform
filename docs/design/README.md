@@ -88,7 +88,7 @@ Persian: [overview](screens/admin-fa-dark.png), [settlement](screens/settle-fa-l
 ![Mobile, light, three languages](screens/mobile-light.png)
 ![Tablet](screens/tablet.png)
 
-Not drawn: registration and email pages, support link and email editors, conversion, withdrawal, bank account and company account forms. They use the same request, receipt and form patterns shown here.
+Not drawn: registration and email pages, support link, email and price validity editors, conversion, withdrawal, bank account and company account forms. They use the same request, receipt and form patterns shown here.
 
 ## Changes to the suggested palette
 
