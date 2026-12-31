@@ -9,3 +9,9 @@ Users/KYC, risk restrictions, rates/spreads/overrides, inventory, transactions, 
 Every monetary action authorized, auditable, idempotent and reconciled; stale rates and insufficient liquidity block execution; all languages supported; responsive and accessible. Real funds disabled until legal/security/operations gates.
 ## Deferred
 P2P, matching engine/order book, mobile native apps, merchant/trading API, referrals and scheduled transfers. Candidate assets USD EUR TRY USDT BTC ETH; not approved launch assets.
+
+## Telegram and automation (owner requirements, 2026-12-31)
+Phase 1 must include basic working administrator Telegram notifications in the sandbox, not merely a placeholder. Initially notify authorized private administrator destinations about service health, startup/test events and operational failures. As modules arrive, add new KYC review, deposit/withdrawal review, risk, reconciliation, liquidity and stale-rate alerts. Provide configurable event types, severity, recipients and test delivery; avoid sensitive payloads. Telegram is notification-only, never an authorization or financial execution channel.
+Phase 4: administrators select authorized rate API providers, supported currencies/pairs, source priority/fallback, refresh intervals and channel posting schedule/time zone. Publish selected prices daily (optionally more frequently) to the configured Telegram channel using the same validated, versioned indicative-rate snapshot as the website; show timestamp, currency/pair, and distinguish indicative rates from executable quotes. Provide preview, manual publish, pause, failure visibility and history. Never invent or mislabel stale prices.
+Future: opt-in customer bot notifications (deposit/withdrawal/exchange status, price alerts, IP expiry and support). Secure account linking, language and event preferences, unlink/revoke; no money movement via bot by default.
+
