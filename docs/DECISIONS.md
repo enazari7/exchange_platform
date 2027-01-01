@@ -1,6 +1,6 @@
 # Decision register
 
-Only the Product Owner can move an item to "Confirmed". Last updated 2027-01-01, after the final product refinements.
+Only the Product Owner can move an item to "Confirmed". Last updated 2027-01-01, after the final product refinements and the decisions on the operational result.
 
 | Kind | Where |
 |---|---|
@@ -30,13 +30,17 @@ Only the Product Owner can move an item to "Confirmed". Last updated 2027-01-01,
 - **Final refinements of 2027-01-01:**
   - **Video verification** in the browser with a random text, in the first release, without paid face recognition. [KYC](KYC.md#10-video-verification-in-the-browser)
   - **Roles** built by owners from permissions, with personal limits. Price levels stay apart. [PERMISSIONS](PERMISSIONS.md)
-  - **Customer notifications** set by staff for each event and channel. Manual email confirmation with evidence. [NOTIFICATIONS](NOTIFICATIONS.md)
+  - **Customer notifications** set by staff for each event and channel. Staff can help with registration. Only real proof verifies a mailbox. [NOTIFICATIONS](NOTIFICATIONS.md)
   - **Several payment instructions** for one request, to authorised accounts only, never to avoid a limit. [WORKFLOWS](WORKFLOWS.md#payment-instructions)
   - **Rate sources by API or public web page** are approved as methods. Permission of each operator stays a gate. [RATE-SOURCES](RATE-SOURCES.md#permission-for-web-pages)
   - **No offer on an expired price, but the office stays open:** manual quotes, requests created by staff, Automation Center. Only the customer accepts. [OPERATIONS](OPERATIONS.md)
   - **Commission** can be waived or reduced in one case, by permission. [COMMISSIONS](COMMISSIONS.md#one-case-only)
   - **Telegram posts** at fixed times or repeating in a window. [RATES](RATES-AND-TELEGRAM.md#post-schedules)
   - **Operational profit** compares a sale with the purchase that replaces it. Open amounts are carried on, never counted. [TREASURY](TREASURY-AND-PNL.md)
+- **Operational result, decided on 2027-01-01:**
+  - **Matching starts at zero.** Existing money and stock are recorded and reconciled, but never become an invented purchase. [Rule](TREASURY-AND-PNL.md#opening-balances-and-matching)
+  - **No configurable matching order.** Fixed by time, nobody chooses pairs, and open amounts carry over days and months.
+  - **D-27, approved:** results in toman, stored in rial. Each daily report also shows TRY and USD at our buying rate of that day, saved at closing. A missing rate never blocks the toman report. [Rule](TREASURY-AND-PNL.md#the-same-result-in-try-and-usd)
 - **D-3:** the Iranian IP service stays outside v1 (gate GX).
 
 ### Delivery
@@ -63,7 +67,7 @@ Ours, not the owner's. They become part of the baseline with D-16.
 | T-2 | `@nestjs/authorization` with our own tables | CASL, Casbin, Cerbos | Official, closed by default, we need no rules by record field | Released in December 2026. [Fallback ready](PERMISSIONS.md#7-tools-compared) |
 | T-3 | Keep shadcn-admin-kit | Another kit | No serious problem found. It has access checks | Young. Persian layout is tested in PR 2 |
 | T-4 | Browser functions for recording, no library. FFmpeg in a closed container | RecordRTC, Uppy, fluent-ffmpeg | [Old or not needed](KYC.md#recording) | Must be tested on real phones |
-| T-5 | First in, first out by time, with base value for other pairs | Average price, free choice | [Explainable, cannot be steered](TREASURY-AND-PNL.md#why-first-in-first-out) | Accountant may want another method for the accounts |
+| T-5 | First in, first out by time as a fixed technical default, with base value for other pairs | Average price, free choice | [Explainable, cannot be steered](TREASURY-AND-PNL.md#why-first-in-first-out) | Accountant may want another method for the accounts |
 | T-6 | One "enquiry" for manual quotes and staff-created requests | Two separate features | One queue, same protections, less code | |
 | T-7 | One deadline, price and commission per request, also with several payments | Separate price for each part | No double credit or commission | One late part makes the whole late. Keeping the old price stays possible |
 | T-8 | Staff choose from finished source readers. No typed addresses or patterns | Free page patterns | Wrong numbers and attacks | A changed page needs a developer, meanwhile fallback or manual |
@@ -82,11 +86,10 @@ Ours, not the owner's. They become part of the baseline with D-16.
 | ID | Question | Needed for | Recommendation |
 |---|---|---|---|
 | D-17 | May we use Iranian rate sources and identity providers, and offer rial or toman wallets? | Any live connection to them, and IRR in public | Written opinion from sanctions counsel first. Build and test with synthetic data meanwhile. [Evidence](RATE-SOURCES.md) |
-| D-24 | **The model is confirmed.** Open: does the accountant accept it for the accounts, and the [seven points](TREASURY-AND-PNL.md#9-questions-for-the-accountant-d-24)? | Calling anything "accounting profit" | Build the operational result with the defaults. Ask the accountant before the pilot |
-| D-27 | In which currency is the operational result measured? | Results, PR 13b. Trades carry a base value from PR 7 | **Toman,** as in your examples. A later change starts a new policy, old results stay |
+| D-24 | How are the **formal accounts** kept? [Seven points](TREASURY-AND-PNL.md#9-questions-for-the-accountant-d-24) for the accountant | Real operation, and calling anything "accounting profit". **Not** needed to build the operational result | Ask the accountant before the pilot |
 | D-28 | May customers pay or receive **cash** in the office? | Cash in customer requests | **No** in v1. Cashbox only for the company itself. Yes would need other rules for proof, limits and licence |
 | D-26 | What is each commission threshold measured on? | Real commission values | The currency the customer buys, gives, deposits or withdraws. [Table](COMMISSIONS.md#3-what-is-measured-by-service). Used as the default until you say otherwise. [Why it matters](COMMISSIONS.md#both-sides-have-a-rule) |
-| D-25 | Which Claude plan is used, and what is the spending limit? | Measuring against the token budget | Tell us the plan and the usage page before and after PR 1. [Details](TOKEN-BUDGET.md#6-subscription-or-api) |
+| D-25 | Which Claude plan is used? | Measuring against the token budget | **No API spending, paid service or plan upgrade is authorised.** Tell us the plan and the usage page before and after PR 1. [Details](TOKEN-BUDGET.md#6-subscription-or-api) |
 
 ## 5. Needed before real customers or money
 
@@ -110,4 +113,5 @@ Ours, not the owner's. They become part of the baseline with D-16.
 - Making the repository private now. See D-20.
 - "No automatic reading of web pages" and "quotes refused, try again later" (until 2027-01-01). Replaced: page readers are allowed where the operator agrees, and customers can ask for a manual price.
 - Fixed staff groups until PR 14, one company account per request, "no formula is assumed". Replaced by the final refinements.
+- Opening stock as a first purchase with a cost price, and staff marking an email as verified after an identity check. Replaced on 2027-01-01.
 - Earlier removals stand: Redis, BullMQ, WebSocket, a CMS, custody and chain vendors, paid KYC and rate defaults, managed hosting, and the $40,000 to $125,000 audit estimate.

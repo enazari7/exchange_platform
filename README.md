@@ -8,7 +8,8 @@ An online currency exchange office in English, Persian and Turkish. Customers bu
 
 | To | Read |
 |---|---|
-| See what changed last and the open questions | [Final refinements](docs/reviews/PHASE-0-FINAL-REFINEMENTS.md) |
+| See what changed last | [Answer to the final FIRST review](docs/reviews/PHASE-0-FIRST-DELTA-RESPONSE.md) |
+| See the product refinements and open questions | [Final refinements](docs/reviews/PHASE-0-FINAL-REFINEMENTS.md) |
 | Get the earlier answers in two pages | [Revision report](docs/reviews/PHASE-0-REVISION-3.md) |
 | Make the open decisions | [Decision register](docs/DECISIONS.md) |
 | See the schedule, ten-day plan, costs and risks | [Delivery plan](docs/DELIVERY-PLAN.md) |

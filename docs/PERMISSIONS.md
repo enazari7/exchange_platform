@@ -27,15 +27,15 @@ A fixed list in the code. A new permission comes with the feature it protects. M
 
 | Group | Permissions |
 |---|---|
-| Customers | See. Edit. Block. Change price level. **Confirm an email by hand** |
+| Customers | See. Edit. Block. Change price level. **Help to register. Record a received message as proof of a mailbox** |
 | KYC | See cases. See documents and videos. Decide. Change KYC rules |
 | Requests | See. **Create for a customer**. Review. **Assign payment instructions**. Settle. Keep an old price after late payment. Close unpaid. Refund |
 | Payouts | Approve withdrawals. Send. Resolve an uncertain payout. Deliver crypto |
 | Prices | See costs and margins. **Make a manual quote**. Publish prices. **Configure rate sources**. Change validity and exposure rules |
 | Commission | Edit rules. **Waive or reduce in one case** |
 | Company accounts | See. Edit |
-| Treasury | See. Manage suppliers. **Record purchases and outside trades**. Move own money. Enter costs. Reconcile. Correct the ledger |
-| Reports | Operations. **Profit**. Close a day |
+| Treasury | See. Manage suppliers. **Record supplier deals and outside trades**. Move own money. Enter costs. Reconcile. Correct the ledger |
+| Reports | Operations. **Profit**. Close a day. **Enter a missing rate for a report** |
 | Exports | Without customer data. With customer data |
 | Notifications | Edit events and templates. See delivery history. Send again |
 | Telegram | Edit channels and schedules. Publish now |

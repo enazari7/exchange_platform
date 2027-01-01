@@ -7,18 +7,19 @@ This describes the model. It is not a migration.
 | Area | Tables | PR |
 |---|---|---|
 | People | `customers`, `staff`, `sessions`, `roles`, `role_permissions`, `staff_roles` | 2 |
-| Limits, manual email checks | `staff_limits`, `limit_usage`, `email_confirmations` (method, evidence, person, reason) | 3b |
+| Limits, assisted registration | `staff_limits`, `limit_usage`, `assisted_registrations`, `mailbox_checks` (address, method, evidence, person, reason) | 3b |
 | Settings | `config_revisions` (kind, key, version, state, content, author, approver, reason, times) | 3 |
 | Audit and jobs | `audit_log`, `outbox`, `idempotency_keys`, pg-boss tables | 1, 3 |
-| Company accounts | `company_accounts` (bank, cashbox, coin stock), `company_account_usage` | 3 |
+| Company accounts | `company_accounts` (bank, cashbox, coin stock) | 3 |
+| Room on accounts | `account_usage` (account, period, received, reserved), `account_reservations` (instruction, amount, state: open, may still arrive, ended, with reason) | 7 |
 | Publications | `config_publications`: one rising number for each publication, and the revisions in it | 3 |
 | Ledger | Section 2 | 4 |
 | Rates and prices | `rate_observations`, `rate_snapshots`, `source_health`, `price_levels`, `customer_price_level` (with history) | 5 |
 | KYC | `kyc_cases`, `kyc_documents`, `kyc_decisions`, `document_views` | 6 |
 | Video | `video_challenges`, `kyc_videos` | 6b |
 | Customer accounts | `customer_bank_accounts`, `bank_account_checks` | 6 |
-| Requests | `quotes`, `requests`, `request_terms`, `request_claims`, `commission_calculations`, `request_events`, `approvals`, `payment_instructions` (version, state), `receipts`, `settlements`, `internal_notes` | 7 |
-| Trades | `trade_lots`: one row for each settlement, conversion, delivery, supplier trade, opening stock | 7 |
+| Requests | `quotes`, `requests`, `request_terms`, `request_claims`, `commission_calculations`, `request_events`, `approvals`, `payment_instructions` (version, state, first opened), `receipts`, `settlements`, `internal_notes` | 7 |
+| Trades | `trades`, `trade_legs`: [one trade, one or two legs](TREASURY-AND-PNL.md#one-trade-one-or-two-legs) | 7 |
 | Enquiries | `enquiries` (origin, conversation reference, creator, state), manual quotes are rows in `quotes` | 7b |
 | Exposure | `exposure_counters`, `exposure_holds` | 7 |
 | Incoming money | `bank_transactions`, `payment_allocations` | 7 |
@@ -28,11 +29,12 @@ This describes the model. It is not a migration.
 | Email and notices | `email_deliveries` (template, state, attempts, reason, no content) | 2, 8 |
 | Jobs | `automation_state` (last success, next run, failure, paused until) | 9 |
 | Telegram | `notification_destinations`, `notification_deliveries`, `channel_posts` | 8, 12 |
-| Treasury | `suppliers`, `treasury_trades`, `treasury_settlements`, `own_transfers`, `expenses`, `bank_balances`, `reconciliation_items` | 10b |
-| Results | `lot_matches`, `report_runs` (policy version, cut-off, totals) | 13b |
+| Treasury | `suppliers`, `supplier_deals`, `supplier_movements`, `supplier_completions`, `own_transfers`, `expenses`, `bank_balances`, `reconciliation_items` | 10b |
+| Results | `lot_matches`, `report_runs` (rule version, cut-off, totals), `report_equivalents` (currency, rate, snapshot, source, time, rule version, person, version) | 13b |
+| Closing rates | `closing_rates`, saved once per day and currency | 7 |
 | Compliance | `screening_results`, `monitoring_alerts` | 16 |
 
-Currencies, pairs, sources, price rules, commission rules, validity rules, exposure and payout limits, market calendars, refresh schedules, approval rules, support links, limits, templates, notification events, post schedules, matching policy, KYC and video rules, account field lists, FAQ and banners are kinds of `config_revisions`. There is no separate settings table to keep in step.
+Currencies, pairs, sources, price rules, commission rules, validity rules, exposure and payout limits, market calendars, refresh schedules, approval rules, support links, limits, templates, notification events, post schedules, closing time and time zone, KYC and video rules, account field lists, FAQ and banners are kinds of `config_revisions`. There is no separate settings table to keep in step.
 
 **Terms are versioned.** Each accepted or proposed version is one unchangeable row in `request_terms`, with its state and the customer's [acceptance evidence](WORKFLOWS.md#terms-and-proposals). Version 1 is what the customer first accepted.
 
@@ -73,8 +75,13 @@ There are **no** tables for crypto balances, deposit addresses or keys.
 | A video challenge works once | Unique row, used under lock, bound to case and session |
 | The last owner stays | Lock on the owner list, count checked in the same transaction |
 | Personal limits hold | `limit_usage` locked and raised in the same transaction |
-| A trade is matched once | Matched amounts never above the lot, under a lock for each currency. One trade row per journal |
-| Published results never change | No update right on `report_runs` and the matches in it |
+| A trade exists once | Unique source record and unique journal on `trades`. Legs unique on trade and number, and on trade and currency. One reversal per trade |
+| Both legs or none | Checked at commit: one leg with the rial amount of the journal, or two opposite legs with equal base value |
+| A leg is matched once | Matched amounts never above the leg, under a lock for each currency |
+| A supplier deal never completes too much | Completed part calculated from paid and delivered totals under the deal lock. Unique deal and completion number. Never above the agreed amount |
+| An account never promises more room than it has | `account_usage` locked in ID order, checked and raised with the reservations in one transaction. One reservation per instruction. It ends once |
+| A mailbox is verified only with evidence | `verified` needs a row in `mailbox_checks` with an allowed method. Assisted registration writes none |
+| Published results never change | No update right on `report_runs`, its matches, closing rates and equivalents. A rate by hand is a new row |
 | A receipt is not used twice | Unique file checksum, warning to staff |
 | One person sends a payout | One open row in `payout_attempts` per payout, taken under a row lock. It has no expiry |
 | Two people do not work on one request | One active claim per request, with expiry. A claim never replaces the other rules |

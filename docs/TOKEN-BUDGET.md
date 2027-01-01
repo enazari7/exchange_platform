@@ -146,9 +146,9 @@ Sources: [plans](https://claude.com/pricing), [limits](https://support.claude.co
 
 **What we need from you (D-25):** the plan name, and the weekly bar from `/usage` before and after PR 1. From that we can calculate how many pull requests fit in a week.
 
-**Where limits will hurt:** Days 3 to 8, when several critical parts and their fixes overlap. Limits are shared with normal chats on claude.ai. If a limit is reached, work waits for the reset, or continues at API prices if you allow it.
+**Where limits will hurt:** Days 3 to 8, when several critical parts and their fixes overlap. Limits are shared with normal chats on claude.ai. If a limit is reached, work waits for the reset, and does not continue at API prices.
 
-**Suggested spending limit:** stop and ask at **$220** of API-equivalent before PR 5 is merged (expected: about $162 for PR 1 to 5), or **$800** for the whole project.
+**No spending is authorised.** No API budget, paid service or plan upgrade has been approved. The amounts on this page are estimates for comparison. If work cannot continue inside the existing plan, we stop and ask.
 
 ## 7. Using less
 

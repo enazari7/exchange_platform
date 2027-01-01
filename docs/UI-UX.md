@@ -75,8 +75,9 @@ IBM Plex Sans for Latin, Vazirmatn for Persian, both open licences and self-host
 - **Rate editor:** settings on one side, each calculation step on the other. History below.
 - **Payout and crypto delivery:** progress with names, locked address, one input, two buttons: "Record as sent" and "I am not sure it was sent".
 - **Reports:** period, filters, one table per currency.
-- **Result:** matched result, commission and costs lead to one net number. Open positions and estimates stand apart, in another panel with the word "estimate".
-- **Payment instructions, staff:** one line per account, the sum and what is still missing always visible. "Send" works only when it adds up.
+- **Result:** matched result, commission and costs lead to one net number. Open positions and estimates stand apart, in another panel with the word "estimate". TRY and USD follow with their rate and time. A missing rate reads "not available", never zero.
+- **Supplier deals:** "agreed", "partly settled" and "completed" look different. Only completed amounts show a result.
+- **Payment instructions, staff:** one line per account, the sum and what is still missing always visible. "Send" works only when it adds up. Each account shows received, reserved and room.
 - **Split payment, customer:** total on top, then one card per transfer with its own number, copy buttons, receipt and status. "1 of 2 received".
 - **Role editor:** permissions in groups with plain sentences, a summary in words, and who is affected.
 - **Automation Center:** problems first. Each line says what happened and has one clear button.

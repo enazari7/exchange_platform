@@ -73,23 +73,72 @@ A request is paid to one or several of our accounts. Example: 20,800 TRY at 5,62
 |---|---|
 | Sum | Open and received instructions together always equal the total. The server refuses anything else |
 | Number | One is normal. The most allowed is a setting, example 4 |
-| Account | Active, verified, same currency, room in its daily and monthly limit. That room is reserved when the instruction is sent, and released when it is withdrawn |
+| Account | Active, verified, same currency, [room](#room-on-a-receiving-account) in its daily and monthly limit |
 | Shown to the customer | Only fields that are filled in, valid and marked for customers: holder, bank, country, currency, account number, card number, IBAN or Sheba, text in the customer's language. Nothing empty, no internal note |
 | Receipts | Each instruction has its own. A receipt for A never marks B as paid |
 | Status | Draft, sent, receipt uploaded, partly received, received, withdrawn, replaced. **It follows the recorded bank transactions.** Nobody sets "received" by hand |
 
-**A sent instruction is never edited.** To change it, staff withdraw it and send a new version. This is possible only while nothing arrived and the customer has not stated "paid". The customer gets a notice that cannot be switched off, and the old details are crossed out. Money that still arrives on the old account is recorded and can be allocated.
+**A sent instruction is never edited.** To change it, staff withdraw it and send a new version. This is possible only while nothing arrived and the customer has not stated "paid". The customer gets a notice that cannot be switched off, and the old details are crossed out. Money that still arrives on the old account is recorded and can be allocated, see [below](#money-on-an-old-or-another-account).
 
 | Case | What happens |
 |---|---|
 | A paid, B not | 60,000,000 held. Waits until the deadline. Then the usual [choices](#amount-differs-or-rates-stop): wait, new terms for what arrived, refund |
 | A has too little | A stays open with the rest |
 | A has 61,000,000 | 60,000,000 for A. The other 1,000,000 is not allocated. With the customer's consent it is allocated to B, where 56,000,000 remain to be paid. Or it goes to the wallet, or back |
-| Amount of B sent to account A | Recorded on A where it arrived. Staff confirm that it was meant for B. No second credit |
+| Amount of B sent to account A, or to another of our accounts | [Counted where it arrived](#money-on-an-old-or-another-account), allocated to B by staff. No second credit |
 | One of them late | The **last** transfer that completes the amount decides. [Late payment](#late-payment) for the whole request |
 | One taken back by the bank before settlement | That instruction is open again. Nothing was credited |
 | One taken back after settlement | [Partial recall](LEDGER.md#f-partial-recall-10000-of-43770-try) with its amount |
 | Refund | Each transfer goes back to the account it came from, as its own refund |
+
+#### Room on a receiving account
+
+**Room = limit − really received − reserved.** It is checked for the day and for the month.
+
+| Event | Reserved | Really received |
+|---|---|---|
+| Instruction sent | + its amount. Refused if there is no room | |
+| Money recorded | − the part allocated to this instruction | + **everything that arrived**, on the account and the day where the bank booked it |
+| Part of it arrives | The rest stays reserved | + the part |
+| Withdrawn or replaced, or request cancelled or rejected, customer **never opened** the details | Released at once | |
+| The same, but the customer **opened** the details | **Stays, as "may still arrive"** | |
+| Deadline passed | Stays | |
+| Transit period over **and** a person checked the bank up to that day | Released | |
+| Refund later | | Unchanged. The account did receive it |
+
+- **Opening the details is recorded.** They are shown only on the site, never by email. Opening and withdrawing lock the same row, so one of them is first.
+- "May still arrive" ends like an unpaid request: [transit period](#six-different-times) from the payment deadline, then the bank check. Staff cannot end it earlier.
+- A reservation counts against **every** day until it ends, because we do not know on which day the money comes.
+- **Two instructions at the same moment:** the account rows are locked in fixed order, then checked, then raised. The last room goes to one of them. A request with several instructions gets all its reservations or none.
+- **Real money is always recorded, also above the limit.** Then the account has no room, and finance gets an alert.
+- A replacement needs its own room while the old one may still arrive. If there is none, staff choose another account.
+- An account that is paused or gets a lower limit keeps its reservations. It gets no new ones.
+
+Example, account 1 with 150,000,000 a day, 65,000,000 already received:
+
+| Step | Reserved | Received | Room |
+|---|---|---|---|
+| Before | 0 | 65,000,000 | 85,000,000 |
+| A sent, 60,000,000 | 60,000,000 | 65,000,000 | 25,000,000 |
+| A replaced by A2 on account 2. The customer had opened A | 60,000,000 | 65,000,000 | 25,000,000 |
+| *Either:* the money still arrives on account 1 | 0 | 125,000,000 | 25,000,000 |
+| *Or:* transit over, bank checked, nothing came | 0 | 65,000,000 | 85,000,000 |
+
+#### Money on an old or another account
+
+| Case | What happens |
+|---|---|
+| Full amount on old instruction A, A2 still open | In one transaction A counts again and A2 is withdrawn. The customer is told at once not to pay A2. The reservation of A2 follows the table above |
+| Part of it on A, for example 40,000,000 | A counts with 40,000,000. A2 is replaced by A3 over 20,000,000 |
+| Customer paid A **and** A2 | The first completes the amount. The second is not allocated: wallet with consent, or refund |
+| On one of our accounts that was never named | Received counts there. Staff allocate it to B with a reason. The reservation of B falls by the same amount |
+| On an account that is not authorised to receive | Recorded, **held, not allocated.** Alert to owners and compliance |
+| After the request was cancelled | The request stays closed. The money is unmatched: refund, or a new request |
+| After it was completed | Unmatched. No second credit, no second commission |
+
+**Request and customer limits are raised once, at acceptance, with the total of the request.** Sending, replacing or withdrawing an instruction never changes them. One settlement row per request makes one credit and one commission certain.
+
+**Every day the system compares:** received on each account = its recorded bank transactions. Reserved = its open and "may still arrive" instructions. Valid instructions of a request = its total. Customer and exposure counters = open requests. A difference opens a case and blocks new instructions on that account.
 
 **Limits look at the whole.** Customer limits, staff limits, exposure limits, monitoring and reporting thresholds always use the total of the request, and open requests of one customer together. **Splitting is for our own logistics,** for example because we need money in two banks. It must never serve to stay below a limit of a bank, a law or our own rules. Staff choose a reason from a list. If each part is below a reporting threshold and the total is above it, the request goes to compliance before any details are sent.
 
@@ -301,7 +350,7 @@ There are no customer crypto balances, deposit addresses or keys in the platform
 |---|---|
 | Review, send payment details, settle a payment, approve a conversion | 1 person with the permission, within the [personal limit](PERMISSIONS.md#4-limits) |
 | Manual quote, request for a customer, waiving a commission | 1 person with that permission and limit, reason. The customer accepts |
-| Confirming an email by hand | 1 person with that permission, evidence, fresh sign-in. Owners are alerted |
+| Helping a customer register without email | 1 person with that permission, evidence, fresh sign-in. Owners are alerted. [It does not verify the mailbox](NOTIFICATIONS.md#5-when-the-email-does-not-arrive) |
 | Purchase from a supplier, own transfer, cost | 1 person with that permission and limit, evidence. Fresh sign-in |
 | Withdrawal, crypto delivery, uncertain payout | 1 person, fresh sign-in, claim before sending |
 | Prices, commissions, sources, other business settings | 1 person, preview. Fresh sign-in to publish |
@@ -353,7 +402,7 @@ An accepted price is a promise that costs us money if the market moves. Without 
 - Amounts are turned into the reporting currency with the price at acceptance. The same figure is released later, so counters always return to zero.
 - **A bank-paid service cannot be switched on** until the limits for open requests per customer and for the company total have values.
 
-**What we can deliver** in a currency = our bank balance or coin stock, minus customer wallets, minus refunds and unallocated money, minus what is already promised, minus a safety reserve. Coin stock is a figure staff enter, with a maximum age. The administrator chooses for each currency what happens when it is not enough: refuse, or accept and alert. Ready value: refuse. If the figure is missing or too old, it counts as zero.
+**What we can deliver** in a currency = our bank balance or coin stock, minus customer wallets, minus refunds and unallocated money, minus what is already promised, minus a safety reserve. Coin stock is a figure staff enter, with a maximum age. The administrator chooses for each currency what happens when it is not enough: refuse, or accept and alert. Ready value: refuse. If the figure is missing or too old, it counts as zero. Purchases agreed with a supplier do not count until they are delivered.
 
 ### At acceptance
 

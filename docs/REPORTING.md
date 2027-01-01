@@ -7,7 +7,7 @@ The report list is **confirmed**.
 - Reports read the ledger and the saved request data. Nobody types totals.
 - Amounts in different currencies are never added together, unless the report says which rate was used and when.
 - The same filters give the same numbers on screen and in the export.
-- "Day" follows a time zone set by the administrator.
+- "Day" follows a time zone set by the administrator. The operational result has its own [closing time](TREASURY-AND-PNL.md#8-reports-that-do-not-change-afterwards).
 
 ## 2. Reports
 
@@ -40,7 +40,7 @@ Exports with customer data need a separate permission and are recorded.
 
 ## 4. Profit and loss
 
-The owner has confirmed the operational model: a sale is compared with the purchase that replaces it, what is still open is carried on, and estimates are never called profit. Everything about it, with worked examples and tests: [TREASURY-AND-PNL.md](TREASURY-AND-PNL.md). The accountant still has to confirm [seven points](TREASURY-AND-PNL.md#9-questions-for-the-accountant-d-24) (D-24). Until then the screens say "operational result, not the accounts".
+The owner has confirmed the operational model: a sale is compared with the purchase that replaces it, what is still open is carried on, and estimates are never called profit. Everything about it, with worked examples and tests: [TREASURY-AND-PNL.md](TREASURY-AND-PNL.md). Results are in **toman**, with [TRY and USD](TREASURY-AND-PNL.md#the-same-result-in-try-and-usd) beside them at our own buying rate of the day (D-27). The formal accounts are a separate matter with [seven points](TREASURY-AND-PNL.md#9-questions-for-the-accountant-d-24) for the accountant (D-24). The screens say "operational result, not the accounts".
 
 What we save from the first request, because it cannot be rebuilt later:
 
@@ -50,9 +50,10 @@ What we save from the first request, because it cannot be rebuilt later:
 | Price level, rule version, adjustments | Request |
 | [Commission record](COMMISSIONS.md#7-charged-once), also when it is zero | Request |
 | Every version of the terms, and which one was final | Request |
-| Trade with side, amount, exact price and base value | Trade lot |
+| Trade with its legs: side, amount, exact price and base value | Trade |
+| Our buying rates for TRY and USD at closing time | Each day, from PR 7 |
 | Reference price at the moment of settlement | Settlement |
-| What the company paid for the currency or coin | Supplier trade |
+| What the company paid for the currency or coin | Supplier deal |
 | Bank and network costs | Expense, linked to the deal when known |
 
 **Exchange margin** stays a plain number: the customer price minus the reference price, times the amount. It is a source figure, not the operational result.

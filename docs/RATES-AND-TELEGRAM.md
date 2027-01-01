@@ -232,7 +232,7 @@ Alerts go to a private staff group from PR 8. Each later module adds its own.
 | Customers | New registration, identity check or video waiting, bank account waiting, **price asked for** |
 | Requests | New purchase, deposit, conversion, withdrawal or crypto purchase. Receipt uploaded. Waiting too long. Uncertain |
 | Settlement | Payment waiting too long. Deadline near without payment details. Late payment found. Bank reference used before. Second approval waiting, if switched on |
-| Sensitive actions | Company account, role, personal limit, manual email confirmation, opening balance, approval rule or ledger correction changed: to all owners |
+| Sensitive actions | Company account, role, personal limit, assisted registration, mailbox check by staff, opening balance, approval rule or ledger correction changed: to all owners |
 | Rates | Source failed, price stale, sources disagree, change held, fallback used |
 | Money checks | Ledger check failed, bank difference found |
 | System | Started, failed, recovered, job failed, channel post unconfirmed, email limit nearly used |

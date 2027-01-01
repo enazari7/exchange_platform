@@ -13,7 +13,7 @@ Format, lint, types, unit and integration tests against real PostgreSQL, build, 
 | 2 Email | [Section 5](#5-email-and-sessions). An unverified account can do nothing, also through the API. Links work once, expire, and fail for another account. Known and unknown addresses get the same answer in the same time. Limits hold. Email change needs the new address. Mail server down or limit reached. Three languages. Nothing is sent outside in CI |
 | 2 Sign-in | Every role is denied what it should not do. Every route and command without a declared permission is closed, checked by a list of all routes. Another customer's data returns "not found". Staff and customer sessions do not cross. Forged requests fail |
 | 3 Settings | Sensitive settings refuse without a fresh sign-in. With second approval on, the same person is refused. A published version cannot change. Restore creates a draft. Two editors do not overwrite each other. Two publications at once: one waits, checks again, and is refused if its preview is out of date. A quote during publishing uses one publication number only. Unsafe values are refused in the form, the API and import. Account limits are respected |
-| 3b Roles | [Section 5a](#5a-roles-and-manual-email-confirmation) |
+| 3b Roles | [Section 5a](#5a-roles-and-assisted-registration) |
 | 4 Ledger | Section 3 |
 | 5 Prices | The worked example matches exactly. Thousands of random rules: buy below sell in each level, lowest sell above highest buy, no gain by going round currencies even with zero commission, rounding never against us. Rule order. Preview equals result. A customer price never appears in a public or cached answer. Stale, failed, conflicting, jumping and malformed sources. No automatic move to another market. **Changed page or API format, swapped buy and sell, toman instead of rial: refused, never published.** Switch to fallback and manual rate without a release. A source without permission record cannot be switched on. Publishing after confirmation only. The page reader stops at a refusal, login or captcha |
 | 5 Commission | Both sides have a rule: only the measured side counts, in every cell. A pair rule measures its own side. An any-currency rule with a threshold is refused. 999.99, 1,000.00 and 1,000.01, and the same for TRY, EUR and a currency without decimals. All nine places in the order. Overlapping rules refused. No rule means zero. Minimum, maximum, rounding. Preview equals result. A later rule change leaves old requests alone |
@@ -28,11 +28,11 @@ Format, lint, types, unit and integration tests against real PostgreSQL, build, 
 | 9 Automation Center | Each failure in the [table](OPERATIONS.md#common-failures-without-a-developer) is caused on purpose and solved on the page, **by a non-technical person, without help**. "Run now" twice gives one run. Settlements and payouts cannot be repeated from here. Checks that protect money cannot be paused |
 | 9 Operation | Fresh start from the guide. Restore from backup. Production refuses sandbox mode |
 | 10 Conversion, withdrawal | Two requests for the same money: one wins. Both sides or nothing. Cancel at every step. Uncertain never releases money. [Sections 4b and 4c](#4b-payouts-and-refunds) |
-| 10b Treasury | Opening balance twice: refused. Own transfer is never a trade. Supplier trade settled in parts. Inactive supplier refused. Every entry of [TREASURY-AND-PNL.md](TREASURY-AND-PNL.md#6-ledger-entries) |
+| 10b Treasury | Opening balance twice: refused. Own transfer is never a trade. Opening balance makes no trade. Supplier deals in every [state](TREASURY-AND-PNL.md#supplier-deals): agreed, in parts, completed, cancelled, failed, each step twice and at the same moment. Inactive supplier or limit reached: refused. Every entry of [TREASURY-AND-PNL.md](TREASURY-AND-PNL.md#6-ledger-entries) |
 | 11 Crypto | Two people claim at once. A sending claim never expires. Crash after claim. Same transaction twice. Changed address. Both ways to pay |
 | 12 Channel | A timeout, crash or second worker never causes a second post. Both clock changes. A private level cannot reach a public channel without approval. **Repeating window:** 09:00 to 21:00 every 15 minutes gives exactly 49 slots, in summer and winter, and on both days of the clock change. Two schedules at one minute give one post. "Only when changed" after a confirmed, a skipped and an uncertain post. No valid price all day: one alert, no post |
 | 13 Reports | Every total equals the ledger. Screen equals export. Day limits in the chosen time zone. Hidden formulas are made harmless. Planted differences are found |
-| 13b Results | All [acceptance tests](TREASURY-AND-PNL.md#10-acceptance-tests), starting with 35,000,000, 42,500,000 and 27,500,000 |
+| 13b Results | All [acceptance tests](TREASURY-AND-PNL.md#10-acceptance-tests), starting with 35,000,000, 42,500,000 and 27,500,000. Legs, equivalents, missing rates |
 
 ## 3. Ledger
 
@@ -57,6 +57,15 @@ These tests are the condition for keeping our own ledger.
 | **Two payment instructions, 60,000,000 and 57,000,000 toman** | One credit of 20,800 TRY, one commission calculation, when both are held. Exact [entries](LEDGER.md#one-request-two-company-accounts) |
 | Instructions that add up to more or less than the total, one rial too much | Refused |
 | B paid to account A. A paid twice. Receipt of A used for B | Linked by staff. Second stays not allocated. B stays open |
+| **Room on accounts:** the [example](WORKFLOWS.md#room-on-a-receiving-account) with 150,000,000 | Exactly these numbers after each step |
+| Two requests want the last room at the same moment. One request with two instructions, room for only one | One gets it. None is sent |
+| Replaced, withdrawn, cancelled: details never opened, opened, opened at the same moment | Released, kept, one clear order and no gap |
+| Staff try to release a reservation before the transit period ends | Refused |
+| Money on a replaced instruction: all, part, and on both | [Table](WORKFLOWS.md#money-on-an-old-or-another-account). One credit, one commission |
+| Money on an account never named, on one not authorised, after cancel, after completion | Allocated by staff, held, unmatched, unmatched |
+| Real money above the account limit, booked on another day than sent | Recorded, alert, counted on the booked day |
+| Ten replacements of one instruction | Customer and exposure counters unchanged |
+| Random order of send, open, replace, pay, cancel, settle | The daily comparison finds no difference |
 | One instruction withdrawn while its money arrives, at the same moment | Recorded and allocated once. Customer was told |
 | A in time, B late. A recalled before and after settlement | Late payment for all. Open again. Partial recall |
 | Both transfers recorded by two people at the same moment | One settlement |
@@ -138,7 +147,7 @@ PR 2, with a local mail catcher and a fake SMTP server. Nothing is sent outside.
 | Password reset, second factor changed | All other sessions end |
 | Staff permission removed or person blocked | Refused at the next request, also with an open page |
 
-### 5a. Roles and manual email confirmation
+### 5a. Roles and assisted registration
 
 PR 3b. Each line is tried on the screen **and** directly through the API.
 
@@ -152,8 +161,13 @@ PR 3b. Each line is tried on the screen **and** directly through the API.
 | Suspended person with an open page and a valid cookie | Refused |
 | Customer price level changed to Partner | No right changes |
 | Daily limit, two approvals at the same moment | One is refused |
-| Confirm an email: no evidence, old code, code of another browser, own account, address in use | Refused |
-| After a manual confirmation | Staff saw no link and no password. Recovery by email is off until a link worked once |
+| Assisted registration: no evidence, old code, code of another browser, code twice, own account | Refused |
+| Identity document as proof of a mailbox | Account opens, mailbox stays unverified |
+| Received message: sender check failed, wrong code, another address | Mailbox stays unverified |
+| Recovery by email for an unverified mailbox, or switching off its second factor | Refused |
+| Real owner registers with an address that an assisted account only noted | Works |
+| After "verified by received message" | Recovery by email is off until a link we sent worked once |
+| The five points of the [Keycloak proof](NOTIFICATIONS.md#first-a-proof-then-the-feature) | All pass, or the feature is not built |
 
 ## 6. Interface
 

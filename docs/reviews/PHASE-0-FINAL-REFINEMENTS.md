@@ -44,7 +44,7 @@ Our own recommendations are kept apart from your decisions: [T-1 to T-10](../DEC
 | Random video challenge | As asked, with a staff checklist and low limits | It stops old recordings. **It is not certified liveness detection** and a good live deepfake can pass |
 | No dependence on a developer | For all daily failures, with one exception: **a changed page or API needs a new reader** | Free address and pattern fields can silently deliver a wrong price. Meanwhile: fallback or manual rate, without a release |
 | Reading public web pages | Built against sample pages, switched off | None of the three operators has given written permission. tgju.org demands an agreement |
-| Manual email confirmation | Only with a code in the customer's own browser. Recovery by that mailbox stays off | Otherwise an employee could take over an account |
+| Help when the email does not arrive | Staff can help to open an account, but this never verifies the mailbox. Postponed if Keycloak cannot do it safely. [Changed later](PHASE-0-FIRST-DELTA-RESPONSE.md) | Otherwise an employee could take over an account |
 | Split payments | Every limit looks at the total. Parts below a reporting threshold go to compliance first | Your own rule, made technical |
 | Profit for each day | Only matched amounts count. A closed day never changes | The rest is an estimate. Accounting may differ |
 | Retry buttons | For messages and price reading, never for money | Uncertain money needs evidence |
@@ -72,17 +72,16 @@ Each of the 13 findings was read again against the new functions. No protection 
 
 ## 5. Questions for you
 
-One set. **Only the first two stop the start.**
+One set. **Only the first two stop the start.** D-27 was approved afterwards: toman, with TRY and USD.
 
 | ID | Question | Our suggestion | Needed |
 |---|---|---|---|
 | **D-16** | Do you approve this baseline with our recommendations T-1 to T-10? | Yes, after both reviews | **Before PR 1** |
 | **D-18** | Which server, and who passes work between the reviewers each day? | 4 cores, 8 GB, and one named person | **Before PR 1** |
-| D-25 | Which Claude plan, and may we work up to $220 before PR 5 is merged and $800 in total? | Yes, as points to stop and ask | Before PR 1 is useful |
-| D-27 | Is the operational result measured in toman? | Yes, as in your examples | Before PR 7 |
+| D-25 | Which Claude plan is used? **No spending is authorised** | | Before PR 1 is useful |
 | D-28 | May customers pay or receive cash? | No in v1 | Before PR 7 |
 | D-29 | Are all receiving accounts in the company's name? | Company name only | Before real money |
-| D-24 | Does your accountant accept the matching model? [Seven points](../TREASURY-AND-PNL.md#9-questions-for-the-accountant-d-24) | Ask now, build with defaults | Before the pilot |
+| D-24 | How are the formal accounts kept? [Seven points](../TREASURY-AND-PNL.md#9-questions-for-the-accountant-d-24) | Ask the accountant. Building does not wait | Before the pilot |
 
 Licence, sanctions, source permissions and the other launch conditions are in the [register](../DECISIONS.md#5-needed-before-real-customers-or-money) and the [gates](../COMPLIANCE.md#4-gates).
 

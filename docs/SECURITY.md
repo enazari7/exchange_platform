@@ -14,7 +14,7 @@ Controls match the value at risk. Money, sign-in, permissions and personal docum
 | Bank takes money back after it was spent | Debt account, automatic stop of outgoing money, write-off only by an owner. [Rules](LEDGER.md#5-restriction-recovery-and-write-off) | 7, 10 |
 | Employee gives themselves or a friend more rights | Nobody edits own rights, nobody gives more than they have, last owner protected, owners alerted. [Rules](PERMISSIONS.md#6-what-nobody-can-do) | 2, 3b |
 | Employee acts as a customer | No "sign in as". Offers can only be accepted in the customer's own session, with evidence | 7b |
-| Manual email check used to take over an account | Code tied to the customer's browser, evidence, staff never see a link, recovery by that mailbox stays off. [Rules](NOTIFICATIONS.md#5-confirming-an-email-by-hand) | 3b |
+| Help with registration used to take over an account | Identity never counts as proof of the mailbox. Code tied to the customer's browser, required second factor, staff never see a link, no recovery by email. Postponed if Keycloak cannot do it safely. [Rules](NOTIFICATIONS.md#5-when-the-email-does-not-arrive) | 3b |
 | Manual quote far from the market, for a friend | Distance and personal limit, reason, report per employee | 7b |
 | Receiving account of a stranger assigned | Only accounts confirmed by an owner. Sum and account are checked by the server | 3, 7 |
 | Payment split to avoid a limit | Every limit uses the total. Parts below a reporting threshold go to compliance | 7 |
@@ -94,7 +94,7 @@ AI review does not replace points 1 and 2.
 
 ## 8. Email, verification and recovery
 
-**Keycloak keeps the passwords, tokens and links. We write no token code.** An account can do nothing until its email is verified. The API checks this too.
+**Keycloak keeps the passwords, tokens and links. We write no token code.** An account can do nothing until its email is verified. The API checks this too. The only exception is an [assisted registration](NOTIFICATIONS.md#assisted-registration) with a required second factor.
 
 | Flow | How |
 |---|---|
@@ -103,7 +103,7 @@ AI review does not replace points 1 and 2.
 | Forgotten password | Keycloak's own flow. Same answer for known and unknown addresses |
 | New email address | Recent sign-in required, link to the **new** address, notice to the old one. The old address works until the link is used |
 | Notices | Password, second factor, email, bank account changed, account locked. [All events](NOTIFICATIONS.md#2-events-and-channels) |
-| Email does not arrive | [Confirmed by staff](NOTIFICATIONS.md#5-confirming-an-email-by-hand), only with evidence |
+| Email does not arrive | [Assisted registration](NOTIFICATIONS.md#5-when-the-email-does-not-arrive). The mailbox stays unverified |
 
 **Why not Keycloak's own registration page:** it tells a visitor that an email is already registered. Its plain verification link can also be opened again until it expires. The combined link above works once ([source, 26.8.4](https://github.com/keycloak/keycloak/blob/26.8.4/services/src/main/java/org/keycloak/authentication/actiontoken/execactions/ExecuteActionsActionTokenHandler.java)).
 

@@ -81,21 +81,21 @@ A "day" is a calendar day on which someone can pass work between the reviewers. 
 | 5 **critical** | **Rate source settings with fallback, test, health, publishing by itself or after confirmation**, manual rates, price levels, commission, price validity and exposure rules, market hours, preview, public and own rates | Frankfurter, decimal library | Price and commission engine, readers against samples | 3 | Preview equals result, also at the threshold. No leak of private prices. Changed format leads to fallback, not to a wrong price |
 | 6 **critical** | Manual KYC with documents front and back, screening result typed in by the reviewer, customer bank accounts, files | sharp, admin kit | Rules, review screens | 3 | No document opens outside its case |
 | 8 | **Customer notifications: events, channels, texts, history.** Telegram alerts, site notices, support button | grammY | Messages, delivery, editors | 3 | Every alert type arrives. No private data in it. Security notices cannot be switched off |
-| 7 **critical** | Purchase and deposit from request to wallet, with claiming, commission, deadlines, late payment, bank transactions, versions of terms, exposure limits, refund records, **several payment instructions, trade records, notes** | pg-boss, admin kit | Workflow, settlement | 4, 5, 6 | One credit, even with two approvals at once and two transfers |
+| 7 **critical** | Purchase and deposit from request to wallet, with claiming, commission, deadlines, late payment, bank transactions, versions of terms, exposure limits, refund records, **several payment instructions, room on receiving accounts, trades with legs, notes** | pg-boss, admin kit | Workflow, settlement | 4, 5, 6 | One credit, even with two approvals at once and two transfers |
 | | **Phase 1b: complete first release** | | | | |
-| 3b **critical** | **Role editor, personal limits, staff accounts, history, confirming an email by hand** | Admin kit, Keycloak | Editor, protections | 3 | Nobody can raise their own rights, also not through the API |
+| 3b **critical** | **Role editor, personal limits, staff accounts, history, assisted registration if the Keycloak proof succeeds** | Admin kit, Keycloak | Editor, protections | 3 | Nobody can raise their own rights, also not through the API |
 | 7b **critical** | **Enquiries: manual quotes, requests created by staff**, duplicates | Same workflow | Queue, quote editor, offers | 7, 8 | Nothing binds before the customer accepts |
 | 6b **critical** | **Video verification:** recording, challenge, conversion, review | Browser functions, FFmpeg | Recorder, review screen | 6 | Works on a real iPhone and a real Android phone. A used challenge is refused |
 | 9 | **Automation Center**, first reports, sample data, restore test, demonstration | Playwright, restic | Status page, queries, guide | 7, 8, 3b, 6b, 7b | The demonstration below runs without help |
 | | **Phase 2: all services** | | | | |
 | 10 **critical** | Conversion, withdrawal, sending refunds, bank recalls, daily comparison | Same workflow | Two new types, payout attempts, recall cases | 7 | Uncertain money is never released. No wallet below zero after a recall |
 | 11 **critical** | Crypto purchase and delivery, both ways to pay | Same workflow | Address checks, delivery steps | 10 | Nobody can send twice through the platform |
-| 10b **critical** | **Treasury: suppliers, purchases, outside trades, own transfers, costs** | Admin kit | Commands, reconciliation | 10 | Every bank line has an explanation |
+| 10b **critical** | **Treasury: suppliers, supplier deals in parts, outside trades, own transfers, costs** | Admin kit | Commands, reconciliation | 10 | Every bank line has an explanation |
 | 12 | Channel posts, **fixed times and repeating windows**, per price level, several channels | grammY, pg-boss | Templates, schedules | 5, 8 | Never repeats by itself |
 | | **Phase 3: reports and administration** | | | | |
 | 13 **critical** | Full reports, exports, bank check | ExcelJS, admin kit | Queries, checks | 11, 10b | Every total equals the ledger. Margin, commission and costs stay apart |
 | 14 | Content, translations, branding, returned emails, import and export | Admin kit | Editors | 9 | A non-technical person makes ten changes alone |
-| 13b **critical** | **Matching, open positions, closing a day, operational result** | | Matching function, reports | 13 | The owner's examples give exactly 42,500,000 and 27,500,000 |
+| 13b **critical** | **Matching, open positions, closing a day, operational result with TRY and USD** | | Matching function, reports | 13 | The owner's examples give exactly 42,500,000 and 27,500,000 |
 | | **Phase 4: complete test system** | | | | |
 | 15 | Full journeys, speed, accessibility, defects | Playwright | Tests and fixes | 12, 13b, 14 | All journeys pass in three languages and both themes |
 | | **Phase 5: pilot readiness, software part** | | | | |

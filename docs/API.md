@@ -62,12 +62,12 @@ Under `/api/v1/admin`, served only to the admin address, with a permission for e
 |---|---|
 | `/config/{kind}/{key}/drafts`, `/config/revisions/{id}/submit`, `/approve`, `/return`, `/restore` | One set of endpoints for every setting |
 | `/roles`, `/permissions`, `/staff/{id}/commands` | Role editor, limits, activate, suspend, end sessions |
-| `/customers/{id}/email-confirmations` | Confirm by hand, with evidence |
+| `/assisted-registrations`, `/customers/{id}/mailbox-checks` | Help to register, without verifying the mailbox. Record a message received from the address, with evidence |
 | `/enquiries`, `/enquiries/{id}/commands` | Create for a customer, take, send a manual quote, refuse, mark as same |
 | `/automation`, `/automation/{job}/commands` | State, run now, pause, resume, try again, confirm an uncertain message |
 | `/notification-events`, `/notification-events/preview`, `/test` | Events, channels, levels, texts |
-| `/treasury/commands`, `/suppliers`, `/expenses` | Opening balance, supplier trade, outside trade, own transfer, cost |
-| `/positions`, `/results`, `/report-runs` | Open lots, matched result, closing a day |
+| `/treasury/commands`, `/suppliers`, `/expenses` | Opening balance, owner money, supplier deal and its steps, outside trade, own transfer, cost |
+| `/positions`, `/results`, `/report-runs`, `/report-runs/{id}/equivalents` | Open lots, matched result, closing a day, rate by hand for a missing equivalent |
 | `/rates/sources/{id}/test` | Read a source once and show the mapped prices, without publishing |
 | `/commissions/preview` | Rule used, reason and result around the threshold |
 | `/validity/preview` | Rule used, reason and resulting times |
@@ -92,6 +92,7 @@ Each command carries an ID, the state and terms version the person saw, and the 
 |---|---|
 | `LIMIT_REACHED` | An exposure limit. Staff see which one, customers do not |
 | `BANK_TRANSACTION_EXISTS`, `ALREADY_ALLOCATED` | Shows the first record |
+| `NO_ROOM_ON_ACCOUNT` | Shows accounts that have room |
 | `INSTRUCTIONS_DO_NOT_ADD_UP`, `INSTRUCTION_IN_USE` | Sum differs from the total. Money or a receipt is already there |
 | `PERSONAL_LIMIT`, `PERMISSION_TOO_HIGH` | Who can do it. A role manager tried to give more than they hold |
 | `DUPLICATE_ENQUIRY` | Shows the first one |

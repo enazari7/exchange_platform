@@ -14,7 +14,7 @@ Every way money moves, with balanced entries. Answers the FIRST review findings 
 | **Customer debt** | What a customer owes us after a recall | The customer owes us. Never below zero |
 | **Payout error** | Money sent wrongly by us, being recovered | Someone owes us |
 | Currency position | Where two currencies meet | Ours |
-| Supplier, cashbox, coin stock, own money on its way, owner capital | The company's [own treasury](TREASURY-AND-PNL.md#6-ledger-entries) | Ours |
+| Supplier, cashbox, coin stock, own money on its way, opening balance, owner capital | The company's [own treasury](TREASURY-AND-PNL.md#6-ledger-entries) | Ours |
 | Commission income, bank costs, rounding, **bad debt loss** | Income and expense | Ours |
 
 Debit raises what we own or are owed. Credit raises what we owe or earn. Each journal sums to zero per currency.
@@ -96,7 +96,7 @@ If B never comes, the 600,000,000 stays held until the customer accepts new term
 | Refund of A decided | Held for request, IRR | 600,000,000 | |
 | | Refund payable, IRR | | 600,000,000 |
 
-**Database rules:** allocations to one instruction never exceed its amount, allocations to a request never exceed its total, the sum of open and received instructions equals the total at every commit, and one bank transaction is one row whichever instruction it pays.
+**Database rules:** allocations to one instruction never exceed its amount, allocations to a request never exceed its total, the sum of valid instructions equals the total at every commit, and one bank transaction is one row whichever instruction it pays.
 
 ### Partial payment
 
@@ -345,8 +345,11 @@ One command is one database transaction. It never waits for a bank, email or Tel
 | 2 | Customer | All money commands of one customer, and restrictions |
 | 3 | Request, then its proposal or payout | State, terms, attempts |
 | 4 | Bank transaction | Allocation |
-| 5 | Exposure counters: customer, pair or currency, service and level, company | [Limits](WORKFLOWS.md#10-exposure-limits) |
-| 6 | Ledger accounts | Balances |
+| 5 | Supplier deal | Its completed part |
+| 6 | Room on company accounts | [Reservations and real use](WORKFLOWS.md#room-on-a-receiving-account) |
+| 7 | Exposure counters: customer, pair or currency, service and level, company | [Limits](WORKFLOWS.md#10-exposure-limits) |
+| 8 | Ledger accounts | Balances |
+| 9 | Matching book of a currency | [Matching](TREASURY-AND-PNL.md#2-how-matching-works) |
 
 Rules, restriction, approval and permission are read **after** the locks. Audit and outbox rows are written last.
 

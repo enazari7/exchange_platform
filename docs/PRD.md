@@ -20,7 +20,7 @@ An online version of a traditional exchange office. Customers see their price, s
 | Staff | Roles built by owners from permissions, with personal limits. [PERMISSIONS.md](PERMISSIONS.md) | C |
 | Payment | To one or several of our accounts per request. [Rules](WORKFLOWS.md#payment-instructions) | C |
 | Manual price | Customer can ask when no automatic price exists. Staff can create a request for a customer. Only the customer accepts. [OPERATIONS.md](OPERATIONS.md) | C |
-| Treasury and result | Own stock, suppliers, open positions, matched result. [TREASURY-AND-PNL.md](TREASURY-AND-PNL.md) | C. Accounting rules wait for D-24 |
+| Treasury and result | Own stock, suppliers, open positions, matched result. [TREASURY-AND-PNL.md](TREASURY-AND-PNL.md) | C. In toman, with TRY and USD beside it. Only the formal accounts wait for D-24 |
 | Customer notifications | Events, channels and texts set by staff. [NOTIFICATIONS.md](NOTIFICATIONS.md) | C |
 | Price levels | Required in v1 | C |
 | Email | Verified before the account works. Reset and security notices from the first release | C |
@@ -67,7 +67,7 @@ A normal administrator manages everything in the [settings list](ADMIN-CONFIGURA
 
 ## 6. Reports
 
-By day, week, month or chosen dates, with filters and export. The operational result follows the owner's model. It is not called accounting profit. [REPORTING.md](REPORTING.md)
+By day, week, month or chosen dates, with filters and export. The operational result follows the owner's model, in toman with TRY and USD at our buying rate of the day. It is not called accounting profit. [REPORTING.md](REPORTING.md)
 
 ## 7. Telegram
 

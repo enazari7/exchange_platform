@@ -17,7 +17,7 @@ Administrators set for each event: channels on or off, customer levels, and the 
 
 | Group | Events | Can be switched off? |
 |---|---|---|
-| **Security** | Email verification, recovery, password or second factor changed, email changed, new bank account, account locked, **email confirmed by staff** | **No.** Always by email. The text can be changed, the security sentence and link cannot |
+| **Security** | Email verification, recovery, password or second factor changed, email changed, new bank account, account locked, **account opened with help from staff** | **No.** Always by email. The text can be changed, the security sentence and link cannot |
 | **Money out** | Withdrawal requested, sent, returned. Crypto sent | Site notice always. Email can only be switched off together with a second channel |
 | Requests | Offer ready, payment details sent or **changed**, reminder before the deadline, deadline passed, money received, something is missing, completed, refused | Yes, except "payment details changed" |
 | Verification | Submitted, correction needed, approved, refused, document expires | Yes, except "correction needed" |
@@ -48,42 +48,59 @@ Subject and body per language, fields inserted with buttons, preview with sample
 
 **Allowance:** the page counts all emails today and this month, including Keycloak's, against the plan. Warning at a set share. Then information waits first, then requests, and sign-in emails keep a reserve.
 
-## 5. Confirming an email by hand
+## 5. When the email does not arrive
 
-For customers who own an address but do not get our email, for example because their provider blocks it.
+Two different things that are never mixed:
 
-**What it does:** it records that staff checked the ownership. **What it does not do:** it does not create a password, show a link to staff, or let staff into the account.
+| | Assisted registration | Verified mailbox |
+|---|---|---|
+| Says | Staff know **who** the person is and helped to open the account | The person controls **this mailbox** |
+| Proof | Identity document in the office, or an approved identity check | See the next table |
+| Email for recovery and sign-in links | **Off** | On, once a link has worked |
+| Shown as | "Email not verified" | "Verified", with the method |
+
+**An identity document proves the person, not the mailbox.** It never makes an address "verified". Nor does a screenshot, a call, a chat, or "I know this customer".
+
+| Proof for a mailbox | Result |
+|---|---|
+| The link we sent was opened, or its code entered | Verified. Recovery on |
+| A message **from** that address reached our support address, with the one-time code of this customer, and the sender checks (SPF or DKIM, aligned under DMARC) passed | Verified "by received message", recorded by an employee with evidence and reason. **Recovery stays off,** and Keycloak keeps the address as unverified, until a link we sent has worked once |
+| Anything else | Not verified |
+
+### Assisted registration
 
 | Step | Who | Detail |
 |---|---|---|
-| 1 | Customer | On their own device chooses "I did not get the email". The page shows a short code and waits. The code belongs to this browser only and ends after a set time, for example 30 minutes |
-| 2 | Customer | Tells staff the code and proves ownership |
-| 3 | Employee with the permission | Chooses the method, adds the evidence and a reason, fresh sign-in |
-| 4 | System | Saves method, employee, time, reason. Alerts the owners. Notice to the address and on the site |
-| 5 | **The same browser** of the customer | Sets a password and a **required second factor** |
+| 1 | Customer | On their own device chooses "I did not get the email". The page shows a code that belongs to this browser only and ends after a set time, for example 30 minutes |
+| 2 | Employee with the permission | Checks the identity, enters the code, adds method, evidence and reason. Fresh sign-in |
+| 3 | **The same browser** | The customer sets a password and a **required second factor**, on Keycloak's own page. No password or link is ever shown to staff |
+| 4 | System | Saves method, employee, time, reason. Alerts the owners |
 
-| Accepted evidence, a setting | Not accepted |
-|---|---|
-| A message **from** that address to our support address with the code, where the mail checks (SPF, DKIM, DMARC) pass | A screenshot |
-| In the office with an identity document, for a customer whose verification is already approved | "I know this customer" |
-| | A call or chat alone |
+- The customer signs in with a customer number, not with the unverified address. The address is only noted. It does not block its real owner, who can register with it at any time.
+- **The second factor cannot be switched off** while the mailbox is not verified.
+- Security notices appear on the site only. The customer is told so, and is asked to verify an address.
+- Lost password or second factor: only through staff, with a new identity check, a waiting time and an alert to the owners. Never by email.
+- First withdrawal only after the waiting time for new accounts. Lower limits can be set.
+- An employee cannot do this for their own or a colleague's account. Each use is in the staff activity report.
 
-**Afterwards:**
+### First a proof, then the feature
 
-- The address is marked "confirmed by staff", not "confirmed by link".
-- **Password recovery by email stays off** for it until a link to that mailbox has worked once. Recovery then goes through staff with a new identity check.
-- First withdrawal only after the waiting time for new accounts.
-- An employee cannot do this for their own or a colleague's customer account. Each use appears in the staff activity report.
-- An address already used by another account is refused.
+PR 3b starts with a short test against a real Keycloak. **All** of these must work with its documented functions:
 
-**To prove in PR 3b:** how the customer's browser sets its first password in Keycloak without an email and without the password passing through our code. Keycloak's [admin interface](https://www.keycloak.org/docs-api/latest/rest-api/index.html) sends such links only by email. A small Keycloak extension is the likely answer. If no clean way is found, the button is not built, and the customer registers with another address.
+1. The password and second factor are set on Keycloak's own page, in the browser that holds the code.
+2. Neither staff nor our code can see or use a password or a link.
+3. The step works once, and not in another browser.
+4. The address stays unverified in Keycloak, and recovery by email is refused.
+5. The account cannot be used without the second factor.
+
+**If one of them fails, assisted registration is postponed.** We build no workaround around sign-in. PR 3b is then finished without it, and the customer registers with another address. Nothing else depends on it.
 
 ## 6. When it is built
 
 | PR | Part |
 |---|---|
 | 2 | Verification, recovery and security emails, fixed texts |
-| 3b | Confirming by hand |
+| 3b | Assisted registration, if [the proof](#5-when-the-email-does-not-arrive) succeeds |
 | 8 | Event table, texts, languages, site notices, history, retries, allowance |
 | 14 | Provider reports about returned emails |
 | Later | Customer Telegram bot |

@@ -105,7 +105,7 @@ Modules talk through their public functions, never through each other's tables. 
 - What a customer owes us, after a bank recall for example, is a separate debt account. It is never a negative wallet.
 - Mistakes are corrected with a new journal, with reason and evidence. History is never edited.
 - Crypto never appears as a customer balance.
-- Every exchange with a customer or supplier is also a **trade lot**. [Matching them](TREASURY-AND-PNL.md) gives the operational result.
+- Every completed exchange with a customer or supplier is also a **trade** with one or two legs. [Matching them](TREASURY-AND-PNL.md) gives the operational result.
 
 **A customer buys 1,000.00 USD at 43.77 and pays 43,770.00 TRY by bank transfer**, free of commission. This is the net effect when staff confirm the money. The steps in between, refunds, recalls and payouts are in [LEDGER.md](LEDGER.md):
 
