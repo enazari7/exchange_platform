@@ -98,7 +98,7 @@ A request is paid to one or several of our accounts. Example: 20,800 TRY at 5,62
 | Event | Reserved | Really received |
 |---|---|---|
 | Instruction sent | + its amount. Refused if there is no room | |
-| Money recorded **on the account of this instruction** | − the part allocated to it | + **everything that arrived**, on the account and the day where the bank booked it |
+| Money recorded **on the account of this instruction** | − what arrived for it, allocated or not, never below zero | + **everything that arrived**, on the account and the day where the bank booked it |
 | Money for this instruction recorded **on another account** | **Stays, as "may still arrive"**, if the customer opened the details. [Why](#money-on-an-old-or-another-account) | + on that other account |
 | Part of it arrives | The rest stays reserved | + the part |
 | Withdrawn or replaced, or request cancelled or rejected, customer **never opened** the details | Released at once | |
