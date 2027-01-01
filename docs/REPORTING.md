@@ -40,7 +40,7 @@ Exports with customer data need a separate permission and are recorded.
 
 ## 4. Profit and loss
 
-The owner has confirmed the operational model: a sale is compared with the purchase that replaces it, what is still open is carried on, and estimates are never called profit. Everything about it, with worked examples and tests: [TREASURY-AND-PNL.md](TREASURY-AND-PNL.md). Results are in **toman**, with [TRY and USD](TREASURY-AND-PNL.md#the-same-result-in-try-and-usd) beside them at our own buying rate of the day (D-27). The formal accounts are a separate matter with [seven points](TREASURY-AND-PNL.md#9-questions-for-the-accountant-d-24) for the accountant (D-24). The screens say "operational result, not the accounts".
+The owner has confirmed the operational model: a sale is compared with the purchase that replaces it, what is still open is carried on, and estimates are never called profit. Everything about it, with worked examples and tests: [TREASURY-AND-PNL.md](TREASURY-AND-PNL.md). Results are in **toman**, with [TRY and USD](TREASURY-AND-PNL.md#the-same-result-in-try-and-usd) beside them at our own buying rate of the day, by default of the Public level (D-27). The formal accounts are a separate matter with [seven points](TREASURY-AND-PNL.md#9-questions-for-the-accountant-d-24) for the accountant (D-24). The screens say "operational result, not the accounts".
 
 What we save from the first request, because it cannot be rebuilt later:
 

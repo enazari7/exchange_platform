@@ -30,11 +30,11 @@ This describes the model. It is not a migration.
 | Jobs | `automation_state` (last success, next run, failure, paused until) | 9 |
 | Telegram | `notification_destinations`, `notification_deliveries`, `channel_posts` | 8, 12 |
 | Treasury | `suppliers`, `supplier_deals`, `supplier_movements`, `supplier_completions`, `own_transfers`, `expenses`, `bank_balances`, `reconciliation_items` | 10b |
-| Results | `lot_matches`, `report_runs` (rule version, cut-off, totals), `report_equivalents` (currency, rate, snapshot, source, time, rule version, person, version) | 13b |
-| Closing rates | `closing_rates`, saved once per day and currency | 7 |
+| Results | `lot_matches`, `report_runs` (rule version, cut-off, totals), `report_equivalents` (price level, currency, rate, snapshot, source, time, rule version, person, version) | 13b |
+| Closing rates | `closing_rates` (price level, rate, snapshot), saved once per day and currency | 7 |
 | Compliance | `screening_results`, `monitoring_alerts` | 16 |
 
-Currencies, pairs, sources, price rules, commission rules, validity rules, exposure and payout limits, market calendars, refresh schedules, approval rules, support links, limits, templates, notification events, post schedules, closing time and time zone, KYC and video rules, account field lists, FAQ and banners are kinds of `config_revisions`. There is no separate settings table to keep in step.
+Currencies, pairs, sources, price rules, commission rules, validity rules, exposure and payout limits, market calendars, refresh schedules, approval rules, support links, limits, templates, notification events, post schedules, report settings (closing time, time zone, price level), KYC and video rules, account field lists, FAQ and banners are kinds of `config_revisions`. There is no separate settings table to keep in step.
 
 **Terms are versioned.** Each accepted or proposed version is one unchangeable row in `request_terms`, with its state and the customer's [acceptance evidence](WORKFLOWS.md#terms-and-proposals). Version 1 is what the customer first accepted.
 
@@ -79,7 +79,7 @@ There are **no** tables for crypto balances, deposit addresses or keys.
 | Both legs or none | Checked at commit: one leg with the rial amount of the journal, or two opposite legs with equal base value |
 | A leg is matched once | Matched amounts never above the leg, under a lock for each currency |
 | A supplier deal never completes too much | Completed part calculated from paid and delivered totals under the deal lock. Unique deal and completion number. Never above the agreed amount |
-| An account never promises more room than it has | `account_usage` locked in ID order, checked and raised with the reservations in one transaction. One reservation per instruction. It ends once |
+| An account never promises more room than it has | `account_usage` locked in ID order, checked and raised with the reservations in one transaction. One reservation per instruction. Only money on **its own** account lowers it. It ends once |
 | A mailbox is verified only with evidence | `verified` needs a row in `mailbox_checks` with an allowed method. Assisted registration writes none |
 | Published results never change | No update right on `report_runs`, its matches, closing rates and equivalents. A rate by hand is a new row |
 | A receipt is not used twice | Unique file checksum, warning to staff |

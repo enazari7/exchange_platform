@@ -40,7 +40,7 @@ Only the Product Owner can move an item to "Confirmed". Last updated 2027-01-01,
 - **Operational result, decided on 2027-01-01:**
   - **Matching starts at zero.** Existing money and stock are recorded and reconciled, but never become an invented purchase. [Rule](TREASURY-AND-PNL.md#opening-balances-and-matching)
   - **No configurable matching order.** Fixed by time, nobody chooses pairs, and open amounts carry over days and months.
-  - **D-27, approved:** results in toman, stored in rial. Each daily report also shows TRY and USD at our buying rate of that day, saved at closing. This is the rate of the **Public** price level, confirmed by the owner. A missing rate never blocks the toman report. [Rule](TREASURY-AND-PNL.md#the-same-result-in-try-and-usd)
+  - **D-27, approved:** results in toman, stored in rial. Each daily report also shows TRY and USD at our buying rate of that day, saved at closing. The rate is that of the **Public** price level by default. Staff with the permission can choose another level. Closed reports never change. A missing rate never blocks the toman report. [Rule](TREASURY-AND-PNL.md#the-same-result-in-try-and-usd)
 - **D-3:** the Iranian IP service stays outside v1 (gate GX).
 
 ### Delivery

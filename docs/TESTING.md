@@ -63,6 +63,8 @@ These tests are the condition for keeping our own ledger.
 | Staff try to release a reservation before the transit period ends | Refused |
 | Money on a replaced instruction: all, part, and on both | [Table](WORKFLOWS.md#money-on-an-old-or-another-account). One credit, one commission |
 | Money on an account never named, on one not authorised, after cancel, after completion | Allocated by staff, held, unmatched, unmatched |
+| **PR 7 acceptance, from the FIRST review:** B is paid in full on another account, the request completes, then a second transfer arrives on the account of B | The reservation of B stays until the transit period is over and the bank was checked. The second transfer uses it. One credit, one commission |
+| The same without a second transfer | Released only after the bank check, once |
 | Real money above the account limit, booked on another day than sent | Recorded, alert, counted on the booked day |
 | Ten replacements of one instruction | Customer and exposure counters unchanged |
 | Random order of send, open, replace, pay, cancel, settle | The daily comparison finds no difference |

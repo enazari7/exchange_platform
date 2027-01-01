@@ -15,7 +15,7 @@
 | **Missing rate** | Toman report is published. The equivalent says "not available". By hand with source and reason | Mockup shows this case |
 | **Weeks and months** | "Sum of daily equivalents" and "period total at the rate of …" are two named lines | 7,656.40 against 7,644.93 TRY |
 
-**Confirmed afterwards:** "our buying rate" is the buying price of the **Public** level at closing time.
+**Confirmed afterwards:** "our buying rate" is the buying price of the **Public** level by default. Staff with the permission can choose another level in the report settings. Closed reports keep their level and rate.
 
 ## 2. Findings
 
@@ -25,6 +25,8 @@
 | **F2 Supplier deals** | Draft, agreed, partly settled, completed, cancelled, failed. **Only the part that is both paid and delivered is a trade.** The agreement makes no ledger entry and no result | [Treasury 5](../TREASURY-AND-PNL.md#supplier-deals) and its [entries](../TREASURY-AND-PNL.md#6-ledger-entries) | In parts, same step twice, same moment, cancel against delivery, late typing |
 | **F3 Several instructions** | Received and reserved are two numbers for each account. Room is kept as long as the customer may have paid, until the transit period is over **and** the bank was checked. Old, unnamed and unauthorised accounts each have a rule | [Room on an account](../WORKFLOWS.md#room-on-a-receiving-account), [money on another account](../WORKFLOWS.md#money-on-an-old-or-another-account) | Last room, replace while paying, paid twice, daily comparison. One credit and one commission in all |
 | **F4 Email** | Identity never verifies a mailbox. Assisted registration leaves it unverified, without recovery by email, with a required second factor. **Postponed if five points cannot be proven with Keycloak** | [Notifications 5](../NOTIFICATIONS.md#5-when-the-email-does-not-arrive) | Refusals, real owner registers later, the five points |
+
+**Result:** the Product Owner reported on 2027-01-01 that the FIRST review passed at `17a55bfacafc49dca55401da8528dfcf8c216372`, with one acceptance note for PR 7: money on another account must not release the first reservation early. The rule in F3 had allowed that. It is [corrected](../WORKFLOWS.md#money-on-an-old-or-another-account) and has its [own test](../TESTING.md).
 
 ## 3. Still open
 

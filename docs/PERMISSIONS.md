@@ -35,7 +35,7 @@ A fixed list in the code. A new permission comes with the feature it protects. M
 | Commission | Edit rules. **Waive or reduce in one case** |
 | Company accounts | See. Edit |
 | Treasury | See. Manage suppliers. **Record supplier deals and outside trades**. Move own money. Enter costs. Reconcile. Correct the ledger |
-| Reports | Operations. **Profit**. Close a day. **Enter a missing rate for a report** |
+| Reports | Operations. **Profit**. Close a day. **Enter a missing rate for a report. Change report settings** |
 | Exports | Without customer data. With customer data |
 | Notifications | Edit events and templates. See delivery history. Send again |
 | Telegram | Edit channels and schedules. Publish now |

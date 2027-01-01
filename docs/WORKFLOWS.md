@@ -98,7 +98,8 @@ A request is paid to one or several of our accounts. Example: 20,800 TRY at 5,62
 | Event | Reserved | Really received |
 |---|---|---|
 | Instruction sent | + its amount. Refused if there is no room | |
-| Money recorded | − the part allocated to this instruction | + **everything that arrived**, on the account and the day where the bank booked it |
+| Money recorded **on the account of this instruction** | − the part allocated to it | + **everything that arrived**, on the account and the day where the bank booked it |
+| Money for this instruction recorded **on another account** | **Stays, as "may still arrive"**, if the customer opened the details. [Why](#money-on-an-old-or-another-account) | + on that other account |
 | Part of it arrives | The rest stays reserved | + the part |
 | Withdrawn or replaced, or request cancelled or rejected, customer **never opened** the details | Released at once | |
 | The same, but the customer **opened** the details | **Stays, as "may still arrive"** | |
@@ -131,10 +132,12 @@ Example, account 1 with 150,000,000 a day, 65,000,000 already received:
 | Full amount on old instruction A, A2 still open | In one transaction A counts again and A2 is withdrawn. The customer is told at once not to pay A2. The reservation of A2 follows the table above |
 | Part of it on A, for example 40,000,000 | A counts with 40,000,000. A2 is replaced by A3 over 20,000,000 |
 | Customer paid A **and** A2 | The first completes the amount. The second is not allocated: wallet with consent, or refund |
-| On one of our accounts that was never named | Received counts there. Staff allocate it to B with a reason. The reservation of B falls by the same amount |
+| On one of our accounts that was never named | Received counts there. Staff allocate it to B with a reason. **The reservation on the account of B stays** |
 | On an account that is not authorised to receive | Recorded, **held, not allocated.** Alert to owners and compliance |
 | After the request was cancelled | The request stays closed. The money is unmatched: refund, or a new request |
 | After it was completed | Unmatched. No second credit, no second commission |
+
+**Why the reservation stays:** money on another account does not prove that nothing is on its way to the first one. The customer may have sent a second transfer. The reservation ends only after the transit period and the bank check, also when the request is already completed. If a second transfer does arrive, it is recorded, not allocated, and returned or put in the wallet with consent. The room then changes from reserved to received.
 
 **Request and customer limits are raised once, at acceptance, with the total of the request.** Sending, replacing or withdrawing an instruction never changes them. One settlement row per request makes one credit and one commission certain.
 

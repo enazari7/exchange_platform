@@ -326,14 +326,15 @@ The toman result is the official one. Each daily report also shows it in TRY and
 
 | Point | Rule |
 |---|---|
-| Which rate | "We buy" of the **Public** level, from the published price group that was valid at the closing time |
+| Which rate | "We buy" of the **reporting level**, from the published price group that was valid at the closing time |
+| Reporting level | A report setting. **Default: Public.** Staff with the permission can choose another active price level, with preview, reason and history. It applies from the next day that is not closed yet. A level in use here cannot be switched off |
 | When | Chosen once, at closing. If the job runs late, it still takes the rate of the closing time |
-| Saved with the report | Currency, rate, price group and snapshot number, source, its time, rule version, and who or what supplied it |
+| Saved with the report | Price level, currency, rate, price group and snapshot number, source, its time, rule version, and who or what supplied it |
 | Calculation | Toman ÷ rate, rounded to two decimals, for the matched result and for the net result |
 | **No valid rate at closing** | The toman report is published as usual. The equivalent says **"not available: no valid rate at closing"**. Never zero, never the rate of another day |
 | Added later by hand | With permission: rate, the day and time it is for, source, evidence, reason. Shown as "entered by hand" |
 | Wrong rate by hand | A new version. The old one stays visible |
-| Rates change later | **Nothing changes** in reports already made |
+| Rates or the reporting level change later | **Nothing changes** in reports already made |
 
 | Day | Net, toman | We buy TRY | In TRY | We buy USD | In USD |
 |---|---|---|---|---|---|
@@ -382,6 +383,8 @@ Every table on this page is a test with exactly these numbers, in matching and i
 | Delivery and payment recorded at the same moment | One completion |
 | Deal cancelled while a delivery arrives | Recorded first: completed. Recorded after: not allocated, a person decides |
 | Equivalents in TRY and USD | Exactly the table in section 8 |
+| Reporting level changed from Public to another, then back | Closed days keep level, rate and amounts. Only days closed afterwards use the new level |
+| Reporting level changed without permission | Refused, also through the API |
 | No valid USD rate at closing, rate added later by hand | Toman report published, USD "not available", then shown as by hand |
 | Prices published after closing, closing job runs late | Saved equivalents unchanged. The rate of the closing time is used |
 | Period with one missing rate | Marked incomplete. Never silently smaller |
