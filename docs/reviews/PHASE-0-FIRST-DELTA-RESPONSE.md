@@ -15,7 +15,7 @@
 | **Missing rate** | Toman report is published. The equivalent says "not available". By hand with source and reason | Mockup shows this case |
 | **Weeks and months** | "Sum of daily equivalents" and "period total at the rate of …" are two named lines | 7,656.40 against 7,644.93 TRY |
 
-**One choice of ours:** "our buying rate" means the buying price of the **Public** level at closing time, because there is one for each price level. If you mean another level, only this line changes.
+**Confirmed afterwards:** "our buying rate" is the buying price of the **Public** level at closing time.
 
 ## 2. Findings
 
