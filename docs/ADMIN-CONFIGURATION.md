@@ -67,7 +67,7 @@ Permissions exist **before** any setting can be changed: sign-in is PR 2, settin
 | Enquiries | Manual quotes, requests for a customer, origins, longest validity, largest distance from the reference | 7b |
 | Automation Center | [State and actions](OPERATIONS.md#3-automation-center) for sources, email, Telegram, jobs, backup | 9 |
 | Treasury | Opening balances, suppliers, supplier deals, own transfers, costs | 4, 10b |
-| Positions and results | Open lots, matched results, closing a day. Settings: closing time, time zone, and the price level for TRY and USD in reports (default Public). The matching order is fixed, not a setting | 13b |
+| Positions and results | Open lots, matched results, closing a day. Settings: closing time, time zone, and the price level for TRY and USD in reports (default Public). The [version at the closing time](TREASURY-AND-PNL.md#what-counts-at-the-closing-time) counts. The matching order is fixed, not a setting | 13b. First values installed in 7 |
 | Approval rules | One or two people per action, and from which amount. Time after which a claim ends | 3, 7 |
 | Payout limits | Per payout, person and day. Number of attempts. Age of the daily comparison | 10 |
 | Support and social button | Items with name, icon, link, WhatsApp number, Telegram name, first message, order, languages, hours, placement, on and off. [Rules](UI-UX.md#9-support-and-social-button) | 8 |
@@ -78,7 +78,7 @@ Permissions exist **before** any setting can be changed: sign-in is PR 2, settin
 | Website content | Home text, services, FAQ, announcements, per language, with preview | 14. Seeded text before that |
 | Languages | Change texts, see missing ones | 14 |
 | Branding | Logo, accent choices that pass contrast checks, contact details | 14 |
-| Staff, roles, limits | [Role editor](PERMISSIONS.md#2-roles), personal limits, activate, suspend, end sessions, activity, history | 3b |
+| Staff, roles, limits | [Role editor](PERMISSIONS.md#2-roles), personal limits, activate, suspend, end sessions, activity, history | 3b. Plain form for limits in 3 |
 | Service switches | Turn a service, pair or currency on or off | 3 |
 | Import and export | A file without secrets. Import creates a draft and shows differences | 14 |
 

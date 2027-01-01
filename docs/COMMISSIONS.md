@@ -111,7 +111,7 @@ Splitting a large purchase never avoids a commission, because small amounts are 
 
 - Commission is its own line in the same ledger journal as the settlement, which can exist only once per request. A repeated command cannot charge again.
 - Every version of the terms has its own calculation. The database allows one settlement per request, so **one** calculation is charged. The others stay as history.
-- A recall or refund never edits it. A full recall gives the commission back in [its own entry](LEDGER.md#4-when-a-bank-takes-money-back).
+- A recall or refund never edits it. When recalls undo the whole deal, at once or in parts, the commission is given back **once**, in [its own entry](LEDGER.md#several-recalls-of-one-purchase). While a part of the deal stands, it stays.
 - The checks that stop customers from trading against us ([price rules](RATES-AND-TELEGRAM.md#checks-before-a-price-rule-can-be-published)) assume zero commission, so a free transaction is still safe.
 
 **Saved with every calculation:** terms version, whether it was charged, result (charged, free by threshold, exempt, reduced, no rule), rule and version, threshold, measured amount and currency, basis, percent, fixed amount, limits, commission amount and currency, final customer amount.

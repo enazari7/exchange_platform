@@ -106,7 +106,7 @@ Three sales and purchases: sell 100 at 5,650, sell 100 at 5,700, then buy 100 at
 | Purchase from or sale to a supplier | **Yes, for the part where both sides have settled.** An agreement alone is not a trade. [Steps](#supplier-deals) | The agreed price |
 | Trade outside the platform, entered by staff | **Yes**, if both sides are already settled. Otherwise it is entered as a supplier deal | As on the evidence |
 | Opening balance, money put in or taken out by the owners | **No.** [Why](#opening-balances-and-matching) | |
-| Recall that undoes a purchase | **Yes**, the opposite of the original at the original price. It first closes what is still open of that same sale, with result zero | Original price |
+| Recall that undoes a purchase, whole or [in parts](#undoing-a-trade-in-parts) | **Yes**, the opposite of the original at the original price. It first closes what is still open of that same sale, with result zero | Original price |
 | Recovery at today's price ([case C](LEDGER.md#c-the-money-was-converted-afterwards)) | **Yes**, a purchase | Today's price |
 | Deposit, withdrawal, refund, moving money between our own accounts | **No** | |
 | Commission, bank and network costs | **No**. Own lines | |
@@ -141,6 +141,27 @@ Later we buy 1,000 USD at 244,000: **+1,112,000**. We sell the 43,770 TRY at 5,6
 - **Reversal:** a new trade that names the original, once. It has the same legs with opposite sides, at the original amounts and base value. Each leg first closes what is still open of the original leg, with result zero. Only the rest is matched in the normal order.
 - Matches point to legs. The matched amount of a leg never exceeds its amount.
 
+#### Undoing a trade in parts
+
+A [partial recall](LEDGER.md#several-recalls-of-one-purchase) undoes only a part. Each recovery is its own trade of the kind "part undone", with its own number, journal and time.
+
+- It names the original. Both legs get the **same** base value, as in every trade.
+- Under a lock on the original: amounts and base value undone never exceed the original. **The last part takes the exact rest,** so all parts together equal the original.
+- Each leg first closes what is still open of the original leg. Only the rest is matched in the normal order, at the original price.
+- A trade with an undone part cannot be reversed in full any more, and a reversed trade cannot be undone in parts. A wrong part is reversed itself, latest first.
+
+Example: the 1,000 USD above, base value 245,112 toman each. 600 were already matched with a purchase at 244,000. Then the two recalls of 228.46 and 771.54 USD.
+
+| Event | USD result, toman | Open after it |
+|---|---|---|
+| 600 matched before | +667,200 | 400 sold |
+| First part, 228.46, all from the open part | 0 | 171.54 sold |
+| Last part, 771.54: 171.54 from the open part, 600 as a purchase | 0 | 600 bought at 245,112 |
+| Later 600 sold at 245,500 | +232,800 | 0 |
+| **Together** | **900,000** | |
+
+Money is rounded to the cent, so a single part can show a difference of a few rial. In the TRY leg here it is +235 rial in the first part and −235 in the last. After the last part it is zero.
+
 Prices keep their full precision. Only a shown total is rounded, and the rest is carried, so parts always add up to the whole.
 
 ## 4. Company money and customer money
@@ -148,8 +169,9 @@ Prices keep their full precision. Only a shown total is rounded, and the rest is
 | | Belongs to | Examples |
 |---|---|---|
 | Treasury assets | The company holds them | Bank accounts, cashbox, coin stock, what a supplier owes us, money on its way between our accounts |
-| Customer liabilities | We owe them | Wallets, money held for requests, refunds, unallocated money |
-| **Own position** | Assets minus liabilities | What we can really use |
+| Customer liabilities | We owe them | Wallets (available and reserved), money held for requests, unallocated money, refunds payable. Always these four |
+| **Own position** | Assets minus liabilities | What is really ours |
+| **Free stock** | What we can still promise in a currency | [One definition](WORKFLOWS.md#what-we-can-deliver): without what others owe us, and after promises and the reserve |
 
 A full bank account is not wealth: most of it may be owed to customers. Every treasury screen shows the three lines together.
 
@@ -285,18 +307,49 @@ After day 1 of example 1, check 2: 8,825,000,000 rial = 350,000,000 matched + 15
 | Compared | With |
 |---|---|
 | Bank, cashbox and coin stock in the ledger | Statement, count or wallet balance entered by staff |
-| Every bank line | An allocation, payout attempt, supplier payment, own transfer or cost |
+| Every incoming bank line | An allocation, or "not allocated" with its age |
+| Every outgoing line of bank, cashbox and coin stock | [One explanation](#every-outgoing-line-has-one-explanation) |
 | Open lots | Currency position. [Check 1](#6-ledger-entries) |
-| Sum of wallets, held money and refunds | Customer liabilities in the ledger |
+| Sum of wallets, held money, unallocated money and refunds payable | Customer liabilities in the ledger |
 | Supplier accounts | Payments and deliveries of deals that are not completed, with age |
 | Assets − liabilities | Own position, explained line by line. [Check 3](#6-ledger-entries) |
 | Received on each company account today | [Reservations and real use](WORKFLOWS.md#room-on-a-receiving-account) |
 
 A difference gets a case with an owner, a reason and an end. It is never removed by changing a number.
 
+### Every outgoing line has one explanation
+
+**The one list for payouts, bank, treasury and reports.** Each outgoing line is allocated completely. Usually to one kind. If one line holds two things, for example 1,015 with 15 cost, it is split, and the parts equal the line.
+
+| Kind | Allocated to | Evidence | PR |
+|---|---|---|---|
+| Withdrawal, refund, crypto delivery | Payout attempt, by its ID. Also a [replacement](WORKFLOWS.md#replacement-after-a-wrong-transfer) | Attempt ID, proof, receiving account | 10, 11 |
+| Wrong transfer, or the part that was too much | The same attempt, as payout error | Statement, incident | 10 |
+| Recall taken by the bank | Recall case | Bank notice or statement | 10 |
+| Supplier payment | Supplier deal | Agreement, supplier's account | 10b |
+| Move between own accounts | Own transfer | Both accounts, both references | 10b |
+| Bank or network cost | Cost, with the deal or payout it belongs to | Statement, network receipt | 10, 10b |
+| Other authorised cost | Cost, general | Invoice, person with permission and limit | 10b |
+| Paid to the owners | Owner capital | Owner's command | 10b |
+
+- Only withdrawals, refunds and crypto deliveries need a payout attempt. **A supplier payment without an attempt is correct, not an alarm.**
+- Each target can be used once. A line already explained cannot explain anything else.
+- **No explanation = critical.** All owners are alerted. New payouts from this account stop until it is explained. "Cost" is not a way out: it needs its own permission, limit and evidence.
+- Until PR 10b, in the test system, a line of a kind that does not exist yet stays an open case. Nobody can close it by a note.
+
+Example, one day on a TRY account:
+
+| Line | Explanation | Result |
+|---|---|---|
+| 5,015 | Attempt PX-2050-1 with 5,000, cost 15 | Explained |
+| 50,000 | Supplier deal | Explained |
+| 20,000 | Own transfer to company account 2, arrived | Explained |
+| 300 | Invoice, other cost | Explained |
+| 1,200 | Nothing | **Critical** |
+
 ## 8. Reports that do not change afterwards
 
-- **The reporting day** ends at a closing time in a named time zone. Both are settings, example 18:00 in Istanbul. A change applies from a future day, so no minute is missing or counted twice.
+- **The reporting day** ends at a closing time in a named time zone. Both are settings, example 18:00 in Istanbul. A change of closing time or zone applies from a future day, so no minute is missing or counted twice.
 - **Closing a day** saves a report run: cut-off time, version of the matching rule, every match, totals, who published it. It cannot be edited.
 - **Before closing,** late entries are sorted in by their real time and matching is calculated again.
 - **After closing,** a late entry, correction or recall is matched on the day it is posted, and shown as "concerns 29 Nov" with its effect. The closed day keeps its numbers.
@@ -327,13 +380,13 @@ The toman result is the official one. Each daily report also shows it in TRY and
 | Point | Rule |
 |---|---|
 | Which rate | "We buy" of the **reporting level**, from the published price group that was valid at the closing time |
-| Reporting level | A report setting. **Default: Public.** Staff with the permission can choose another active price level, with preview, reason and history. It applies from the next day that is not closed yet. A level in use here cannot be switched off |
-| When | Chosen once, at closing. If the job runs late, it still takes the rate of the closing time |
+| Reporting level | A report setting. **Default: Public.** Staff with the permission can choose another active price level, with preview, reason and history. **What counts is the setting that was published at the closing time,** not when the job runs. A level in use here cannot be switched off |
+| When | Level and rate of the closing time. A late job gives the same result. [How](#what-counts-at-the-closing-time) |
 | Saved with the report | Price level, currency, rate, price group and snapshot number, source, its time, rule version, and who or what supplied it |
 | Calculation | Toman ÷ rate, rounded to two decimals, for the matched result and for the net result |
 | **No valid rate at closing** | The toman report is published as usual. The equivalent says **"not available: no valid rate at closing"**. Never zero, never the rate of another day |
 | Added later by hand | With permission: rate, the day and time it is for, source, evidence, reason. Shown as "entered by hand" |
-| Wrong rate by hand | A new version. The old one stays visible |
+| Wrong rate by hand | A new version. The old one stays visible. The original report is not rewritten |
 | Rates or the reporting level change later | **Nothing changes** in reports already made |
 
 | Day | Net, toman | We buy TRY | In TRY | We buy USD | In USD |
@@ -342,6 +395,24 @@ The toman result is the official one. Each daily report also shows it in TRY and
 | 2 | 7,300,000 | 5,520 | 1,322.46 | 244,000 | 29.92 |
 | **Sum of the days** | **42,200,000** | | **7,656.40** | | **173.25** |
 | *Whole period at the rate of day 2* | 42,200,000 | 5,520 | 7,644.93 | 244,000 | 172.95 |
+
+#### What counts at the closing time
+
+Settings, price groups and rates all have a publishing time given by the server, and old versions are kept. Publishing into the past is not possible. So the state at any closing time can always be found again.
+
+1. For each day, one record is saved: closing time, number of the report settings, price level, price group, and for TRY and USD the rate with its snapshot, or "none valid". It can be written once.
+2. **Counts:** published at or before the closing time. One second later belongs to the next day. The job takes the publishing lock first, so a publication that is just being saved is not missed.
+3. **The job runs late, or missed several days:** each day is made on its own, oldest first, with the state of its own closing time. The result is the same as on time.
+4. **From PR 7 on** these records are saved daily. The first settings (18:00, Istanbul, Public) are part of the installation. Without them no settlement is possible. The page to change them comes in PR 13b.
+
+| Closing time 18:00 | Level | Report of the day |
+|---|---|---|
+| 1 Dec, 19:00: changed from Public to Partner | | |
+| 1 Dec, 20:00: the late job closes 1 Dec | Public | 1 Dec uses **Public** |
+| 2 Dec, 17:00: changed to VIP. 17:30: back to Partner | | |
+| 4 Dec: the job closes 2 and 3 Dec | Partner, Partner | The state at 18:00 of each day |
+
+**Rates added later** are their own numbered records: version 1, correction 2, correction 3, each with day, rate, source, evidence, person and reason. The report of the day stays as published, "not available" included, and its export gives the same file again. A second view, "with later rates", names the version it uses. Week and month sums do the same.
 
 **Weeks and months** show the first kind, "sum of daily equivalents". The second kind is an extra line that names its rate and date: "period total at the rate of 2 Dec". The two are never mixed. If one day has no rate, the sum says "1 of 2 days" and is marked incomplete.
 
@@ -383,15 +454,21 @@ Every table on this page is a test with exactly these numbers, in matching and i
 | Delivery and payment recorded at the same moment | One completion |
 | Deal cancelled while a delivery arrives | Recorded first: completed. Recorded after: not allocated, a person decides |
 | Equivalents in TRY and USD | Exactly the table in section 8 |
-| Reporting level changed from Public to another, then back | Closed days keep level, rate and amounts. Only days closed afterwards use the new level |
+| Reporting level changed at 17:59:59, 18:00:00, 18:00:01, and at 19:00 before a late job | New, new, old, old level for that day |
+| Level changed twice between two closing times. Job off for three days with a change on each | Each day has the state of its own closing time. Same result as a job on time |
+| Publication being saved at the moment of closing | Counted in exactly one day |
+| Settlement without first report settings | Refused |
+| Missing rate added, corrected, corrected again | Three versions. Original report and its export unchanged, byte for byte |
 | Reporting level changed without permission | Refused, also through the API |
-| No valid USD rate at closing, rate added later by hand | Toman report published, USD "not available", then shown as by hand |
+| No valid USD rate at closing, rate added later by hand | Toman report published, USD "not available". The view with later rates shows it as by hand |
 | Prices published after closing, closing job runs late | Saved equivalents unchanged. The rate of the closing time is used |
 | Period with one missing rate | Marked incomplete. Never silently smaller |
 | Closing time moved, both clock changes | Each trade is in exactly one day |
 | Two trades in the same second | Fixed order by number. Repeating gives the same matches |
 | Late entry before and after closing | Sorted in. Then: shown today, closed day unchanged |
 | Recall or reversal of a sale that is open, partly matched, fully matched | Zero on the open part, the rest as a new purchase at the original price |
+| The [undone-in-parts example](#undoing-a-trade-in-parts), and random parts | 900,000. All parts together equal the original in amount and base value |
+| Full reversal after an undone part, part after a full reversal | Refused |
 | Move between own accounts | No lot, no result |
 | Rule version changed | Old runs are unchanged, byte for byte |
 | Amounts above 64 bits, toman and rial input | Exact |
@@ -400,11 +477,13 @@ Every table on this page is a test with exactly these numbers, in matching and i
 
 ## 11. When it is built
 
-Trades, prices, reference prices and costs are saved **from the first settlement** (PR 7), and the accounts above exist from PR 4. So the reports can be calculated backwards to the first day. The closing job saves the daily buying rates from PR 7 on.
+Trades, prices, reference prices and costs are saved **from the first settlement** (PR 7), and the accounts above exist from PR 4. So the reports can be calculated backwards to the first day. The daily job saves settings and rates of each [closing time](#what-counts-at-the-closing-time) from PR 7 on.
 
 | PR | Part |
 |---|---|
 | 4 | Accounts, opening balances |
-| 7, 10, 11 | A trade with its legs for every settlement, conversion and delivery |
-| 10b | Suppliers, supplier deals in parts, outside trades, own transfers, costs, reconciliation |
-| 13b | Matching, open positions, closing, TRY and USD equivalents, result reports |
+| 7 | First report settings, daily record of the closing time |
+| 7, 10, 11 | A trade with its legs for every settlement, conversion, delivery and undone part |
+| 10 | Explanation of outgoing lines: payouts, wrong transfers, recalls and their costs |
+| 10b | Suppliers, supplier deals in parts, outside trades, own transfers, costs, owner capital, all explanations, reconciliation |
+| 13b | Matching, open positions, closing, TRY and USD equivalents, later rates, page for report settings, result reports |

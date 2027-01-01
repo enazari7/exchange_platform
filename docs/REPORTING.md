@@ -15,13 +15,14 @@ The report list is **confirmed**.
 |---|---|---|
 | Operations | New, waiting, completed, refused, by type and age | 9 |
 | Purchases, deposits | Count and volume per currency | 9 |
-| What we owe customers | Available, reserved, refunds and unallocated money per currency | 9 |
+| What we owe customers | Available, reserved, held for requests, unallocated, refunds payable, per currency. The same lines as in [free stock](WORKFLOWS.md#what-we-can-deliver) | 9 |
+| Free stock | Every line of the calculation, per currency | 9 |
 | Exposure | Locked amounts against each limit | 9 |
-| Customer debts and payout errors | Amount, age, recovered, written off. Never subtracted from what we owe | 13. Simple list in 10 |
+| Customer debts and payout errors | Amount, age, recovered, written off. For payouts: owed, delivered, left the bank, came back. Never subtracted from what we owe | 13. Simple list in 10 |
 | Conversions, withdrawals | Count, volume, commission | 13 |
 | Crypto deliveries | Coin, network, amount, price, delivery cost, reference | 13 |
 | Company accounts | Money in, out and expected balance per account | 13 |
-| Bank check | Every outgoing line against a payout attempt (simple version in PR 10). Ledger against the bank balance staff enter, with differences | 13 |
+| Bank check | Every outgoing line with its [one explanation](TREASURY-AND-PNL.md#every-outgoing-line-has-one-explanation), lines without one on top. Payouts and recalls from PR 10, all kinds from 10b. Ledger against the bank balance staff enter, with differences | 13 |
 | Currency position, open lots | What we hold against what we owe, and what is sold or bought and not yet matched | 13b. Amounts only in 13 |
 | Suppliers, own transfers, costs | Open, late, settled | 10b |
 | Income sources | Exchange margin, commission, and bank and transfer costs, each on its own | 9 simple, 13 full |

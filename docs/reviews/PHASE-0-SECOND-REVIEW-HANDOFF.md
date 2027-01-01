@@ -1,5 +1,7 @@
 # Handoff for the SECOND review (Codex)
 
+> **Done.** Codex reviewed commit `4f996ec` and returned nine findings. [Answer](PHASE-0-SECOND-REMEDIATION.md), [handoff for the delta review](PHASE-0-DELTA-REVIEW-HANDOFF.md). This page shows the state before the corrections.
+
 2027-01-01. One independent review of the whole Phase 0 baseline. Documents and static mockups only: there is no application, no deployment and no application test result.
 
 ## 1. What to review

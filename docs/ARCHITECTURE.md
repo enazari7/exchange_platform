@@ -79,7 +79,7 @@ infrastructure/  docs/
 
 | Module | Owns | PR |
 |---|---|---|
-| identity, access | Sessions, roles, permissions, limits | 2, 3b |
+| identity, access | Sessions, roles, permissions, personal limits | 2, 3, 3b |
 | configuration, audit | Drafts, versions, approvals, permanent record | 3 |
 | treasury | Company accounts, suppliers, purchases, own transfers, costs, [matching and results](TREASURY-AND-PNL.md) | 3, 10b, 13b |
 | ledger | Accounts, entries, reservations, balances, corrections | 4 |
@@ -134,8 +134,8 @@ If refused, the first journal is reversed in full. The coins we deliver come fro
 
 All flows, states, dangers and the rule for two channels at once are in [WORKFLOWS.md](WORKFLOWS.md). In the code they are one table of requests with a type, one list of allowed steps per type, and one function that runs a step:
 
-1. Lock the request.
-2. Check state, permission, claim, approval rule and the command ID.
+1. Take all locks in the [one fixed order](LEDGER.md#8-database-transactions-and-locks), starting with the command ID and the customer.
+2. Then check state, permission, personal limit, claim and approval rule.
 3. Post to the ledger, if the step moves money.
 4. Save the new state, the audit record and the outbox events.
 5. Commit everything together, or nothing.

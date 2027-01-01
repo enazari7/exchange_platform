@@ -82,6 +82,7 @@ Under `/api/v1/admin`, served only to the admin address, with a permission for e
 | `/requests/{id}/claim`, `/release`, `/assign`, `/take-over` | Who is working on it |
 | `/kyc/cases`, `/bank-accounts`, `/documents/{id}` | Reviews. Every document view is recorded |
 | `/ledger/corrections` | Post a correction with reason, evidence and a fresh sign-in |
+| `/payouts/{id}/replacements`, `/bank-transactions/{id}/explanations` | Owner approves one replacement. Explain an outgoing line, or allocate a return |
 | `/reports/{name}`, `/exports` | Reports and files |
 | `/notifications/destinations`, `/test`, `/deliveries`, `/channel/posts` | Telegram |
 | `/staff`, `/audit` | Roles, record |
@@ -98,6 +99,8 @@ Each command carries an ID, the state and terms version the person saw, and the 
 | `DUPLICATE_ENQUIRY` | Shows the first one |
 | `NOT_REPEATABLE` | This job or message cannot simply be repeated |
 | `ATTEMPT_OPEN` | A transfer is under way or uncertain |
+| `REPLACEMENT_NEEDED`, `ABOVE_STILL_OWED` | Only an owner can allow it. More than the customer is still owed |
+| `PARTLY_UNDONE` | Recalls already undid a part. No full reversal |
 | `TERMS_CHANGED`, `PROPOSAL_LAPSED` | Look at the current terms |
 | `POLICY_CHANGED` | The approval rule became stricter. Another approval is needed |
 | `CUSTOMER_RESTRICTED` | Staff see the case |

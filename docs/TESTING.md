@@ -12,7 +12,7 @@ Format, lint, types, unit and integration tests against real PostgreSQL, build, 
 |---|---|
 | 2 Email | [Section 5](#5-email-and-sessions). An unverified account can do nothing, also through the API. Links work once, expire, and fail for another account. Known and unknown addresses get the same answer in the same time. Limits hold. Email change needs the new address. Mail server down or limit reached. Three languages. Nothing is sent outside in CI |
 | 2 Sign-in | Every role is denied what it should not do. Every route and command without a declared permission is closed, checked by a list of all routes. Another customer's data returns "not found". Staff and customer sessions do not cross. Forged requests fail |
-| 3 Settings | Sensitive settings refuse without a fresh sign-in. With second approval on, the same person is refused. A published version cannot change. Restore creates a draft. Two editors do not overwrite each other. Two publications at once: one waits, checks again, and is refused if its preview is out of date. A quote during publishing uses one publication number only. Unsafe values are refused in the form, the API and import. Account limits are respected |
+| 3 Settings | Sensitive settings refuse without a fresh sign-in. With second approval on, the same person is refused. A published version cannot change. Restore creates a draft. **Personal limits:** no record means zero, for owners too. Nobody sets their own. Setting needs an owner, fresh sign-in and reason. Two editors do not overwrite each other. Two publications at once: one waits, checks again, and is refused if its preview is out of date. A quote during publishing uses one publication number only. Unsafe values are refused in the form, the API and import. Account limits are respected |
 | 3b Roles | [Section 5a](#5a-roles-and-assisted-registration) |
 | 4 Ledger | Section 3 |
 | 5 Prices | The worked example matches exactly. Thousands of random rules: buy below sell in each level, lowest sell above highest buy, no gain by going round currencies even with zero commission, rounding never against us. Rule order. Preview equals result. A customer price never appears in a public or cached answer. Stale, failed, conflicting, jumping and malformed sources. No automatic move to another market. **Changed page or API format, swapped buy and sell, toman instead of rial: refused, never published.** Switch to fallback and manual rate without a release. A source without permission record cannot be switched on. Publishing after confirmation only. The page reader stops at a refusal, login or captcha |
@@ -56,6 +56,9 @@ These tests are the condition for keeping our own ledger.
 | Two transfers, one before and one after the deadline | Late payment |
 | **Two payment instructions, 60,000,000 and 57,000,000 toman** | One credit of 20,800 TRY, one commission calculation, when both are held. Exact [entries](LEDGER.md#one-request-two-company-accounts) |
 | Instructions that add up to more or less than the total, one rial too much | Refused |
+| **The [example with A, A2 and A3](WORKFLOWS.md#what-an-instruction-counts)**, step by step | Exactly these numbers. Sum always 117,000,000. Original amounts unchanged. The late 60,000,000 stay unallocated |
+| Partial payment on two old instructions, in both orders, and at the same moment as a replacement | One sum, one settlement, no instruction above its original amount |
+| Money allocated to a replaced instruction is recalled before settlement | "Not yet instructed" rises by it. Nothing credited |
 | B paid to account A. A paid twice. Receipt of A used for B | Linked by staff. Second stays not allocated. B stays open |
 | **Room on accounts:** the [example](WORKFLOWS.md#room-on-a-receiving-account) with 150,000,000 | Exactly these numbers after each step |
 | Two requests want the last room at the same moment. One request with two instructions, room for only one | One gets it. None is sent |
@@ -71,6 +74,8 @@ These tests are the condition for keeping our own ledger.
 | One instruction withdrawn while its money arrives, at the same moment | Recorded and allocated once. Customer was told |
 | A in time, B late. A recalled before and after settlement | Late payment for all. Open again. Partial recall |
 | Both transfers recorded by two people at the same moment | One settlement |
+| **One employee settles for two customers at the same moment,** room in the daily limit for one | One passes, one refused. Counter = sum of actions. No deadlock in 1,000 runs, also with the customers in opposite order |
+| PR 7 without a limit record for this person | Every money action refused |
 | Parts below, total above: customer limit, personal limit, exposure limit, reporting threshold | Refused or sent to compliance, as for one payment |
 | Too little, too much, other company account, other currency | Exact entries from [LEDGER.md](LEDGER.md#2-bank-transactions-and-allocation) |
 | New terms: accept twice, accept after lapse, accept an older version, staff try to accept | One result, refused, refused, refused |
@@ -97,6 +102,9 @@ The Telegram side is simulated from PR 7, so the rule is proven before real Tele
 | Every row of the [release table](WORKFLOWS.md#when-it-is-released) | Counters return to zero |
 | Limit lowered below current use | Open requests stay, new ones wait |
 | Stock figure missing or too old | Counts as zero |
+| **[Free stock](WORKFLOWS.md#what-we-can-deliver) example**, and each step alone: allocation, late payment, partial payment, refund approved, sent, settlement | Exactly these numbers. Start is 20,000, not 70,000 |
+| Random steps | Free stock = own position − money others owe us or on its way − cashbox − promised − reserve. The liabilities report shows the same lines |
+| Acceptance at the same moment as a settlement or a treasury payment in this currency | One after the other. Never promised twice |
 | Counter changed on purpose | Daily check finds it and stops new quotes |
 
 ### 4b. Payouts and refunds
@@ -109,14 +117,40 @@ Refund records in PR 7. Sending in PR 10, crypto in PR 11.
 | New attempt while one is open or uncertain | Refused |
 | "Not sent" without statement, pending list or fresh sign-in | Refused |
 | Partial, too much, wrong account | Exact entries from [LEDGER.md](LEDGER.md#6-payouts-that-go-wrong) |
-| Returned after completion, also twice | Credited once. Sum never above the payout |
+| **Return of each kind:** withdrawal, refund, wrong transfer, too much, crypto, supplier payment | Exactly the [table](LEDGER.md#what-a-returned-payment-does) |
+| Returned refund: payer unknown, a third party, a customer with a wallet, a restricted customer | Always the same refund payable. No wallet changes |
+| Returned withdrawal of a restricted customer | Credited, cannot leave |
+| Return in two parts, same line twice, message before the money, above the attempt, before the debit is seen | Added up, once, no entry, surplus unallocated, waits |
+| **Wrong account, then replacement** | Exactly the example: delivered 1,000, left the bank 2,000, error 1,000, then 950 back and 50 loss |
+| Two owners approve, or two devices start, at the same moment. Approval used twice | One |
+| Replacement by someone who is not an owner, without incident or evidence, above what is still owed, while an attempt is uncertain | Refused |
+| 600 right, 400 wrong. Replacement goes wrong too | Still owed 400. New approval needed |
+| Wrong transfer comes back before, and after the replacement | Approval lapses. Payout error closes, customer not credited |
+| Replacement when personal or company day limit is used up | Refused. The wrong transfer counted too |
 | Refund above what is left of the bank transaction, or two refunds at once | Refused |
 | Daily limit reached, or comparison too old | Refused, owners alerted |
-| Outgoing bank line without an attempt | Critical alert |
+| Withdrawal or refund line without an attempt | Critical alert |
+| Each [kind of outgoing line](TREASURY-AND-PNL.md#every-outgoing-line-has-one-explanation) with the right, a wrong and no evidence (PR 10, 10b, 13) | Explained, refused, critical |
+| Supplier payment, own transfer, bank cost, owner capital (PR 10b) | Explained without an attempt, no false alarm |
+| One explanation for two lines, parts that do not equal the line, "cost" without permission | Refused |
 
 ### 4c. Bank recall, PR 10
 
 Cases A to G of [LEDGER.md](LEDGER.md#4-when-a-bank-takes-money-back) with exactly those entries. Also: recall at the same moment as a withdrawal starts (one waits, no wallet below zero), notice without debit (no entry), write-off by someone who is not an owner (refused), payment after write-off.
+
+**[Several recalls](LEDGER.md#several-recalls-of-one-purchase).** Ledger part in PR 4, cases in PR 10, matching in 13b.
+
+| Case | Expected |
+|---|---|
+| 10,000, then 33,770, with and without commission | Exactly the two tables. Same end as one full recall |
+| Each row of the order of events | Exactly these numbers |
+| Random debits, recoveries, payments and money given back, with any wallet balance | Nothing ever above the original. Debt formula holds. Rounding zero when all is undone. Commission back at most once |
+| Two recoveries, or a recovery and a withdrawal, at the same moment | One after the other. No wallet below zero |
+| Same debit or recovery twice. Debit above the ceiling | No entry. Surplus to payout error |
+| Full reversal after a partial recovery. Partial recovery after a full reversal | Refused |
+| Wrong recovery reversed, then entered correctly | Totals down, then right |
+| Payment that went to a purchase, a wallet and a refund | Taken in the fixed order |
+| Recall of money paid on two instructions | Each bank transaction has its own ceiling, the purchase a common one |
 
 ### 4d. Enquiries and staff-created requests, PR 7b
 
@@ -162,7 +196,7 @@ PR 3b. Each line is tried on the screen **and** directly through the API.
 | Permission removed while the person works | Refused at the next click. Claims end |
 | Suspended person with an open page and a valid cookie | Refused |
 | Customer price level changed to Partner | No right changes |
-| Daily limit, two approvals at the same moment | One is refused |
+| Full limit editor against the plain form of PR 3 | Same records, same rules |
 | Assisted registration: no evidence, old code, code of another browser, code twice, own account | Refused |
 | Identity document as proof of a mailbox | Account opens, mailbox stays unverified |
 | Received message: sender check failed, wrong code, another address | Mailbox stays unverified |

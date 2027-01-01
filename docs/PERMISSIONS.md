@@ -42,7 +42,7 @@ A fixed list in the code. A new permission comes with the feature it protects. M
 | Automation | See. **Pause, resume, run, confirm an uncertain message** |
 | Content, languages, branding | Edit. Publish |
 | Administration | See audit. **Manage staff and roles** |
-| **Owner only, cannot be given away** | Approval rules, payout limits, write-off, opening balances, second attempt after a wrong transfer, making or removing an owner |
+| **Owner only, cannot be given away** | Approval rules, payout limits, write-off, opening balances, [replacement after a wrong transfer](WORKFLOWS.md#replacement-after-a-wrong-transfer), making or removing an owner |
 
 ## 4. Limits
 
@@ -51,7 +51,13 @@ A person can have limits for settlement, payouts, manual quotes, commission waiv
 - Above the limit the button says who can do it. The request can be handed over.
 - Limits count the **whole request**, never one payment instruction or one part. Parts of one deal are added together.
 - Without a value the limit is zero for money actions. An owner sets it on purpose.
-- A limit counter is locked and raised in the same transaction as the action.
+- A limit counter is locked and raised in the same transaction as the action, as number 7 of the [lock order](LEDGER.md#8-database-transactions-and-locks). Two actions of one person for two customers at the same moment: one waits, then sees the raised counter.
+- Payouts count **everything that is sent**, also a wrong transfer and its replacement. Reversed or returned money does not lower the day's use.
+- Amounts are turned into the reporting currency at the saved price. The day follows the set time zone.
+
+Example: daily limit 100,000,000 toman, 70,000,000 used. Two settlements of 20,000,000 for two customers start together. The first makes it 90,000,000. The second would make 110,000,000 and is refused.
+
+**From the first money action on.** PR 3 brings the limit records, the counter, the check and a plain form: an owner sets a person's limits with fresh sign-in, reason and history. Everyone starts at zero, owners too, and the first owner gets theirs at installation, written to the audit log. PR 7 uses it from its first settlement. There is no switch to go without.
 
 Limits come on top of the [exposure limits](WORKFLOWS.md#10-exposure-limits) and the [approval rule](WORKFLOWS.md#8-who-may-do-what). One person is enough by default. Two people can be switched on for each action.
 
@@ -101,4 +107,4 @@ The admin screens use the [access checks of shadcn-admin-kit](https://marmelab.c
 
 ## 8. When
 
-PR 2: the permission list, closed by default, starting roles. **PR 3b: role editor, limits, staff accounts, history.** Before: custom roles in PR 14.
+PR 2: the permission list, closed by default, starting roles. **PR 3: personal limits with a plain form, and their counter.** **PR 3b: role editor, full limit editor, staff accounts, history.** Before: custom roles in PR 14.

@@ -28,8 +28,9 @@ One line on a bank statement is one **bank transaction**. It is recorded once an
 | Record | Holds | Rules |
 |---|---|---|
 | `bank_transactions` | Company account, direction, bank transaction ID, amount, booking time, sending time and its basis, payer or payee account, evidence, who recorded it | Unique on company account, direction and bank ID. Not updatable |
-| `payment_allocations` | Bank transaction, target (request **and payment instruction**, wallet, refund, debt), amount, journal | Allocated total can never exceed the transaction. Checked under a lock on the transaction, with a database check |
-| `payouts` | Kind (withdrawal, refund, crypto delivery), amount, locked destination | One open attempt at a time |
+| `payment_allocations` | Bank transaction, target, amount, journal. Incoming: request **and payment instruction**, wallet, refund, debt, [returned attempt](#what-a-returned-payment-does). Outgoing: exactly one [kind of movement](TREASURY-AND-PNL.md#every-outgoing-line-has-one-explanation) | Allocated total can never exceed the transaction. Checked under a lock on the transaction, with a database check |
+| `payouts` | Kind (withdrawal, refund, crypto delivery), amount, locked destination, delivered total | One open attempt at a time. Delivered never above the amount |
+| `payout_replacements` | Payout, wrong attempt, incident, amount, evidence, owner, state | [Used once](WORKFLOWS.md#replacement-after-a-wrong-transfer). One open per payout |
 | `payout_attempts` | Attempt ID, number, amount, person, start, result, proof | Never edited after its result. [Rules](WORKFLOWS.md#payout-attempts) |
 
 **Bank without a usable ID, or one that repeats IDs:** the identity is then account, direction, booking date, amount, other party and the line on the statement. If a real second transfer looks the same, a person confirms it with the statement line, a reason and a fresh sign-in, and the owners are alerted. Without that it is refused as a duplicate.
@@ -96,7 +97,7 @@ If B never comes, the 600,000,000 stays held until the customer accepts new term
 | Refund of A decided | Held for request, IRR | 600,000,000 | |
 | | Refund payable, IRR | | 600,000,000 |
 
-**Database rules:** allocations to one instruction never exceed its amount, allocations to a request never exceed its total, the sum of valid instructions equals the total at every commit, and one bank transaction is one row whichever instruction it pays.
+**Database rules:** allocations to one instruction never exceed its original amount, allocations to a request never exceed its total, and at every commit allocated money + open instructions + "not yet instructed" = the total ([how it is counted](WORKFLOWS.md#what-an-instruction-counts)). One bank transaction is one row whichever instruction it pays.
 
 ### Partial payment
 
@@ -165,7 +166,7 @@ stateDiagram-v2
 - **Destination:** the account the money came from. Any other needs a compliance decision with a reason.
 - Refunds of one bank transaction can never exceed what is still unspent from it.
 - While a refund is uncertain, the debt to the payer stays in "Refund payable" and no second attempt can start.
-- Returned by the bank: the money comes in as a new bank transaction and goes back to "Refund payable".
+- Returned by the bank: the money comes in as a new bank transaction and goes back to "Refund payable" of **this** refund, never to a wallet. [All kinds](#what-a-returned-payment-does)
 
 ## 4. When a bank takes money back
 
@@ -264,6 +265,71 @@ Nothing is left, so only part 1 is written. Debt: **43,770.00 TRY**. The withdra
 
 228.46 USD at 43.77 is 9,999.69 TRY. We round down what we take. The commission of the original deal stays, because the deal still stands for the rest.
 
+### Several recalls of one purchase
+
+Every debit and every recovery is its own record that names the original purchase and is never edited. **They are counted together, never one by one.**
+
+| Running total of the purchase | Never above | In the example |
+|---|---|---|
+| Recalled: bank debits − money given back by the bank | What this payment brought in, and price + commission | 43,770.00 |
+| USD taken back | USD sold | 1,000.00 |
+| Price undone | Original price | 43,770.00 |
+| Base value undone | Original base value | 245,112,000 toman |
+| Commission given back | Original commission | 0, or 100.00 |
+| Rounding still open | One rounding step. **Zero** when everything is undone | 0.31, then 0 |
+
+**How each recovery is calculated,** under the lock of the purchase:
+
+1. *Net recalled* = debits − what the customer paid back or we recovered another way − what the bank gave back against the debt.
+2. *USD to take, in total* = sold USD × net recalled ÷ price, rounded down. Once net recalled reaches the price, it is all of it. Take the difference to what was taken before, at most what is available.
+3. *Price and base value undone, in total* = original × USD taken ÷ USD sold, rounded down. Post the difference to the total before. **The last recovery takes exactly the rest.**
+4. Earlier rounding is taken back in the same journal. A new rounding is booked only if everything this recall allows was taken.
+5. Commission is given back **once**: when all USD are back, and for the part that was recalled beyond the price.
+
+So always: **debt = net recalled − price undone − commission given back − open rounding.**
+
+Example continued: after the 10,000, the bank takes the other 33,770. No commission.
+
+| Step | Account | Debit | Credit |
+|---|---|---|---|
+| Second debit | Customer debt, TRY | 33,770.00 | |
+| | Company bank, TRY | | 33,770.00 |
+| Last recovery | Wallet, available, USD | 771.54 | |
+| | Currency position, USD | | 771.54 |
+| | Currency position, TRY | 33,770.31 | |
+| | Customer debt, TRY | | 33,770.00 |
+| | Rounding, TRY | | 0.31 |
+
+Together: 1,000.00 USD, 43,770.00 TRY, rounding 0, debt 0. The same as one full recall.
+
+With a commission of 100.00 the customer had paid 43,870. The second debit is 33,870, and the last recovery gives the commission back:
+
+| Step | Account | Debit | Credit |
+|---|---|---|---|
+| Second debit | Customer debt, TRY | 33,870.00 | |
+| | Company bank, TRY | | 33,870.00 |
+| Last recovery | Wallet, available, USD | 771.54 | |
+| | Currency position, USD | | 771.54 |
+| | Currency position, TRY | 33,770.31 | |
+| | Commission income, TRY | 100.00 | |
+| | Customer debt, TRY | | 33,870.00 |
+| | Rounding, TRY | | 0.31 |
+
+| Order of events, paid 43,870 with commission | Result |
+|---|---|
+| All recalled, only 400 USD there | 17,508.00 undone. Debt **26,362.00**. Commission not yet given back |
+| Then the other 600 USD become available | 26,262.00 undone, 100.00 commission back. Debt 0 |
+| All recalled, the customer first pays 5,000 | 38,870 remain. 888.05 USD for 38,869.94, rounding 0.06. Debt 0. The customer keeps 111.95 USD, and the commission stays |
+| The purchase cannot cover it | Then TRY in the wallet, then another currency at [today's price](#c-the-money-was-converted-afterwards). That part of the purchase stays valid |
+| The bank gives money back | Lowers the debt. What exceeds the debt goes to the wallet. Nothing already undone is reopened |
+| A new debit after that | Counts again. The ceilings above still hold |
+| A debit above the ceiling | The surplus is a payout error, [case G](#g-the-same-recall-is-reported-again) |
+| The same debit or recovery twice | First record shown. No entry |
+
+- **One payment, several uses:** a recall first takes what is not allocated, then what is held, then what this payment put into the wallet, then the purchase.
+- **No second way to undo it:** after the first recovery, the full reversal of the purchase is refused. A wrong recovery is itself reversed in full, latest first, and the totals go down again.
+- **Matching:** each recovery is its own trade with its own number. It closes what is still open of the original first. [Rule and example](TREASURY-AND-PNL.md#undoing-a-trade-in-parts)
+
 ### G. The same recall is reported again
 
 | What comes | Result |
@@ -311,23 +377,73 @@ Money sent wrongly by us is **our** problem. The customer's reservation stays un
 | | Company bank, USD | | 1,100.00 |
 | Sent to the wrong account | Payout error, USD | 1,000.00 | |
 | | Company bank, USD | | 1,000.00 |
-| Bank returns it **after completion** | Company bank, USD | 1,000.00 | |
+| Bank returns a **withdrawal** after completion | Company bank, USD | 1,000.00 | |
 | | Received, not allocated, USD | | 1,000.00 |
 | Then credited | Received, not allocated, USD | 1,000.00 | |
 | | Wallet, available, USD | | 1,000.00 |
 
 - Too little: the other 100 needs a new attempt.
-- Wrong account: a new attempt needs an owner, because money leaves twice.
-- Returned: credited to the wallet, never sent again automatically. If the bank kept a cost, staff decide who carries it, as its own line. Returns can never add up to more than the payout.
+- Wrong account: the obligation to the customer is still open. Sending again means money leaves twice, so only an owner can allow a [replacement](WORKFLOWS.md#replacement-after-a-wrong-transfer).
 - A payout error ends when the money comes back, or an owner writes it off.
-- Crypto delivered wrongly cannot come back. The customer's money stays reserved, an incident opens, and an owner decides.
+- **Delivered to the right account** never exceeds the amount of the payout. **What left our bank** can, and is always recorded in full.
+
+Example: 1,000 USD, first to a wrong account, then a replacement. Later the bank recovers 950.
+
+| Step | Account | Debit | Credit |
+|---|---|---|---|
+| Attempt 1, wrong account | Payout error, USD | 1,000.00 | |
+| | Company bank, USD | | 1,000.00 |
+| Attempt 2, replacement, right account | Wallet, reserved, USD | 1,000.00 | |
+| | Company bank, USD | | 1,000.00 |
+| 950 come back from attempt 1 | Company bank, USD | 950.00 | |
+| | Received, not allocated, USD | | 950.00 |
+| Allocated to attempt 1 | Received, not allocated, USD | 950.00 | |
+| | Payout error, USD | | 950.00 |
+| Owner writes off the rest | Bad debt loss, USD | 50.00 | |
+| | Payout error, USD | | 50.00 |
+
+Payout 1,000. Delivered 1,000. Left the bank 2,000. Came back 950. Our loss 50. The customer is never credited for the 950.
+
+### What a returned payment does
+
+**This table is the only rule.** What was sent decides where the money goes, not who the money seems to belong to. Each real incoming transfer is one bank transaction. It starts in "Received, not allocated" and is allocated to the **attempt** it returns.
+
+| What came back | Goes to | Then |
+|---|---|---|
+| **Withdrawal**, delivered part | Available wallet of the **same customer** | A restriction stays in force: credited, cannot leave. Never sent again by itself. A new withdrawal is needed |
+| **Refund**, delivered part | "Refund payable" of the **same refund** | Corrected destination, new attempt. Also if the payer is unknown, a third party or a customer with a wallet |
+| **Wrong account or too much**, any payout | "Payout error" of that attempt, until it is closed | No customer is credited. If it was written off: against the same loss account |
+| **Crypto** | Nothing by itself | Incident. Only evidence on the network, and an owner's decision, lead to an entry |
+| Supplier payment | The supplier's account | Deal is checked |
+| Attempt not known yet | Stays "Received, not allocated" | A person finds it. Age is shown and alerted |
+
+- **One attempt with both:** the payout error is closed first, the rest follows the kind of payout.
+- **Partial returns** add up. Together never more than the attempt. A surplus stays unallocated and opens a case.
+- **Message without money:** a case, no entry. The same bank line twice: first record shown.
+- **Came back before our statement showed it leaving:** the return waits unallocated until the attempt is resolved.
+- **The bank kept a cost:** staff decide who carries it, as its own line.
+
+Example: 1,230 TRY were refunded to an unknown payer. The bank returns 1,215 and keeps 15, which we carry.
+
+| Step | Account | Debit | Credit |
+|---|---|---|---|
+| Comes back | Company bank, TRY | 1,215.00 | |
+| | Received, not allocated, TRY | | 1,215.00 |
+| Allocated to the refund | Received, not allocated, TRY | 1,215.00 | |
+| | Refund payable, TRY | | 1,215.00 |
+| Cost, ours | Bank costs, TRY | 15.00 | |
+| | Refund payable, TRY | | 15.00 |
+
+We owe the payer 1,230 again. No wallet has changed.
+
 
 ## 7. Corrections
 
 | Rule | Detail |
 |---|---|
 | **Full reversal only** | A journal can be reversed once, completely. The database allows one reversal for each journal |
-| **No partial reversal** | A partial recall, refund or return is a **new** kind of journal that names the original. A running total under lock keeps the sum of such journals within the original amount |
+| **No partial reversal** | A partial recall, refund or return is a **new** kind of journal that names the original. A running total under lock keeps the sum of such journals within the original amount. [Recalls](#several-recalls-of-one-purchase) |
+| **Never both** | A journal with such partial journals cannot be reversed in full |
 | Reversal refused | When later journals already build on it. Those are undone first, or the steps in section 4 are used |
 | Reversal of a reversal | Not possible. The correct entry is posted again |
 
@@ -337,21 +453,26 @@ One command is one database transaction. It never waits for a bank, email or Tel
 
 **Isolation:** PostgreSQL "read committed" with explicit row locks. Database checks are the second line of defence. "Serializable" is not needed, because every total we rely on lives in a row that is locked before it is read.
 
-**Locks are always taken in this order.** Several rows of one kind are locked by ascending ID.
+**This is the only lock order.** Other pages refer to it. A command skips what it does not need, but never goes back. Several rows of one kind are locked by ascending ID.
 
 | # | Row | Protects |
 |---|---|---|
 | 1 | Idempotency key | The same command twice |
 | 2 | Customer | All money commands of one customer, and restrictions |
-| 3 | Request, then its proposal or payout | State, terms, attempts |
+| 3 | Request, then its proposal, payout, replacement approval, recall case | State, terms, attempts, running totals of recalls |
 | 4 | Bank transaction | Allocation |
 | 5 | Supplier deal | Its completed part |
 | 6 | Room on company accounts | [Reservations and real use](WORKFLOWS.md#room-on-a-receiving-account) |
-| 7 | Exposure counters: customer, pair or currency, service and level, company | [Limits](WORKFLOWS.md#10-exposure-limits) |
-| 8 | Ledger accounts | Balances |
-| 9 | Matching book of a currency | [Matching](TREASURY-AND-PNL.md#2-how-matching-works) |
+| 7 | **Staff limit counter:** person, kind of action, day | [Personal limits](PERMISSIONS.md#4-limits) |
+| 8 | Exposure counters: customer, pair or currency, service and level, company | [Limits](WORKFLOWS.md#10-exposure-limits), [free stock](WORKFLOWS.md#what-we-can-deliver) |
+| 9 | Ledger accounts | Balances |
+| 10 | Matching book of a currency | [Matching](TREASURY-AND-PNL.md#2-how-matching-works) |
 
-Rules, restriction, approval and permission are read **after** the locks. Audit and outbox rows are written last.
+**One employee, two customers, the same moment:** both commands hold different rows up to number 6. At number 7 one waits, then sees the raised counter. Nobody waits in a circle, because nobody goes back up.
+
+Publishing settings and changing roles have their [own lock](ADMIN-CONFIGURATION.md#publishing-at-the-same-time) and never take one of these rows. A new limit therefore counts for the next command that reads it.
+
+Rules, restriction, approval, permission and limit values are read **after** the locks. Audit and outbox rows are written last.
 
 **Retry:** only after a deadlock or serialization error, at most three times with a short random wait, as the whole command with the same ID. After that the person sees "try again", and nothing has changed. A check that fails is never retried.
 

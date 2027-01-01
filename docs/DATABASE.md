@@ -7,7 +7,8 @@ This describes the model. It is not a migration.
 | Area | Tables | PR |
 |---|---|---|
 | People | `customers`, `staff`, `sessions`, `roles`, `role_permissions`, `staff_roles` | 2 |
-| Limits, assisted registration | `staff_limits`, `limit_usage`, `assisted_registrations`, `mailbox_checks` (address, method, evidence, person, reason) | 3b |
+| Personal limits | `staff_limits` (person, kind of action, per transaction, per day), `limit_usage` (person, kind, day, used) | 3 |
+| Assisted registration | `assisted_registrations`, `mailbox_checks` (address, method, evidence, person, reason) | 3b |
 | Settings | `config_revisions` (kind, key, version, state, content, author, approver, reason, times) | 3 |
 | Audit and jobs | `audit_log`, `outbox`, `idempotency_keys`, pg-boss tables | 1, 3 |
 | Company accounts | `company_accounts` (bank, cashbox, coin stock) | 3 |
@@ -18,20 +19,20 @@ This describes the model. It is not a migration.
 | KYC | `kyc_cases`, `kyc_documents`, `kyc_decisions`, `document_views` | 6 |
 | Video | `video_challenges`, `kyc_videos` | 6b |
 | Customer accounts | `customer_bank_accounts`, `bank_account_checks` | 6 |
-| Requests | `quotes`, `requests`, `request_terms`, `request_claims`, `commission_calculations`, `request_events`, `approvals`, `payment_instructions` (version, state, first opened), `receipts`, `settlements`, `internal_notes` | 7 |
+| Requests | `quotes`, `requests`, `request_terms`, `request_claims`, `commission_calculations`, `request_events`, `approvals`, `payment_instructions` (original amount, version, state, first opened), `receipts`, `settlements`, `internal_notes` | 7 |
 | Trades | `trades`, `trade_legs`: [one trade, one or two legs](TREASURY-AND-PNL.md#one-trade-one-or-two-legs) | 7 |
 | Enquiries | `enquiries` (origin, conversation reference, creator, state), manual quotes are rows in `quotes` | 7b |
 | Exposure | `exposure_counters`, `exposure_holds` | 7 |
 | Incoming money | `bank_transactions`, `payment_allocations` | 7 |
 | Restrictions | `customer_restrictions` (what is blocked, reason, case, start, end) | 7 |
-| Outgoing money | `payouts` (withdrawal, refund, crypto), `payout_attempts` | Refund records 7, sending 10, crypto 11 |
-| Recalls | `recall_cases`, `debt_actions` | 10 |
+| Outgoing money | `payouts` (withdrawal, refund, crypto), `payout_attempts`, `payout_replacements` | Refund records 7, sending 10, crypto 11 |
+| Recalls | `recall_cases`, `recall_events` (notice, debit, money given back), `recovery_events` (number, original, amounts, journal, trade), `debt_actions` | 10 |
 | Email and notices | `email_deliveries` (template, state, attempts, reason, no content) | 2, 8 |
 | Jobs | `automation_state` (last success, next run, failure, paused until) | 9 |
 | Telegram | `notification_destinations`, `notification_deliveries`, `channel_posts` | 8, 12 |
-| Treasury | `suppliers`, `supplier_deals`, `supplier_movements`, `supplier_completions`, `own_transfers`, `expenses`, `bank_balances`, `reconciliation_items` | 10b |
-| Results | `lot_matches`, `report_runs` (rule version, cut-off, totals), `report_equivalents` (price level, currency, rate, snapshot, source, time, rule version, person, version) | 13b |
-| Closing rates | `closing_rates` (price level, rate, snapshot), saved once per day and currency | 7 |
+| Treasury | `suppliers`, `supplier_deals`, `supplier_movements`, `supplier_completions`, `own_transfers`, `expenses`, `bank_balances`, `reconciliation_items` | 10b. Bank costs of payouts in `expenses` from 10 |
+| Results | `lot_matches`, `report_runs` (rule version, cut-off, totals), `report_equivalents` (price level, currency, rate, snapshot, source, time, rule version), `rate_additions` (day, currency, version, rate, evidence, person, reason) | 13b |
+| Closing time | `report_cutoffs` (day, closing time, settings revision, price level, publication number), `closing_rates` (day, currency, rate, snapshot, or none valid). [Once per day](TREASURY-AND-PNL.md#what-counts-at-the-closing-time) | 7 |
 | Compliance | `screening_results`, `monitoring_alerts` | 16 |
 
 Currencies, pairs, sources, price rules, commission rules, validity rules, exposure and payout limits, market calendars, refresh schedules, approval rules, support links, limits, templates, notification events, post schedules, report settings (closing time, time zone, price level), KYC and video rules, account field lists, FAQ and banners are kinds of `config_revisions`. There is no separate settings table to keep in step.
@@ -53,9 +54,10 @@ Identity credentials live in Keycloak's own database. Files live on the encrypte
 | `ledger_journals` | One event, unique key made of kind and source record (settlement, allocation, attempt, recall), immutable |
 | `ledger_entries` | Sum per journal and asset is zero, checked at commit |
 | `ledger_balances` | Written only by the posting function |
+| `undo_totals` | One row per journal that is undone in parts: amounts, base value, commission, open rounding. Written only by the posting function |
 | `reservations` | Active, used or released. Each change points to a journal |
 
-Enforced by the database: `NUMERIC(38,0)`, no wallet and no customer debt below zero, no direct writes by the application, no duplicate key, one **full** reversal per journal. [No partial reversals](LEDGER.md#7-corrections).
+Enforced by the database: `NUMERIC(38,0)`, no wallet and no customer debt below zero, no direct writes by the application, no duplicate key, one **full** reversal per journal, and none for a journal with partial recoveries. [No partial reversals](LEDGER.md#7-corrections).
 
 There are **no** tables for crypto balances, deposit addresses or keys.
 
@@ -68,20 +70,25 @@ There are **no** tables for crypto balances, deposit addresses or keys.
 | A bank transaction exists once | Unique company account, direction and bank ID, or the [replacement identity](LEDGER.md#2-bank-transactions-and-allocation). Near duplicates go to a person |
 | Money from a bank transaction is used once | Allocated total never above its amount, checked by the database under a lock |
 | Refunds, returns and recalls never exceed their source | Running total on the source row, with a check |
+| Recalls of one purchase never undo more than the purchase | `undo_totals` locked and raised with each recovery. Checks: amounts, base value and commission never above the original, last part equals the rest. [Rule](LEDGER.md#several-recalls-of-one-purchase) |
+| A returned payment goes to one place | Allocated to the attempt. Target follows the kind of payout, checked by the database. A refund can never lead to a wallet. [Table](LEDGER.md#what-a-returned-payment-does) |
+| The customer is paid once | Delivered total on `payouts` never above its amount. Gross amounts are on the attempts |
+| One replacement per wrong transfer | One open `payout_replacements` row per payout. Used by exactly one attempt |
+| An outgoing line has one explanation | Allocations of the line add up to it. Each target used once. [List](TREASURY-AND-PNL.md#every-outgoing-line-has-one-explanation) |
 | Accepted promises stay within limits | [Counters](WORKFLOWS.md#10-exposure-limits) locked and raised in the acceptance transaction |
-| Payment instructions add up | Checked at commit under the request lock: open and received instructions equal the total. Allocations never above instruction or request |
-| A sent instruction never changes | No update right except its state. A new version is a new row |
+| Payment instructions add up | Checked at commit under the request lock: allocated + still open + not yet instructed = total. [Count](WORKFLOWS.md#what-an-instruction-counts). Allocations never above instruction or request |
+| A sent instruction never changes | No update right except its state. The original amount stays, also after a partial payment or replacement. A new version is a new row |
 | One enquiry for one conversation | Unique origin and conversation reference. One request per quote |
 | A video challenge works once | Unique row, used under lock, bound to case and session |
 | The last owner stays | Lock on the owner list, count checked in the same transaction |
-| Personal limits hold | `limit_usage` locked and raised in the same transaction |
-| A trade exists once | Unique source record and unique journal on `trades`. Legs unique on trade and number, and on trade and currency. One reversal per trade |
+| Personal limits hold | `limit_usage` locked and raised in the same transaction, number 7 of the [lock order](LEDGER.md#8-database-transactions-and-locks). No row in `staff_limits` means zero |
+| A trade exists once | Unique source record and unique journal on `trades`. Legs unique on trade and number, and on trade and currency. One full reversal per trade, or parts undone, never both |
 | Both legs or none | Checked at commit: one leg with the rial amount of the journal, or two opposite legs with equal base value |
 | A leg is matched once | Matched amounts never above the leg, under a lock for each currency |
 | A supplier deal never completes too much | Completed part calculated from paid and delivered totals under the deal lock. Unique deal and completion number. Never above the agreed amount |
 | An account never promises more room than it has | `account_usage` locked in ID order, checked and raised with the reservations in one transaction. One reservation per instruction. Only money on **its own** account lowers it. It ends once |
 | A mailbox is verified only with evidence | `verified` needs a row in `mailbox_checks` with an allowed method. Assisted registration writes none |
-| Published results never change | No update right on `report_runs`, its matches, closing rates and equivalents. A rate by hand is a new row |
+| Published results never change | No update right on `report_runs`, its matches, `report_cutoffs`, closing rates and equivalents. A rate by hand is a new version in `rate_additions`, beside the report |
 | A receipt is not used twice | Unique file checksum, warning to staff |
 | One person sends a payout | One open row in `payout_attempts` per payout, taken under a row lock. It has no expiry |
 | Two people do not work on one request | One active claim per request, with expiry. A claim never replaces the other rules |
@@ -98,7 +105,7 @@ There are **no** tables for crypto balances, deposit addresses or keys.
 
 ## 4. Concurrency
 
-Isolation, lock order and retries: [LEDGER.md](LEDGER.md#8-database-transactions-and-locks). Publishing settings: [ADMIN-CONFIGURATION.md](ADMIN-CONFIGURATION.md#publishing-at-the-same-time). Test the first use of a new account under load.
+Isolation, the one lock order and retries: [LEDGER.md](LEDGER.md#8-database-transactions-and-locks). No other page defines an order. Publishing settings: [ADMIN-CONFIGURATION.md](ADMIN-CONFIGURATION.md#publishing-at-the-same-time). Test the first use of a new account under load.
 
 ## 5. Sandbox and production
 

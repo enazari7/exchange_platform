@@ -71,7 +71,7 @@ A request is paid to one or several of our accounts. Example: 20,800 TRY at 5,62
 
 | Point | Rule |
 |---|---|
-| Sum | Open and received instructions together always equal the total. The server refuses anything else |
+| Sum | Allocated money + what is still open = the total. [Exactly](#what-an-instruction-counts). The server refuses anything else |
 | Number | One is normal. The most allowed is a setting, example 4 |
 | Account | Active, verified, same currency, [room](#room-on-a-receiving-account) in its daily and monthly limit |
 | Shown to the customer | Only fields that are filled in, valid and marked for customers: holder, bank, country, currency, account number, card number, IBAN or Sheba, text in the customer's language. Nothing empty, no internal note |
@@ -87,9 +87,35 @@ A request is paid to one or several of our accounts. Example: 20,800 TRY at 5,62
 | A has 61,000,000 | 60,000,000 for A. The other 1,000,000 is not allocated. With the customer's consent it is allocated to B, where 56,000,000 remain to be paid. Or it goes to the wallet, or back |
 | Amount of B sent to account A, or to another of our accounts | [Counted where it arrived](#money-on-an-old-or-another-account), allocated to B by staff. No second credit |
 | One of them late | The **last** transfer that completes the amount decides. [Late payment](#late-payment) for the whole request |
-| One taken back by the bank before settlement | That instruction is open again. Nothing was credited |
+| One taken back by the bank before settlement | That instruction is open again. If it was replaced, staff send a new one for the missing part. Nothing was credited |
 | One taken back after settlement | [Partial recall](LEDGER.md#f-partial-recall-10000-of-43770-try) with its amount |
 | Refund | Each transfer goes back to the account it came from, as its own refund |
+
+#### What an instruction counts
+
+Four numbers that are never mixed:
+
+| Number | Meaning | Changes |
+|---|---|---|
+| **Original amount** | What the customer was told to pay | Never |
+| **Allocated** | Real money allocated to it. Never above the original amount | With each allocation |
+| **Still open** | Original − allocated, while it is active. **Zero** once it is withdrawn or replaced | With allocation, withdrawal, replacement |
+| **Reserved on the account** | What may still arrive there. [Own rules](#room-on-a-receiving-account) | Independent of "still open" |
+
+**For the request: allocated (all instructions, old ones too) + still open (active ones) + not yet instructed = total.** "Not yet instructed" is normally zero. It is above zero only between withdrawing and sending new details, and staff see it as work to do. Original amounts are **never** added up for this check.
+
+Example, total 117,000,000, in millions. B (57) is already paid. The customer had opened A and A2. A is on account 1, A2 on account 2, A3 on account 3.
+
+| Step | Allocated | Still open | Sum | Reserved on accounts 1, 2, 3 |
+|---|---|---|---|---|
+| A (60) sent, B paid | B 57 | A 60 | 117 | 60, 0, 0 |
+| A replaced by A2 (60) | B 57 | A2 60 | 117 | 60, 60, 0 |
+| 40 arrive on A. A2 replaced by A3 (20) | B 57, A 40 | A3 20 | 117 | 20, 60, 20 |
+| 20 arrive on A3. Settled, one credit | B 57, A 40, A3 20 | 0 | 117 | 20, 60, 0 |
+| *Then* 60 arrive late on A2 | Unchanged. The 60 stay unallocated: wallet with consent, or refund | 0 | 117 | 20, 0, 0 |
+| Transit over, bank checked | Unchanged | 0 | 117 | 0, 0, 0 |
+
+Adding A's original 60 to A3 would give 80 for a debt of 60. Only its 40 count. No row of A, A2 or A3 was edited: each keeps its original amount, and only state and allocations are new.
 
 #### Room on a receiving account
 
@@ -129,8 +155,8 @@ Example, account 1 with 150,000,000 a day, 65,000,000 already received:
 
 | Case | What happens |
 |---|---|
-| Full amount on old instruction A, A2 still open | In one transaction A counts again and A2 is withdrawn. The customer is told at once not to pay A2. The reservation of A2 follows the table above |
-| Part of it on A, for example 40,000,000 | A counts with 40,000,000. A2 is replaced by A3 over 20,000,000 |
+| Full amount on old instruction A, A2 still open | In one transaction the money is allocated to A, which stays "replaced", and A2 is withdrawn. The customer is told at once not to pay A2. The reservation of A2 follows the table above |
+| Part of it on A, for example 40,000,000 | 40,000,000 are allocated to A. A2 is replaced by A3 over 20,000,000. [Example](#what-an-instruction-counts) |
 | Customer paid A **and** A2 | The first completes the amount. The second is not allocated: wallet with consent, or refund |
 | On one of our accounts that was never named | Received counts there. Staff allocate it to B with a reason. **The reservation on the account of B stays** |
 | On an account that is not authorised to receive | Recorded, **held, not allocated.** Alert to owners and compliance |
@@ -141,7 +167,7 @@ Example, account 1 with 150,000,000 a day, 65,000,000 already received:
 
 **Request and customer limits are raised once, at acceptance, with the total of the request.** Sending, replacing or withdrawing an instruction never changes them. One settlement row per request makes one credit and one commission certain.
 
-**Every day the system compares:** received on each account = its recorded bank transactions. Reserved = its open and "may still arrive" instructions. Valid instructions of a request = its total. Customer and exposure counters = open requests. A difference opens a case and blocks new instructions on that account.
+**Every day the system compares:** received on each account = its recorded bank transactions. Reserved = its open and "may still arrive" instructions. Allocated + still open + not yet instructed of a request = its total. Customer and exposure counters = open requests. A difference opens a case and blocks new instructions on that account.
 
 **Limits look at the whole.** Customer limits, staff limits, exposure limits, monitoring and reporting thresholds always use the total of the request, and open requests of one customer together. **Splitting is for our own logistics,** for example because we need money in two banks. It must never serve to stay below a limit of a bank, a law or our own rules. Staff choose a reason from a list. If each part is below a reporting threshold and the total is above it, the request goes to compliance before any details are sent.
 
@@ -294,6 +320,7 @@ stateDiagram-v2
   uncertain --> approved: proven not sent, with evidence
   sent --> uncertain: not on the statement in time
   sent --> completed: seen on the statement, wallet debited
+  sent --> approved: partial or wrong transfer proven, rest still owed
   completed --> returned: bank sent it back, wallet credited by a new entry
 ```
 
@@ -314,11 +341,42 @@ Withdrawals, refunds and crypto deliveries share these rules. Entries for each c
 | One at a time | The database allows one open attempt for each payout |
 | **Proof of not sent** | The bank statement **and** its list of pending and scheduled payments, from the start of the attempt until after the bank's own cut-off, without this attempt. For crypto: the wallet's history and the address on a public explorer, with nothing pending. File, reason and fresh sign-in are saved |
 | Uncertain | No new attempt, no release, no time limit that decides by itself. Reminders continue |
-| Retry | Only after proof of not sent, or for the rest of a partial transfer. Attempts together never exceed the payout. The second attempt alerts the owners. Beyond a set number, an owner must allow it |
+| Retry | Only after proof of not sent, or for the rest of a partial transfer. Without an owner: sent − come back + new attempt never above the payout (a bank cost we carry counts as come back). The second attempt alerts the owners. Beyond a set number, an owner must allow it |
+| After a wrong transfer | [Replacement](#replacement-after-a-wrong-transfer), only by an owner |
 | Partial or wrong transfer | What really left is recorded. The [entry](LEDGER.md#6-payouts-that-go-wrong) follows the bank, not the plan |
-| Returned after completion | New incoming bank transaction, credited to the wallet. The first payout stays in history |
-| Daily limits | Per payout, per person and per day for the company, set by an owner. Above the limit an owner must act, and all owners are alerted |
-| Daily comparison | Every outgoing line in bank and wallet is matched with an attempt. A line without one is a critical alert. If the comparison is older than a set time, new attempts are refused |
+| Returned after completion | New incoming bank transaction. **The kind of payout decides where it goes:** withdrawal to the wallet, refund back to "refund payable", wrong transfer to the payout error. [The one table](LEDGER.md#what-a-returned-payment-does) |
+| Daily limits | Per payout, per person and per day for the company, set by an owner. They count **everything that is sent**, also wrong transfers and replacements. Money that comes back does not lower the day's use. Above the limit an owner must act, and all owners are alerted |
+| Daily comparison | Every outgoing line in bank and wallet needs [one explanation](TREASURY-AND-PNL.md#every-outgoing-line-has-one-explanation). Withdrawals, refunds and crypto need an attempt. A line without an explanation is a critical alert. If the comparison is older than a set time, new attempts are refused |
+
+#### Replacement after a wrong transfer
+
+Five amounts are kept apart:
+
+| Amount | Example | Rule |
+|---|---|---|
+| Owed to the customer | 1,000 | Fixed |
+| Delivered to the verified account | 0, then 1,000 | **Never above what is owed** |
+| Still owed | 1,000, then 0 | Owed − delivered. A returned refund raises it again, a returned withdrawal does not |
+| Left our bank | 1,000, then 2,000 | Every transfer, always recorded. Can be above what is owed |
+| Payout error | 1,000 | Until it comes back or an owner writes it off |
+
+1. The wrong transfer is proven by the statement, booked as payout error, and has an incident. Nothing of this payout is open or uncertain.
+2. **An owner** approves a replacement: for this payout, this wrong attempt and this incident, with evidence, reason and fresh sign-in. At most what is still owed. All owners are alerted.
+3. The approval allows **one** attempt with its own new ID, for example `PX-2050-2`, to the customer's verified account. It lapses if the amount still owed, the destination or the incident changes first.
+4. Personal, payout and company limits count it in full.
+5. Recovery of the wrong transfer goes on separately. It never pays the customer.
+
+There is no general "send again" right. One owner is enough, unless the [approval rule](#8-who-may-do-what) asks for two.
+
+| Case | Result |
+|---|---|
+| Two owners, or two devices, at the same moment | One open replacement per payout. The second is refused |
+| 600 right, then 400 to a wrong account | Delivered 600, still owed 400. Replacement of at most 400. Left the bank: 1,400 |
+| The wrong transfer comes back **before** the replacement starts | The approval lapses. An ordinary new attempt is possible |
+| It comes back **after** | Closes the payout error. No credit to the customer |
+| The replacement also goes wrong | Second payout error, new incident, new approval |
+| An attempt is uncertain | Refused until it is resolved |
+| Refund, or crypto | The same rules. For crypto we plan with no return |
 
 **What software cannot do.** It allows one attempt inside the platform. It cannot stop someone from opening the bank or wallet and sending twice, or sending without an attempt. That is found by the daily comparison, and limited only by the limits in the bank and in the wallet themselves.
 
@@ -399,13 +457,46 @@ An accepted price is a promise that costs us money if the market moves. Without 
 | Locked amount per service, and per price level | Reporting currency |
 | Total for the company | Reporting currency |
 | Requests a customer accepted and never paid, within a chosen period | Number |
-| What we can deliver | The currency we promised, see below |
+| What we can deliver | The currency we promised, see [below](#what-we-can-deliver) |
 
 - **Every limit is checked, not just one.** Within one limit, the most specific value applies: customer, then level, then everyone.
 - Amounts are turned into the reporting currency with the price at acceptance. The same figure is released later, so counters always return to zero.
 - **A bank-paid service cannot be switched on** until the limits for open requests per customer and for the company total have values.
 
-**What we can deliver** in a currency = our bank balance or coin stock, minus customer wallets, minus refunds and unallocated money, minus what is already promised, minus a safety reserve. Coin stock is a figure staff enter, with a maximum age. The administrator chooses for each currency what happens when it is not enough: refuse, or accept and alert. Ready value: refuse. If the figure is missing or too old, it counts as zero. Purchases agreed with a supplier do not count until they are delivered.
+### What we can deliver
+
+The **free stock** of a currency. Every other page uses these words in this meaning.
+
+| | Line | Contains | Not in this line |
+|---|---|---|---|
+| | Stock | Our bank accounts in this currency, or coin stock, as in the ledger | Cashbox. Money on its way between our accounts. What suppliers or customers owe us. Payout errors. Agreed purchases not yet delivered |
+| − | Wallets | Available **and** reserved | |
+| − | Held for requests | Allocated to a request, not settled | Becomes ours only at settlement |
+| − | Not allocated | Arrived, not linked | |
+| − | Refunds payable | Decided, not yet sent | No longer in "held" or "not allocated" |
+| − | Other dues | What we owe suppliers and others in this currency | |
+| − | Promised | What accepted, unfinished requests will deliver in **this** currency | The money the customer pays with. That is in "held" or "reserved", in its own currency |
+| − | Safety reserve | Setting | |
+| **=** | **Free stock** | | |
+
+Each amount is in exactly one line. Every ledger step moves it from one line to another in one transaction, so nothing is missed and nothing is subtracted twice.
+
+| TRY, sample | Stock | Wallets | Held | Not allocated | Refunds | Promised | **Free** |
+|---|---|---|---|---|---|---|---|
+| Start | 100,000 | 30,000 | 50,000 | 0 | 0 | 0 | **20,000** |
+| 10,000 arrive | 110,000 | 30,000 | 50,000 | 10,000 | 0 | 0 | 20,000 |
+| Allocated, not settled | 110,000 | 30,000 | 60,000 | 0 | 0 | 0 | 20,000 |
+| Refund of it approved | 110,000 | 30,000 | 50,000 | 0 | 10,000 | 0 | 20,000 |
+| Refund sent | 100,000 | 30,000 | 50,000 | 0 | 0 | 0 | 20,000 |
+| The 50,000 are settled into USD | 100,000 | 30,000 | 0 | 0 | 0 | 0 | **70,000** |
+| Another customer is promised 15,000 TRY | 100,000 | 30,000 | 0 | 0 | 0 | 15,000 | 55,000 |
+| Settled into the wallet | 100,000 | 45,000 | 0 | 0 | 0 | 0 | 55,000 |
+
+Forgetting the held money at the start would show 70,000, which is wrong.
+
+- Coin stock also needs a figure staff enter, with a maximum age. The lower of ledger and figure counts. If it is missing or too old, it counts as zero.
+- The administrator chooses for each currency what happens when it is not enough: refuse, or accept and alert. Ready value: refuse.
+- It is read in one statement while the counter of this currency is locked. Treasury commands that take money out lock the same counter first.
 
 ### At acceptance
 

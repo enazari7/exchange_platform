@@ -2,14 +2,15 @@
 
 An online currency exchange office in English, Persian and Turkish. Customers buy, hold, convert and withdraw currencies, and buy crypto that is sent to their own wallet. Staff check every payment and can take over every automatic step. The platform holds no crypto and no keys.
 
-**Status: Phase 0, planning, revision 3 with the final product refinements.** There is no application, no deployment and no live funds. The baseline passed the FIRST review and awaits the SECOND review and Product Owner approval. The repository is public on purpose during development and becomes private before real customers.
+**Status: Phase 0, planning, revision 3 with the final product refinements.** There is no application, no deployment and no live funds. The SECOND review asked for nine corrections. They are made on paper and await a delta review by both reviewers and Product Owner approval. The repository is public on purpose during development and becomes private before real customers.
 
 ## Start here
 
 | To | Read |
 |---|---|
-| **Do the SECOND review** | [Handoff](docs/reviews/PHASE-0-SECOND-REVIEW-HANDOFF.md) |
-| See what changed last | [Answer to the final FIRST review](docs/reviews/PHASE-0-FIRST-DELTA-RESPONSE.md) |
+| **Do the delta review** | [Handoff](docs/reviews/PHASE-0-DELTA-REVIEW-HANDOFF.md) |
+| See what changed last | [Answer to the SECOND review](docs/reviews/PHASE-0-SECOND-REMEDIATION.md), before it [to the FIRST](docs/reviews/PHASE-0-FIRST-DELTA-RESPONSE.md) |
+| See the whole baseline in one place | [Handoff for the SECOND review](docs/reviews/PHASE-0-SECOND-REVIEW-HANDOFF.md) |
 | See the product refinements and open questions | [Final refinements](docs/reviews/PHASE-0-FINAL-REFINEMENTS.md) |
 | Get the earlier answers in two pages | [Revision report](docs/reviews/PHASE-0-REVISION-3.md) |
 | Make the open decisions | [Decision register](docs/DECISIONS.md) |
