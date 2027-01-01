@@ -1,6 +1,6 @@
 # Administrator configuration
 
-Goal: a normal, non-technical administrator runs the platform through forms, with previews and safe limits. The goal is **confirmed**. The mechanism is proposed (D-16).
+Goal: a normal, non-technical administrator runs the platform through forms, with previews and safe limits. The goal is **confirmed**. How the office keeps working when automation fails: [OPERATIONS.md](OPERATIONS.md). The mechanism is proposed (D-16).
 
 ## 1. One mechanism for everything
 
@@ -42,38 +42,43 @@ The database also refuses two active versions of one setting and two overlapping
 |---|---|---|
 | Low | Website text, FAQ, service descriptions, banners, translations, **support and social links**, alert recipients for non-critical events | One person with that permission, after preview |
 | High | Currencies, pairs, sources, price levels, special prices, **commission rules**, price validity rules, **exposure limits**, market hours, refresh schedules, limits, manual prices, **company bank accounts and payment instructions**, claim times, channels, schedules, post templates, KYC and bank account rules, retention, critical alert recipients, branding, customer message and email templates | One person with that permission, after preview, with a fresh sign-in. Company accounts also alert all owners |
-| Owner | Staff roles, approval rules, payout limits | An owner, with a fresh sign-in |
+| Owner | Approval rules, payout limits, opening balances | An owner, with a fresh sign-in |
+| Roles | Roles, permissions, personal limits | A person with that permission, inside [what they hold themselves](PERMISSIONS.md#6-what-nobody-can-do), fresh sign-in, reason |
 | Emergency | Pause a pair, service or channel | **Any one** authorised person, at once. Resuming needs a fresh sign-in |
 
-Permissions exist **before** any setting can be changed: sign-in is PR 2, settings are PR 3, prices are PR 5. Second approval exists as an [approval rule](WORKFLOWS.md#8-who-may-do-what) per action and starts switched off (D-23).
+Permissions exist **before** any setting can be changed: sign-in is PR 2, settings are PR 3, the role editor is PR 3b, prices are PR 5. Which permission each group needs: [list](PERMISSIONS.md#3-permissions). Second approval exists as an [approval rule](WORKFLOWS.md#8-who-may-do-what) per action and starts switched off (D-23).
 
 ## 3. Screens
 
 | Area | The administrator can | PR |
 |---|---|---|
-| Company bank accounts | Add an account with bank, country, currency, holder and identifiers. Switch receiving and paying on or off. Set daily and monthly limits, instructions per language and internal notes. See history | 3 |
+| Company accounts: bank, cashbox, coin stock | Add an account with bank, country, currency, holder, account number, card number, IBAN or Sheba. The form asks only for fields that fit the country and checks their digits. Mark what customers see. Switch receiving and paying on or off. Daily and monthly limits, instructions per language, evidence of the right to use it, internal notes, history | 3 |
 | Currencies and pairs | Add, activate, set decimals, units and limits | 3, 5 |
-| Rate sources | Choose main and fallback sources, age and change limits, manual price | 5 |
+| Rate sources | For each pair: main source, fallbacks, symbol, separate buy and sell, adjustments, age and change limits, publish by itself or after confirmation, manual rate, test, health. [Details](RATES-AND-TELEGRAM.md#3-sources-and-settings) | 5 |
 | Market hours and refresh | Calendar, holidays, both intervals, overrides, refresh now, suspend until a time | 5 |
 | Price levels | Create, rename, set default, set rules per pair, special customer prices, preview | 5 |
 | Price validity | Rules for quote validity and payment deadline by customer, level, pair, currency, service, amount and market condition. Volatile switch, preview. [Rules](WORKFLOWS.md#3-price-validity) | 5 |
 | Exposure limits | Open requests, locked amounts per customer, currency, pair, service, level and company. Unpaid requests. Safety reserve and what happens when stock is short. Shows current use. [Rules](WORKFLOWS.md#10-exposure-limits) | 5, enforced in 7 |
 | Commissions | Rules by service, customer, level, pair and currency. Threshold, percent, fixed, minimum, maximum, exemptions, on and off, preview around the threshold. [Rules](COMMISSIONS.md) | 5 |
 | Customers | Search, change price level, block, see history | 5, 6 |
-| KYC and bank account rules | Fields and documents per country, reasons, instructions | 6 |
-| Requests | Work queues, take, assign, release, approve, investigate | 7, 10, 11 |
+| KYC and bank account rules | Fields, document front and back, by country, level and risk, reasons, instructions | 6 |
+| Video rules | Required or not, texts and movements per language, length, size, time limits, tries, retention. [Table](KYC.md#the-challenge) | 6b |
+| Requests | Work queues, take, assign, release, several payment instructions, notes, approve, investigate | 7, 10, 11 |
+| Enquiries | Manual quotes, requests for a customer, origins, longest validity, largest distance from the reference | 7b |
+| Automation Center | [State and actions](OPERATIONS.md#3-automation-center) for sources, email, Telegram, jobs, backup | 9 |
+| Treasury | Opening balances, suppliers, purchases, own transfers, costs | 4, 10b |
+| Positions and results | Open lots, matched results, closing a day, matching policy | 13b |
 | Approval rules | One or two people per action, and from which amount. Time after which a claim ends | 3, 7 |
 | Payout limits | Per payout, person and day. Number of attempts. Age of the daily comparison | 10 |
 | Support and social button | Items with name, icon, link, WhatsApp number, Telegram name, first message, order, languages, hours, placement, on and off. [Rules](UI-UX.md#9-support-and-social-button) | 8 |
-| Emails | Logo, colours, sender name, footer and texts per language, preview, test to own address. Links and expiry are fixed | 8 |
+| Customer notifications | Events by channel and level, texts per language, logo, sender name, preview, test, history, send again, allowance. Links and expiry are fixed. [Details](NOTIFICATIONS.md) | 8 |
 | Alerts | Recipient, categories, severity, test button, delivery history | 8 |
-| Channel posts | Channel, level, language, times, time zone, pairs, template, preview, publish now, pause, history | 12 |
-| Reports | Filters, periods, export, bank balances, expenses | 9, 13 |
+| Channel posts | Several channels. Level, language, fixed times or repeating windows, weekdays, time zone, only when changed, pairs, template, preview, publish now, pause, history. [Schedules](RATES-AND-TELEGRAM.md#post-schedules) | 12 |
+| Reports | Filters, periods, export | 9, 13 |
 | Website content | Home text, services, FAQ, announcements, per language, with preview | 14. Seeded text before that |
-| Customer messages | Site notices per language | 14 |
 | Languages | Change texts, see missing ones | 14 |
 | Branding | Logo, accent choices that pass contrast checks, contact details | 14 |
-| Roles | Fixed groups from PR 2. Custom roles | 14 |
+| Staff, roles, limits | [Role editor](PERMISSIONS.md#2-roles), personal limits, activate, suspend, end sessions, activity, history | 3b |
 | Service switches | Turn a service, pair or currency on or off | 3 |
 | Import and export | A file without secrets. Import creates a draft and shows differences | 14 |
 

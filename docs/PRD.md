@@ -4,6 +4,8 @@ Labels: **[C]** confirmed by the Product Owner. **[P]** proposed by the architec
 
 ## 1. Product
 
+> PhoenixExchange is a human-operated online exchange office supported by configurable automation. Non-technical authorized staff must be able to manage normal business operations, settings, and recoverable operational failures without relying on a developer. **[C]**
+
 An online version of a traditional exchange office. Customers see their price, send a request, pay by bank transfer, and hold the result in a wallet. Staff check every payment and make every payout. **[C]**
 
 | Topic | Requirement | Status |
@@ -14,7 +16,12 @@ An online version of a traditional exchange office. Customers see their price, s
 | Payments | Bank transfers, made and checked by people | C |
 | Crypto | Purchase only, sent by staff to the customer's own address | C |
 | Custody, trading, P2P | None | C |
-| KYC | Manual, provider can be added later | C |
+| KYC | Manual, with a [video recorded in the browser](KYC.md#10-video-verification-in-the-browser). No paid face recognition. Provider can be added later | C |
+| Staff | Roles built by owners from permissions, with personal limits. [PERMISSIONS.md](PERMISSIONS.md) | C |
+| Payment | To one or several of our accounts per request. [Rules](WORKFLOWS.md#payment-instructions) | C |
+| Manual price | Customer can ask when no automatic price exists. Staff can create a request for a customer. Only the customer accepts. [OPERATIONS.md](OPERATIONS.md) | C |
+| Treasury and result | Own stock, suppliers, open positions, matched result. [TREASURY-AND-PNL.md](TREASURY-AND-PNL.md) | C. Accounting rules wait for D-24 |
+| Customer notifications | Events, channels and texts set by staff. [NOTIFICATIONS.md](NOTIFICATIONS.md) | C |
 | Price levels | Required in v1 | C |
 | Email | Verified before the account works. Reset and security notices from the first release | C |
 | Commission | Separate from the rate, by threshold. May be zero. [COMMISSIONS.md](COMMISSIONS.md) | C |
@@ -47,6 +54,7 @@ Step-by-step flows, states and problem cases: [WORKFLOWS.md](WORKFLOWS.md).
 - The public page shows the public level. A signed-in customer sees their own.
 - One calculation serves the website, requests, Telegram and reports. The browser never sends a price or a level.
 - Rates refresh by market hours, and the page shows the last update.
+- Without a valid price there is no automatic offer, but everything else stays open and the customer can ask for a price.
 - Every request keeps the source, reference price, time, level, rule version, adjustments, commission, accepted price and deadline. Later changes do not touch it. A new price or amount is a new version that the customer accepts.
 
 Specification: [RATES-AND-TELEGRAM.md](RATES-AND-TELEGRAM.md).
@@ -59,14 +67,14 @@ A normal administrator manages everything in the [settings list](ADMIN-CONFIGURA
 
 ## 6. Reports
 
-By day, week, month or chosen dates, with filters and export. Profit appears only after the owner's formula is approved. [REPORTING.md](REPORTING.md)
+By day, week, month or chosen dates, with filters and export. The operational result follows the owner's model. It is not called accounting profit. [REPORTING.md](REPORTING.md)
 
 ## 7. Telegram
 
 | What | When |
 |---|---|
 | Alerts to a private staff group, with a link to the admin | First release |
-| Scheduled and manual rate posts to channels, per level if wanted | PR 12 |
+| Rate posts to channels, at fixed times or repeating in a window, and by hand, per level if wanted | PR 12 |
 | Approving inside Telegram | Later, after its own security review |
 | Customer bot | Future roadmap. A receipt sent there will reach the same request as the website |
 
@@ -78,7 +86,7 @@ By day, week, month or chosen dates, with filters and export. Profit appears onl
 4. Recorded in the ledger. A mistake is corrected with a new entry, never by editing.
 5. Recorded with person, time, channel and reason.
 6. Money counts only after a person has seen it in the bank.
-7. Refused when a price is too old, a limit is passed or the customer is not eligible.
+7. Refused automatically when a price is too old. Refused always when a limit is passed or the customer is not eligible.
 8. Available money can never go below zero. What a customer owes us is shown as a separate debt.
 9. Accepted prices stay within exposure limits set by administrators.
 

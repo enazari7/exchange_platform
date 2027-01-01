@@ -82,13 +82,129 @@ Persian: [home](screens/customer-fa-light.png), [payment details](screens/pay-fa
 
 Persian: [overview](screens/admin-fa-dark.png), [settlement](screens/settle-fa-light.png), [price levels](screens/tiers-fa-dark.png), [commissions](screens/comm-fa-light.png), [reports](screens/reports-fa-light.png), [crypto delivery](screens/request-fa-light.png), [rate editor](screens/pair-fa-dark.png), [channel](screens/channel-fa-dark.png), [verification](screens/kyc-fa-light.png).
 
+## Daily operation: the final refinements
+
+Fourteen views asked for on 2027-01-01, as fifteen screens. One main action on each, plain sentences, and the reason beside every refusal. The dashed outline in the video screens stands for a person. No real face is used.
+
+### 1. Video verification, customer
+| Dark | Light |
+|---|---|
+| ![Video verification, customer, dark](screens/video-en-dark.png) | ![Video verification, customer, light](screens/video-en-light.png) |
+
+Persian: [video](screens/video-fa-light.png). Turkish: [video](screens/video-tr-dark.png).
+
+### 2. Video review, staff
+| Dark | Light |
+|---|---|
+| ![Video review, staff, dark](screens/vreview-en-dark.png) | ![Video review, staff, light](screens/vreview-en-light.png) |
+
+Persian: [vreview](screens/vreview-fa-dark.png).
+
+### 3. Role editor
+| Dark | Light |
+|---|---|
+| ![Role editor, dark](screens/roles-en-dark.png) | ![Role editor, light](screens/roles-en-light.png) |
+
+Persian: [roles](screens/roles-fa-light.png).
+
+### 4. Customer notifications
+| Dark | Light |
+|---|---|
+| ![Customer notifications, dark](screens/notif-en-dark.png) | ![Customer notifications, light](screens/notif-en-light.png) |
+
+Persian: [notif](screens/notif-fa-dark.png).
+
+### 5. Several payment instructions, staff
+| Dark | Light |
+|---|---|
+| ![Several payment instructions, staff, dark](screens/assign-en-dark.png) | ![Several payment instructions, staff, light](screens/assign-en-light.png) |
+
+Persian: [assign](screens/assign-fa-light.png).
+
+### 6. Payment to two accounts, customer
+| Dark | Light |
+|---|---|
+| ![Payment to two accounts, customer, dark](screens/split-en-dark.png) | ![Payment to two accounts, customer, light](screens/split-en-light.png) |
+
+Persian: [split](screens/split-fa-dark.png). Turkish: [split](screens/split-tr-light.png).
+
+### 7a. Asking for a price, customer
+| Dark | Light |
+|---|---|
+| ![Asking for a price, customer, dark](screens/ask-en-dark.png) | ![Asking for a price, customer, light](screens/ask-en-light.png) |
+
+Persian: [ask](screens/ask-fa-light.png). Turkish: [ask](screens/ask-tr-light.png).
+
+### 7b. Manual quote, staff
+| Dark | Light |
+|---|---|
+| ![Manual quote, staff, dark](screens/quote-en-dark.png) | ![Manual quote, staff, light](screens/quote-en-light.png) |
+
+Persian: [quote](screens/quote-fa-dark.png).
+
+### 8. Request created for a customer
+| Dark | Light |
+|---|---|
+| ![Request created for a customer, dark](screens/staffreq-en-dark.png) | ![Request created for a customer, light](screens/staffreq-en-light.png) |
+
+Persian: [staffreq](screens/staffreq-fa-light.png).
+
+### 9. Rate source settings
+| Dark | Light |
+|---|---|
+| ![Rate source settings, dark](screens/source-en-dark.png) | ![Rate source settings, light](screens/source-en-light.png) |
+
+Persian: [source](screens/source-fa-dark.png).
+
+### 10. Automation Center
+| Dark | Light |
+|---|---|
+| ![Automation Center, dark](screens/auto-en-dark.png) | ![Automation Center, light](screens/auto-en-light.png) |
+
+Persian: [auto](screens/auto-fa-light.png). Turkish: [auto](screens/auto-tr-dark.png).
+
+### 11. Repeating Telegram schedule
+| Dark | Light |
+|---|---|
+| ![Repeating Telegram schedule, dark](screens/sched-en-dark.png) | ![Repeating Telegram schedule, light](screens/sched-en-light.png) |
+
+Persian: [sched](screens/sched-fa-dark.png).
+
+### 12. Treasury and purchases
+| Dark | Light |
+|---|---|
+| ![Treasury and purchases, dark](screens/trea-en-dark.png) | ![Treasury and purchases, light](screens/trea-en-light.png) |
+
+Persian: [trea](screens/trea-fa-light.png).
+
+### 13. Open positions
+| Dark | Light |
+|---|---|
+| ![Open positions, dark](screens/pos-en-dark.png) | ![Open positions, light](screens/pos-en-light.png) |
+
+Persian: [pos](screens/pos-fa-dark.png).
+
+### 14. Operational result
+| Dark | Light |
+|---|---|
+| ![Operational result, dark](screens/pnl-en-dark.png) | ![Operational result, light](screens/pnl-en-light.png) |
+
+Persian: [pnl](screens/pnl-fa-light.png).
+
 ## Mobile and tablet
 
 ![Mobile, dark, English and Persian](screens/mobile-dark.png)
 ![Mobile, light, three languages](screens/mobile-light.png)
 ![Tablet](screens/tablet.png)
 
-Not drawn: registration and email pages, support link, email and price validity editors, conversion, withdrawal, bank account and company account forms. They use the same request, receipt and form patterns shown here.
+The new screens. On a phone, wide tables become short lists:
+
+![New screens, dark, three languages](screens/mobile-ops-dark.png)
+![New screens, light, three languages](screens/mobile-ops-light.png)
+
+All fifteen new screens exist in all three languages and both themes in the source. The repository holds the pictures listed here.
+
+Not drawn: registration and email pages, support link and price validity editors, commission waiver, supplier list, conversion, withdrawal, bank account and company account forms. They use the same request, receipt and form patterns shown here.
 
 ## Changes to the suggested palette
 

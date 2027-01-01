@@ -16,10 +16,10 @@ A deposit is the same flow without an exchange: the currency paid is the currenc
 
 | Step | Customer | Staff | System |
 |---|---|---|---|
-| 1 | Sees own price, chooses currency and amount | | Calculates price, commission and total |
+| 1 | Sees own price, chooses currency and amount. Or asks, or staff start it: [enquiries](OPERATIONS.md#1-enquiries-one-door-for-manual-prices-and-staff-created-requests) | | Calculates price, commission and total |
 | 2 | Accepts the quote | Alert in the queue and in Telegram | **Locks price, commission and deadline**, with the evidence |
-| 3 | | Claims the request, checks it, picks a company account | Shows only active accounts with room in their limits |
-| 4 | Sees bank details, exact amount and reference | | Shows the countdown. Makes sure enough time to pay is left |
+| 3 | | Claims the request, checks it, assigns **one or several** [payment instructions](#payment-instructions) | Shows only active accounts with room in their limits. Refuses a sum that differs from the total |
+| 4 | Sees for each instruction the bank details, exact amount and reference | | Shows the countdown. Makes sure enough time to pay is left |
 | 5 | Pays from own verified account, uploads the receipt | Alert | |
 | 6 | | **Opens the bank** and enters what really arrived: amount, account, reference, payer, **time sent and time booked** | Refuses a [bank transaction](LEDGER.md#2-bank-transactions-and-allocation) that was recorded before |
 | 7 | | Approves | Credits the wallet **once**, in the same transaction |
@@ -56,6 +56,44 @@ stateDiagram-v2
 ```
 
 A request waits with part of the money in "awaiting settlement". "Rejected", "cancelled" and "completed" are final. Money that turns up afterwards is [unmatched](LEDGER.md#other-cases), and a completed request is only followed by [new entries](LEDGER.md#4-when-a-bank-takes-money-back).
+
+### Payment instructions
+
+A request is paid to one or several of our accounts. Example: 20,800 TRY at 5,625 toman cost **117,000,000 toman**.
+
+| Instruction | Account | Amount | Reference |
+|---|---|---|---|
+| A | Company account 1 | 60,000,000 | PX-2060-A |
+| B | Company account 2 | 57,000,000 | PX-2060-B |
+| **Sum** | | **117,000,000** | |
+
+**The price, commission, deadline and settlement belong to the request, not to an instruction.** There is one commission and one credit, when the full amount is held.
+
+| Point | Rule |
+|---|---|
+| Sum | Open and received instructions together always equal the total. The server refuses anything else |
+| Number | One is normal. The most allowed is a setting, example 4 |
+| Account | Active, verified, same currency, room in its daily and monthly limit. That room is reserved when the instruction is sent, and released when it is withdrawn |
+| Shown to the customer | Only fields that are filled in, valid and marked for customers: holder, bank, country, currency, account number, card number, IBAN or Sheba, text in the customer's language. Nothing empty, no internal note |
+| Receipts | Each instruction has its own. A receipt for A never marks B as paid |
+| Status | Draft, sent, receipt uploaded, partly received, received, withdrawn, replaced. **It follows the recorded bank transactions.** Nobody sets "received" by hand |
+
+**A sent instruction is never edited.** To change it, staff withdraw it and send a new version. This is possible only while nothing arrived and the customer has not stated "paid". The customer gets a notice that cannot be switched off, and the old details are crossed out. Money that still arrives on the old account is recorded and can be allocated.
+
+| Case | What happens |
+|---|---|
+| A paid, B not | 60,000,000 held. Waits until the deadline. Then the usual [choices](#amount-differs-or-rates-stop): wait, new terms for what arrived, refund |
+| A has too little | A stays open with the rest |
+| A has 61,000,000 | 60,000,000 for A. The other 1,000,000 is not allocated. With the customer's consent it is allocated to B, where 56,000,000 remain to be paid. Or it goes to the wallet, or back |
+| Amount of B sent to account A | Recorded on A where it arrived. Staff confirm that it was meant for B. No second credit |
+| One of them late | The **last** transfer that completes the amount decides. [Late payment](#late-payment) for the whole request |
+| One taken back by the bank before settlement | That instruction is open again. Nothing was credited |
+| One taken back after settlement | [Partial recall](LEDGER.md#f-partial-recall-10000-of-43770-try) with its amount |
+| Refund | Each transfer goes back to the account it came from, as its own refund |
+
+**Limits look at the whole.** Customer limits, staff limits, exposure limits, monitoring and reporting thresholds always use the total of the request, and open requests of one customer together. **Splitting is for our own logistics,** for example because we need money in two banks. It must never serve to stay below a limit of a bank, a law or our own rules. Staff choose a reason from a list. If each part is below a reporting threshold and the total is above it, the request goes to compliance before any details are sent.
+
+**Only accounts that may receive this money:** in the company's name, or with a written agreement that counsel has approved (D-29), confirmed by an owner with evidence.
 
 ## 3. Price validity
 
@@ -159,7 +197,7 @@ No answer is never a yes. The request stays open with reminders until the custom
 
 - **Too little:** wait for the rest until the deadline, or exchange what arrived if the customer [accepts new terms](#terms-and-proposals), or return it. [Entries](LEDGER.md#partial-payment)
 - **Too much:** exchange the agreed amount. The rest is credited in the currency paid, or returned.
-- **The rate source stops:** accepted deals stand. New quotes pause.
+- **The rate source stops:** accepted deals stand. Automatic quotes pause. Customers can [ask for a manual price](OPERATIONS.md#2-when-prices-are-old).
 
 **What this costs:** the company carries the price risk until the deadline plus the bank's time. Shorter times for volatile pairs, wider margins and [exposure limits](#10-exposure-limits) keep it small.
 
@@ -170,7 +208,7 @@ No answer is never a yes. The request stays open with reminders until the custom
 | Payer is another person or account | Nothing credited. Goes to investigation, then compliance decides on a return |
 | Same receipt twice | Warning to staff, the first request is shown |
 | Same bank transaction twice | Refused by the database. [Banks that repeat references](LEDGER.md#2-bank-transactions-and-allocation) |
-| Several transfers for one request | Each recorded and allocated on its own. One settlement when the full amount is held |
+| Several transfers for one request | Each recorded and allocated on its own, to its [instruction](#payment-instructions). One settlement when the full amount is held |
 | Paid before the deadline, seen later | The agreed price stands, however long the check takes |
 | Paid after the deadline | [Late payment](#late-payment) |
 | Money arrives after cancellation, or fits no request | Recorded and kept as ["received, not allocated"](LEDGER.md#other-cases). Staff link it to a new request or return it |
@@ -261,7 +299,10 @@ There are no customer crypto balances, deposit addresses or keys in the platform
 
 | Action | Needs |
 |---|---|
-| Review, send payment details, settle a payment, approve a conversion | 1 person with the permission |
+| Review, send payment details, settle a payment, approve a conversion | 1 person with the permission, within the [personal limit](PERMISSIONS.md#4-limits) |
+| Manual quote, request for a customer, waiving a commission | 1 person with that permission and limit, reason. The customer accepts |
+| Confirming an email by hand | 1 person with that permission, evidence, fresh sign-in. Owners are alerted |
+| Purchase from a supplier, own transfer, cost | 1 person with that permission and limit, evidence. Fresh sign-in |
 | Withdrawal, crypto delivery, uncertain payout | 1 person, fresh sign-in, claim before sending |
 | Prices, commissions, sources, other business settings | 1 person, preview. Fresh sign-in to publish |
 | Company bank account | 1 person, fresh sign-in, reason. All owners are alerted at once |
@@ -348,6 +389,7 @@ A daily job adds up all open requests and compares the result with the counters.
 | Customer's bank account loses approval | A payout that has not started stops. The customer cancels and chooses another account |
 | Company account closed or changed | Payment details already sent stay valid, and money arriving there is recorded. If the account is suspected of fraud, open requests are paused and the customers are told |
 | Price, commission or validity rule | None |
+| Source fails or staff switch to a manual rate | None |
 | Service paused | No new quotes or attempts. Incoming payments can be settled |
 
 **A transfer that was started is always recorded as it happened,** whatever changed meanwhile. The money has already moved.

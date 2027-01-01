@@ -26,7 +26,19 @@ Checked 2026-12-31. Nothing was signed up for or purchased. **V** means the main
 | Other | No company or legal owner found | No legal entity named. It says prices are not a basis for trade. Paid in crypto or by Iranian card | Iranian law applies |
 | **Next step** | Ask for permission and an API or feed. Without it: staff read the page and enter the price | Best technical fit. After counsel, start the trial | Ask by form, only if the first two fail |
 
-**No scraping.** That a page is public does not mean a program may collect it. None of these three gives that right in writing.
+### Permission for web pages
+
+**The owner has approved both ways:** an API, and reading a public page with a program where that is allowed. This is a decision about the method. It is not a permission from the operators. **That a page is public does not mean a program may collect it,** and none of these three gives that right in writing today.
+
+| Source | API | Reading the page | Can be switched on when |
+|---|---|---|---|
+| istanbulexchange.com | None found | No terms found. Silence is not permission | The operator agrees in writing, and we know who that is |
+| alanchand.com | Yes, paid | Not needed, the API is better | Contract, source link shown, counsel (GR). Telegram posts agreed separately |
+| tgju.org `tv.php` | On request | **Their terms require a written agreement** | Written agreement, counsel (GR) |
+
+**How a page reader behaves:** one polite request at the set interval, with an honest name. It follows `robots.txt`, and stops and alerts when it is refused, asked to slow down, or meets a login, a captcha or a country block. **It never goes around one.** It reads only the values we need. It stays switched off in the code until the permission record (who, when, document, limits) is saved by an owner.
+
+Until then the readers are built against invented sample pages. Staff can look at any page themselves and type a manual rate.
 
 **Name confusion.** `istanbulexchange.com` is not the Tehran exchange group at `istanbulex.ir`, as far as we could find, but we could not confirm who owns it. Ask the operator before any agreement.
 

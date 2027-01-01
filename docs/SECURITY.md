@@ -12,6 +12,15 @@ Controls match the value at risk. Money, sign-in, permissions and personal docum
 | Dishonest or mistaken administrator | Narrow roles, fresh sign-in, claims, alerts to owners, history, audit copied off the server. Second approval ready to switch on. [Section 9](#9-one-person-operation) | 3 |
 | Many prices accepted, only the good ones paid | [Exposure limits](WORKFLOWS.md#10-exposure-limits) checked in the same transaction | 7 |
 | Bank takes money back after it was spent | Debt account, automatic stop of outgoing money, write-off only by an owner. [Rules](LEDGER.md#5-restriction-recovery-and-write-off) | 7, 10 |
+| Employee gives themselves or a friend more rights | Nobody edits own rights, nobody gives more than they have, last owner protected, owners alerted. [Rules](PERMISSIONS.md#6-what-nobody-can-do) | 2, 3b |
+| Employee acts as a customer | No "sign in as". Offers can only be accepted in the customer's own session, with evidence | 7b |
+| Manual email check used to take over an account | Code tied to the customer's browser, evidence, staff never see a link, recovery by that mailbox stays off. [Rules](NOTIFICATIONS.md#5-confirming-an-email-by-hand) | 3b |
+| Manual quote far from the market, for a friend | Distance and personal limit, reason, report per employee | 7b |
+| Receiving account of a stranger assigned | Only accounts confirmed by an owner. Sum and account are checked by the server | 3, 7 |
+| Payment split to avoid a limit | Every limit uses the total. Parts below a reporting threshold go to compliance | 7 |
+| Video from a file, a deepfake, or a used recording | Random challenge that works once, staff checklist, low limits. **Not fully solved.** [What remains](KYC.md#what-it-proves-and-what-not) | 6b |
+| Harmful video file | Converted in a container without network, database or keys | 6b |
+| Hidden or changed profit | Fixed matching order, closed days cannot be edited, every match visible | 13b |
 | Settings used to bypass rules | Schemas and hard limits in code. No SQL, scripts or web addresses. Settings cannot switch off claims, fresh sign-in or audit | 3 |
 | Registered emails discovered, links stolen or guessed | Neutral answers, single-use expiring links, limits. [Section 8](#8-email-verification-and-recovery) | 2 |
 | Harmful support link | Fixed link types, https only, no outside scripts | 8 |
@@ -28,22 +37,24 @@ Controls match the value at risk. Money, sign-in, permissions and personal docum
 | Payout or crypto sent twice | Claim before sending that never expires, one active payout in the database, uncertain state | 10, 11 |
 | Address swapped by malware on the staff computer | Compare address on the wallet device, the platform and the explorer. Test transfer for large amounts | Before pilot |
 | Hostile upload | Content check, re-encoding, limits, no direct links | 6 |
-| Identity documents leaked | Encrypted per file, viewing by open case only, recorded and watermarked, automatic deletion | 6, 16 |
+| Identity documents or videos leaked | Never by Telegram or ordinary email. Encrypted per file, viewing by open case only, recorded and watermarked, automatic deletion | 6, 16 |
 | Telegram account of a staff member stolen | Alerts carry no sensitive data. No action is possible in v1. [Conditions for later](RATES-AND-TELEGRAM.md#8-administrator-alerts) | 8 |
 | Own server compromised | Firewall, SSH keys only, automatic security updates, no public database, encrypted backups elsewhere | 1 |
 | Supply chain | Locked versions, scanning, images pinned by digest | 1 |
 
 ## 2. Roles
 
+Owners build roles from permissions, without code. The full model, limits and protections: [PERMISSIONS.md](PERMISSIONS.md). Starting roles:
+
 | Role | Can | Cannot |
 |---|---|---|
-| Owner | Roles, approval rules, payout limits, debt write-off, second try after a wrong transfer, everything below | Change their own role |
-| Administrator | Settings, prices, commissions, company accounts, all request work | Change roles. Correct the ledger |
-| Operations | Review requests, send payment details, settle, approve and send payouts | Change settings. Correct the ledger |
-| Finance | Request work, corrections, recalls and recovery, bank check, reports | Change settings |
-| KYC reviewer | Decide identity and bank account cases, see documents | See finance or settings |
+| Owner | Roles, approval rules, payout limits, opening balances, debt write-off, second try after a wrong transfer, everything below | Change their own rights. Be the last one and leave |
+| Administrator | Settings, prices, sources, commissions, company accounts, notifications, Automation Center, all request work | Change roles. Correct the ledger |
+| Operations | Create requests for customers, manual quotes, review, payment instructions, settle, approve and send payouts | Change settings. Correct the ledger |
+| Finance | Request work, treasury, suppliers, costs, corrections, recalls and recovery, bank check, reports, closing a day | Change settings |
+| KYC reviewer | Decide identity and bank account cases, see documents and videos | See finance or settings |
 | Content editor | Text, FAQ, announcements | Anything else |
-| Auditor | Read everything except documents | Change anything |
+| Auditor | Read everything except documents and videos | Change anything |
 
 One person may hold several roles in a small team. What each action needs: [table](WORKFLOWS.md#8-who-may-do-what). If second approval is switched on, it counts **people**, not roles.
 
@@ -91,7 +102,8 @@ AI review does not replace points 1 and 2.
 | Send again | Same neutral answer, with a waiting time |
 | Forgotten password | Keycloak's own flow. Same answer for known and unknown addresses |
 | New email address | Recent sign-in required, link to the **new** address, notice to the old one. The old address works until the link is used |
-| Notices | Password, second factor, email, bank account changed, account locked |
+| Notices | Password, second factor, email, bank account changed, account locked. [All events](NOTIFICATIONS.md#2-events-and-channels) |
+| Email does not arrive | [Confirmed by staff](NOTIFICATIONS.md#5-confirming-an-email-by-hand), only with evidence |
 
 **Why not Keycloak's own registration page:** it tells a visitor that an email is already registered. Its plain verification link can also be opened again until it expires. The combined link above works once ([source, 26.8.4](https://github.com/keycloak/keycloak/blob/26.8.4/services/src/main/java/org/keycloak/authentication/actiontoken/execactions/ExecuteActionsActionTokenHandler.java)).
 
@@ -129,6 +141,7 @@ The owner chose this for the first operating model (D-23). It is workable for a 
 | One person credits a wallet without money | Bank reference required, daily bank check, owner alert on corrections | Prevention. It is found afterwards |
 | One person sends a payout to a false account, or sends twice outside the platform | Only verified accounts, waiting time for new ones, [attempt numbers and daily comparison](WORKFLOWS.md#payout-attempts), bank's own limits | The same person may have approved the account |
 | A stolen staff session | Second factor, fresh sign-in, short sessions | Malware on that computer |
+| One person creates a request, sets its price and settles it | Customer must accept, personal limits, report of such cases | Agreement between employee and customer |
 | A typing mistake | Preview, change warnings, limits | Nobody else looks |
 | An owner works alone | Audit copied off the server, monthly look by an outsider | The owner controls the server |
 

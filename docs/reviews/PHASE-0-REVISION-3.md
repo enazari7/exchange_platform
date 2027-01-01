@@ -6,7 +6,7 @@
 | Date | 2026-12-31 |
 | Based on commit | `eccea98e7416448020fb3daba70fffa116ac305f` |
 | Input | Product Owner's final consolidated requirements of 2026-12-31, then the operational refinements ([section 8](#8-operational-refinements)) |
-| Later | [Response to the FIRST review](PHASE-0-FIRST-REVIEW-RESPONSE.md). Estimates below include it |
+| Later | [Response to the FIRST review](PHASE-0-FIRST-REVIEW-RESPONSE.md), included in the numbers below. **The [final refinements](PHASE-0-FINAL-REFINEMENTS.md) of 2027-01-01 replace the estimates, the number of pull requests and the open decisions on this page** |
 | Pull request | [enazari7/exchange_platform#1](https://github.com/enazari7/exchange_platform/pull/1) |
 
 ## 1. Verdict
@@ -49,7 +49,7 @@ Probably with Max. It cannot be proven, because the limits are not published in 
 $0 to $2 while building. $0 to about $75 for a small live operation, plus $0.20 to $0.33 for each new customer who is screened or checked automatically. Licence, legal and outside tests are separate and have no number yet.
 
 **12. Which decisions are needed first?**
-D-16 baseline and D-18 server and daily contact. D-20, D-21 and D-23 are decided. [Register](../DECISIONS.md#2-needed-before-implementation-starts)
+D-16 baseline and D-18 server and daily contact. D-20, D-21 and D-23 are decided. [Register](../DECISIONS.md#3-needed-before-implementation-starts)
 
 **13. What are the biggest blockers?**
 For the software: waiting for reviews. For launch: licence, rules for holding customer money, and sanctions questions around rial and Iranian sources. For automatic market prices: no written permission yet from any preferred source.

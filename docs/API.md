@@ -43,10 +43,12 @@ Financial and request `POST` calls require an `Idempotency-Key`. The server stor
 | `GET /kyc`, `POST /kyc/submissions`, `POST /kyc/documents` | Status, requirements, upload | 6 |
 | `GET, POST /bank-accounts` | Own accounts and their status | 6 |
 | `GET /wallets`, `GET /wallets/{asset}/entries` | Available, reserved, total, history | 4 |
+| `GET, POST /enquiries`, `POST /enquiries/{id}/withdraw` | Ask for a manual price, see staff offers | 7b |
+| `POST /kyc/video-challenges`, `POST /kyc/videos` | New challenge, upload in parts | 6b |
 | `POST /quotes` | Type, currencies and amount in. Rate, commission, total and expiry out | 7 |
 | `POST /requests` | Accept a quote. Takes the quote ID and, where needed, own bank account or crypto address | 7 |
 | `GET /requests`, `GET /requests/{id}` | History, status, payment details, receipt | 7 |
-| `POST /requests/{id}/receipts`, `/cancel` | Upload proof, cancel before paying | 7 |
+| `POST /requests/{id}/instructions/{n}/receipts`, `/requests/{id}/cancel` | Upload proof for one instruction, cancel before paying | 7 |
 | `GET /requests/{id}/terms`, `POST /requests/{id}/terms/{version}/accept`, `/decline` | All versions, and the answer to a proposal. Accepting sends back the fingerprint that was shown | 7 |
 | `GET /notifications` | Notices on the site | 8 |
 
@@ -59,12 +61,20 @@ Under `/api/v1/admin`, served only to the admin address, with a permission for e
 | Path | Purpose |
 |---|---|
 | `/config/{kind}/{key}/drafts`, `/config/revisions/{id}/submit`, `/approve`, `/return`, `/restore` | One set of endpoints for every setting |
+| `/roles`, `/permissions`, `/staff/{id}/commands` | Role editor, limits, activate, suspend, end sessions |
+| `/customers/{id}/email-confirmations` | Confirm by hand, with evidence |
+| `/enquiries`, `/enquiries/{id}/commands` | Create for a customer, take, send a manual quote, refuse, mark as same |
+| `/automation`, `/automation/{job}/commands` | State, run now, pause, resume, try again, confirm an uncertain message |
+| `/notification-events`, `/notification-events/preview`, `/test` | Events, channels, levels, texts |
+| `/treasury/commands`, `/suppliers`, `/expenses` | Opening balance, supplier trade, outside trade, own transfer, cost |
+| `/positions`, `/results`, `/report-runs` | Open lots, matched result, closing a day |
+| `/rates/sources/{id}/test` | Read a source once and show the mapped prices, without publishing |
 | `/commissions/preview` | Rule used, reason and result around the threshold |
 | `/validity/preview` | Rule used, reason and resulting times |
 | `/pauses` | Pause at once, or ask to resume |
 | `/rates/health`, `/rates/refresh`, `/prices/preview` | Sources. Refresh now. Price for a chosen customer, level and amount |
 | `/customers`, `/{id}/price-level` | Customers and their price level |
-| `/requests`, `/requests/{id}/commands` | Queue, and **one** endpoint for every step: review, send payment details, allocate, settle, extend deadline, propose terms, keep old price, refund, close unpaid, approve, reject, start attempt, record sent, uncertain, resolve, complete |
+| `/requests`, `/requests/{id}/commands` | Queue, and **one** endpoint for every step: review, assign, withdraw and replace payment instructions, allocate, settle, extend deadline, propose terms, keep old price, refund, close unpaid, approve, reject, start attempt, record sent, uncertain, resolve, complete |
 | `/bank-transactions` | Record a statement line, see what is not allocated |
 | `/recalls`, `/customers/{id}/restrictions`, `/debts/{id}/commands` | Notice, debit, recovery, agreement, write-off |
 | `/exposure` | Limits and current use |
@@ -82,6 +92,10 @@ Each command carries an ID, the state and terms version the person saw, and the 
 |---|---|
 | `LIMIT_REACHED` | An exposure limit. Staff see which one, customers do not |
 | `BANK_TRANSACTION_EXISTS`, `ALREADY_ALLOCATED` | Shows the first record |
+| `INSTRUCTIONS_DO_NOT_ADD_UP`, `INSTRUCTION_IN_USE` | Sum differs from the total. Money or a receipt is already there |
+| `PERSONAL_LIMIT`, `PERMISSION_TOO_HIGH` | Who can do it. A role manager tried to give more than they hold |
+| `DUPLICATE_ENQUIRY` | Shows the first one |
+| `NOT_REPEATABLE` | This job or message cannot simply be repeated |
 | `ATTEMPT_OPEN` | A transfer is under way or uncertain |
 | `TERMS_CHANGED`, `PROPOSAL_LAPSED` | Look at the current terms |
 | `POLICY_CHANGED` | The approval rule became stricter. Another approval is needed |
@@ -89,11 +103,11 @@ Each command carries an ID, the state and terms version the person saw, and the 
 | `PUBLICATION_CONFLICT` | Settings changed after the preview |
 | `DEADLINE_PASSED` | Never an error for money already sent. It only stops an extension or a cancellation |
 
-There is no endpoint that sets a balance, edits a request's terms, accepts a web address for a source, or returns a token.
+There is no endpoint that sets a balance, edits a request's terms, accepts an offer for a customer, signs in as a customer, accepts a web address for a source, or returns a token or a setup link.
 
 ## 6. Incoming webhooks
 
-None in v1. The alert bot reads updates only while a chat is being verified. Telegram approval, if added later, uses the same command endpoint with the staff member's linked identity. For any provider: check the signature over the raw body, refuse old messages, store, answer, then process.
+None until PR 14, which may add reports about returned emails. The alert bot reads updates only while a chat is being verified. Telegram approval, if added later, uses the same command endpoint with the staff member's linked identity. For any provider: check the signature over the raw body, refuse old messages, store, answer, then process.
 
 ## 7. Before coding
 

@@ -11,21 +11,28 @@ Format, lint, types, unit and integration tests against real PostgreSQL, build, 
 | PR | Must be proven |
 |---|---|
 | 2 Email | [Section 5](#5-email-and-sessions). An unverified account can do nothing, also through the API. Links work once, expire, and fail for another account. Known and unknown addresses get the same answer in the same time. Limits hold. Email change needs the new address. Mail server down or limit reached. Three languages. Nothing is sent outside in CI |
-| 2 Sign-in | Every role is denied what it should not do. Another customer's data returns "not found". Staff and customer sessions do not cross. Forged requests fail |
+| 2 Sign-in | Every role is denied what it should not do. Every route and command without a declared permission is closed, checked by a list of all routes. Another customer's data returns "not found". Staff and customer sessions do not cross. Forged requests fail |
 | 3 Settings | Sensitive settings refuse without a fresh sign-in. With second approval on, the same person is refused. A published version cannot change. Restore creates a draft. Two editors do not overwrite each other. Two publications at once: one waits, checks again, and is refused if its preview is out of date. A quote during publishing uses one publication number only. Unsafe values are refused in the form, the API and import. Account limits are respected |
+| 3b Roles | [Section 5a](#5a-roles-and-manual-email-confirmation) |
 | 4 Ledger | Section 3 |
-| 5 Prices | The worked example matches exactly. Thousands of random rules: buy below sell in each level, lowest sell above highest buy, no gain by going round currencies even with zero commission, rounding never against us. Rule order. Preview equals result. A customer price never appears in a public or cached answer. Stale, failed, conflicting, jumping and malformed sources. No automatic move to another market |
+| 5 Prices | The worked example matches exactly. Thousands of random rules: buy below sell in each level, lowest sell above highest buy, no gain by going round currencies even with zero commission, rounding never against us. Rule order. Preview equals result. A customer price never appears in a public or cached answer. Stale, failed, conflicting, jumping and malformed sources. No automatic move to another market. **Changed page or API format, swapped buy and sell, toman instead of rial: refused, never published.** Switch to fallback and manual rate without a release. A source without permission record cannot be switched on. Publishing after confirmation only. The page reader stops at a refusal, login or captcha |
 | 5 Commission | Both sides have a rule: only the measured side counts, in every cell. A pair rule measures its own side. An any-currency rule with a threshold is refused. 999.99, 1,000.00 and 1,000.01, and the same for TRY, EUR and a currency without decimals. All nine places in the order. Overlapping rules refused. No rule means zero. Minimum, maximum, rounding. Preview equals result. A later rule change leaves old requests alone |
 | 5 Schedule | Open, closed, holiday, both clock changes, opening moment. Overrides. Suspended price still ages. A refresh never changes a promised price. Call limit of the source respected |
 | 5 Validity | Every place in the rule order. Range edges and overlaps. Each market condition, and changes exactly at a border. Volatile on and off. No default: quotes refused. No duration exists in the code. Preview equals result |
 | 6 KYC and accounts | Wrong file type with a safe name, huge image, damaged file, metadata removed, no access without the open case, every view recorded, missing screening blocks approval. Name difference blocks an account |
+| 6b Video | Challenge: used twice, expired, of another customer, changed in the browser: refused. Too long, too large, wrong type, damaged and hostile files. Conversion stops at its limits and has no network. Camera refused, no recorder, opened inside another app. Connection lost during upload. Playback only with the open case, each view recorded. Raw file gone after 24 hours, video gone after its period. **By hand on a real iPhone (Safari) and Android phone (Chrome), in three languages** |
 | 7 Purchase | Section 4 |
+| 7b Enquiries | [Section 4d](#4d-enquiries-and-staff-created-requests-pr-7b) |
+| 8 Notifications | Security events cannot be switched off, also through the API or import. Missing language. Missing required field. Refused, limit reached, uncertain, came back. A security link is never sent twice. History never says "delivered" without a report. No private data in any text |
 | 8 Telegram | Fake server returns success, 429, refusal, 5xx, timeout before and after sending. Crash before and after each send, and two workers at once: an alert leaves at most twice. No sensitive data in any message. Support links refuse unsafe addresses such as `javascript:` |
+| 9 Automation Center | Each failure in the [table](OPERATIONS.md#common-failures-without-a-developer) is caused on purpose and solved on the page, **by a non-technical person, without help**. "Run now" twice gives one run. Settlements and payouts cannot be repeated from here. Checks that protect money cannot be paused |
 | 9 Operation | Fresh start from the guide. Restore from backup. Production refuses sandbox mode |
 | 10 Conversion, withdrawal | Two requests for the same money: one wins. Both sides or nothing. Cancel at every step. Uncertain never releases money. [Sections 4b and 4c](#4b-payouts-and-refunds) |
+| 10b Treasury | Opening balance twice: refused. Own transfer is never a trade. Supplier trade settled in parts. Inactive supplier refused. Every entry of [TREASURY-AND-PNL.md](TREASURY-AND-PNL.md#6-ledger-entries) |
 | 11 Crypto | Two people claim at once. A sending claim never expires. Crash after claim. Same transaction twice. Changed address. Both ways to pay |
-| 12 Channel | A timeout, crash or second worker never causes a second post. Both clock changes. A private level cannot reach a public channel without approval |
+| 12 Channel | A timeout, crash or second worker never causes a second post. Both clock changes. A private level cannot reach a public channel without approval. **Repeating window:** 09:00 to 21:00 every 15 minutes gives exactly 49 slots, in summer and winter, and on both days of the clock change. Two schedules at one minute give one post. "Only when changed" after a confirmed, a skipped and an uncertain post. No valid price all day: one alert, no post |
 | 13 Reports | Every total equals the ledger. Screen equals export. Day limits in the chosen time zone. Hidden formulas are made harmless. Planted differences are found |
+| 13b Results | All [acceptance tests](TREASURY-AND-PNL.md#10-acceptance-tests), starting with 35,000,000, 42,500,000 and 27,500,000 |
 
 ## 3. Ledger
 
@@ -47,6 +54,13 @@ These tests are the condition for keeping our own ledger.
 | Same bank transaction on two requests, also at the same moment | Second refused |
 | Two real transfers with the same bank reference | Refused until confirmed with statement line, reason and fresh sign-in |
 | Two transfers, one before and one after the deadline | Late payment |
+| **Two payment instructions, 60,000,000 and 57,000,000 toman** | One credit of 20,800 TRY, one commission calculation, when both are held. Exact [entries](LEDGER.md#one-request-two-company-accounts) |
+| Instructions that add up to more or less than the total, one rial too much | Refused |
+| B paid to account A. A paid twice. Receipt of A used for B | Linked by staff. Second stays not allocated. B stays open |
+| One instruction withdrawn while its money arrives, at the same moment | Recorded and allocated once. Customer was told |
+| A in time, B late. A recalled before and after settlement | Late payment for all. Open again. Partial recall |
+| Both transfers recorded by two people at the same moment | One settlement |
+| Parts below, total above: customer limit, personal limit, exposure limit, reporting threshold | Refused or sent to compliance, as for one payment |
 | Too little, too much, other company account, other currency | Exact entries from [LEDGER.md](LEDGER.md#2-bank-transactions-and-allocation) |
 | New terms: accept twice, accept after lapse, accept an older version, staff try to accept | One result, refused, refused, refused |
 | Three versions of terms, then settlement | One commission charged. All versions and calculations still readable |
@@ -93,6 +107,21 @@ Refund records in PR 7. Sending in PR 10, crypto in PR 11.
 
 Cases A to G of [LEDGER.md](LEDGER.md#4-when-a-bank-takes-money-back) with exactly those entries. Also: recall at the same moment as a withdrawal starts (one waits, no wallet below zero), notice without debit (no entry), write-off by someone who is not an owner (refused), payment after write-off.
 
+### 4d. Enquiries and staff-created requests, PR 7b
+
+| Case | Expected |
+|---|---|
+| Price expired | No automatic quote, also through the API. Enquiry possible. Other pages work |
+| Enquiry without answer | Nothing reserved, no limit used |
+| Employee tries to accept for the customer, by screen, API, or a copied link | Refused |
+| Customer not verified, restricted, country closed | Draft possible, offer refused |
+| Quote too far from the reference, above the personal limit, or with an employee's own account | Refused, owner needed |
+| Manual quote accepted after it expired, twice, or on two devices | Refused, one request, one request |
+| Exposure limit reached between offer and acceptance | Refused, as for every quote |
+| Same conversation reference twice, same amount within a day | Refused, warning |
+| Phone number typed as conversation reference | Refused with a hint |
+| Commission waived after acceptance | Refused |
+
 ## 5. Email and sessions
 
 PR 2, with a local mail catcher and a fake SMTP server. Nothing is sent outside.
@@ -108,6 +137,23 @@ PR 2, with a local mail catcher and a fake SMTP server. Nothing is sent outside.
 | Provider replaced | Four values changed, no code. The same tests pass against a second fake server |
 | Password reset, second factor changed | All other sessions end |
 | Staff permission removed or person blocked | Refused at the next request, also with an open page |
+
+### 5a. Roles and manual email confirmation
+
+PR 3b. Each line is tried on the screen **and** directly through the API.
+
+| Case | Expected |
+|---|---|
+| Change own role, own limit, or a role one holds | Refused |
+| Give a permission or a limit one does not have | Refused |
+| Two owners remove each other at the same moment | One succeeds. One owner is left |
+| Remove, suspend or downgrade the last owner | Refused |
+| Permission removed while the person works | Refused at the next click. Claims end |
+| Suspended person with an open page and a valid cookie | Refused |
+| Customer price level changed to Partner | No right changes |
+| Daily limit, two approvals at the same moment | One is refused |
+| Confirm an email: no evidence, old code, code of another browser, own account, address in use | Refused |
+| After a manual confirmation | Staff saw no link and no password. Recovery by email is off until a link worked once |
 
 ## 6. Interface
 

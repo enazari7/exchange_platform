@@ -1,11 +1,19 @@
 # Decision register
 
-Only the Product Owner can move an item to "Confirmed". Last updated 2026-12-31, after the final consolidated requirements and the operational refinements of the same day.
+Only the Product Owner can move an item to "Confirmed". Last updated 2027-01-01, after the final product refinements.
+
+| Kind | Where |
+|---|---|
+| Confirmed by the owner | Section 1 |
+| Our technical recommendations | [Section 2](#2-technical-recommendations) |
+| Product decisions still open | Sections 3 and 4 |
+| Legal and launch conditions | Section 5 and the [gates](COMPLIANCE.md#4-gates) |
 
 ## 1. Confirmed by the owner
 
 ### Business
 - PhoenixExchange is a **centralized, operator-managed online currency exchange**: a digital version of a traditional exchange office. Phoenix brand. English, Persian (RTL) and Turkish.
+- **The principle:** *PhoenixExchange is a human-operated online exchange office supported by configurable automation. Non-technical authorized staff must be able to manage normal business operations, settings, and recoverable operational failures without relying on a developer.*
 - **In v1:** registration, manual KYC, verified customer bank accounts, wallets in several currencies, live and manual rates, price levels, currency purchase, deposit, conversion and withdrawal, crypto purchase with delivery to the customer's own wallet, admin queues, Telegram alerts, reports, settings without code.
 - **Not in v1:** P2P, order book, automated trading, crypto custody, customer crypto balances, blockchain infrastructure, automated bank payments, crypto sales by customers.
 - Every payment in or out is made and checked by a person. A receipt picture is not proof of payment.
@@ -18,8 +26,17 @@ Only the Product Owner can move an item to "Confirmed". Last updated 2026-12-31,
 - **Rates** refresh on a schedule by market hours, first 10 or 15 minutes when open and 60 minutes when closed.
 - **Email** must be verified before an account works. Resend is the preferred provider. A second factor is required for staff and optional for customers at first.
 - A floating **support and social button** ships in the first release. No live chat system.
-- The profit formula comes from the owner. Until then nothing is shown as profit.
 - Telegram: administrator alerts in the first release, scheduled channel posts in the first roadmap, a customer bot later. Direct approval inside Telegram is wanted later, through the same service as the website. Being in the group is not permission.
+- **Final refinements of 2027-01-01:**
+  - **Video verification** in the browser with a random text, in the first release, without paid face recognition. [KYC](KYC.md#10-video-verification-in-the-browser)
+  - **Roles** built by owners from permissions, with personal limits. Price levels stay apart. [PERMISSIONS](PERMISSIONS.md)
+  - **Customer notifications** set by staff for each event and channel. Manual email confirmation with evidence. [NOTIFICATIONS](NOTIFICATIONS.md)
+  - **Several payment instructions** for one request, to authorised accounts only, never to avoid a limit. [WORKFLOWS](WORKFLOWS.md#payment-instructions)
+  - **Rate sources by API or public web page** are approved as methods. Permission of each operator stays a gate. [RATE-SOURCES](RATE-SOURCES.md#permission-for-web-pages)
+  - **No offer on an expired price, but the office stays open:** manual quotes, requests created by staff, Automation Center. Only the customer accepts. [OPERATIONS](OPERATIONS.md)
+  - **Commission** can be waived or reduced in one case, by permission. [COMMISSIONS](COMMISSIONS.md#one-case-only)
+  - **Telegram posts** at fixed times or repeating in a window. [RATES](RATES-AND-TELEGRAM.md#post-schedules)
+  - **Operational profit** compares a sale with the purchase that replaces it. Open amounts are carried on, never counted. [TREASURY](TREASURY-AND-PNL.md)
 - **D-3:** the Iranian IP service stays outside v1 (gate GX).
 
 ### Delivery
@@ -36,23 +53,42 @@ Only the Product Owner can move an item to "Confirmed". Last updated 2026-12-31,
 | D-19 Selling crypto to us | **Closed.** Future roadmap |
 | D-22 Start without stored balances | **Closed.** Wallets are the centre of v1. What the law requires for holding customer money is now part of D-6 |
 
-## 2. Needed before implementation starts
+## 2. Technical recommendations
+
+Ours, not the owner's. They become part of the baseline with D-16.
+
+| ID | Recommendation | Instead of | Main reason | Main risk |
+|---|---|---|---|---|
+| T-1 | Keep Keycloak for identity only. Business rights in our database | Rights in both | One list, one history, same transaction | We write the role editor |
+| T-2 | `@nestjs/authorization` with our own tables | CASL, Casbin, Cerbos | Official, closed by default, we need no rules by record field | Released in December 2026. [Fallback ready](PERMISSIONS.md#7-tools-compared) |
+| T-3 | Keep shadcn-admin-kit | Another kit | No serious problem found. It has access checks | Young. Persian layout is tested in PR 2 |
+| T-4 | Browser functions for recording, no library. FFmpeg in a closed container | RecordRTC, Uppy, fluent-ffmpeg | [Old or not needed](KYC.md#recording) | Must be tested on real phones |
+| T-5 | First in, first out by time, with base value for other pairs | Average price, free choice | [Explainable, cannot be steered](TREASURY-AND-PNL.md#why-first-in-first-out) | Accountant may want another method for the accounts |
+| T-6 | One "enquiry" for manual quotes and staff-created requests | Two separate features | One queue, same protections, less code | |
+| T-7 | One deadline, price and commission per request, also with several payments | Separate price for each part | No double credit or commission | One late part makes the whole late. Keeping the old price stays possible |
+| T-8 | Staff choose from finished source readers. No typed addresses or patterns | Free page patterns | Wrong numbers and attacks | A changed page needs a developer, meanwhile fallback or manual |
+| T-9 | New work in own pull requests 3b, 6b, 7b, 10b, 13b | Larger existing ones | Small reviews, old numbers stay valid | Longer calendar |
+| T-10 | Useful core first (PR 1 to 8), then the rest of the first release | Everything at once | You can try it five days earlier | |
+
+## 3. Needed before implementation starts
 
 | ID | Question | Recommendation | If you choose otherwise |
 |---|---|---|---|
-| D-16 | Approve this baseline and its component list? | Yes. [Components](PLATFORM-EVALUATION.md#1-build-or-reuse-by-module) | Name the part to change |
+| D-16 | Approve this baseline and its component list? | Yes, with [section 2](#2-technical-recommendations). [Components](PLATFORM-EVALUATION.md#1-build-or-reuse-by-module) | Name the part to change |
 | D-18 | Which server hosts the test system, and who is available each day to pass work between reviewers? | One server, about 4 cores, 8 GB of memory, 80 GB of disk, and a small second one for backups. One named person, daily | Each day a review waits moves the end by up to a day |
 
-## 3. Needed before a feature is switched on
+## 4. Needed before a feature is switched on
 
 | ID | Question | Needed for | Recommendation |
 |---|---|---|---|
 | D-17 | May we use Iranian rate sources and identity providers, and offer rial or toman wallets? | Any live connection to them, and IRR in public | Written opinion from sanctions counsel first. Build and test with synthetic data meanwhile. [Evidence](RATE-SOURCES.md) |
-| D-24 | What is the profit formula? | The profit report | You supply it. All source data is saved from the first day. [Details](REPORTING.md#4-profit-and-loss) |
+| D-24 | **The model is confirmed.** Open: does the accountant accept it for the accounts, and the [seven points](TREASURY-AND-PNL.md#9-questions-for-the-accountant-d-24)? | Calling anything "accounting profit" | Build the operational result with the defaults. Ask the accountant before the pilot |
+| D-27 | In which currency is the operational result measured? | Results, PR 13b. Trades carry a base value from PR 7 | **Toman,** as in your examples. A later change starts a new policy, old results stay |
+| D-28 | May customers pay or receive **cash** in the office? | Cash in customer requests | **No** in v1. Cashbox only for the company itself. Yes would need other rules for proof, limits and licence |
 | D-26 | What is each commission threshold measured on? | Real commission values | The currency the customer buys, gives, deposits or withdraws. [Table](COMMISSIONS.md#3-what-is-measured-by-service). Used as the default until you say otherwise. [Why it matters](COMMISSIONS.md#both-sides-have-a-rule) |
 | D-25 | Which Claude plan is used, and what is the spending limit? | Measuring against the token budget | Tell us the plan and the usage page before and after PR 1. [Details](TOKEN-BUDGET.md#6-subscription-or-api) |
 
-## 4. Needed before real customers or money
+## 5. Needed before real customers or money
 
 | ID | Question | Recommendation |
 |---|---|---|
@@ -62,13 +98,16 @@ Only the Product Owner can move an item to "Confirmed". Last updated 2026-12-31,
 | D-10 | Which rate source is used in public | Staff-entered rates until a source gives written permission |
 | D-11 | Real margins, commissions and thresholds, exposure and payout limits, transit period, coins, and how much currency to hold | Owner's commercial choice. Test values ship with the system |
 | D-12 | Who holds which duty, and does the licence or bank demand two people for some actions? | Ask counsel and the bank. We recommend switching on second approval for large payouts, company accounts and ledger corrections before the pilot. [Reasons](SECURITY.md#9-one-person-operation) |
+| D-29 | Are all receiving accounts in the **company's name**? If not: who holds them, and under which written agreement? | Company name only, until counsel approves others. The platform can store both, but an account without evidence cannot be used |
 | D-15 | Production hosting, domain, scope of the outside security test | After D-6. Ask for quotes against a written scope |
 
-## 5. Withdrawn or superseded
+## 6. Withdrawn or superseded
 
 - "No balances in the first release" (revision 2). The ledger moves into the first release, because every flow depends on it.
-- The 32-pull-request plan and its person-day estimates. The plan is now 17.
+- The 32-pull-request plan and its person-day estimates. It became 17, and with the final refinements 22.
 - Fixed price holds of 60 seconds or 60 minutes, and locking the price only when payment details are sent. Replaced by D-21: configurable, locked at acceptance.
 - Required second approval, for every request or above a limit. Replaced by D-23. The mechanism stays, switched off.
 - Making the repository private now. See D-20.
+- "No automatic reading of web pages" and "quotes refused, try again later" (until 2027-01-01). Replaced: page readers are allowed where the operator agrees, and customers can ask for a manual price.
+- Fixed staff groups until PR 14, one company account per request, "no formula is assumed". Replaced by the final refinements.
 - Earlier removals stand: Redis, BullMQ, WebSocket, a CMS, custody and chain vendors, paid KYC and rate defaults, managed hosting, and the $40,000 to $125,000 audit estimate.

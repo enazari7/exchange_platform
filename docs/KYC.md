@@ -6,7 +6,7 @@ Manual review is **confirmed** as the starting point. An automated provider is o
 
 1. Choose country of residence. If the country is not open, stop here and collect nothing more.
 2. Enter identity details.
-3. Upload what the published rule set asks for.
+3. Upload what the published rule set asks for, and [record a short video](#10-video-verification-in-the-browser) if it is required.
 4. Wait for review. The page shows the position in the process, not a promise of time.
 5. Result: approved, needs correction with a reason, or rejected with a reason where the law allows it.
 
@@ -44,8 +44,8 @@ An account is its own record with its own check. Approving a person does not app
 Per country and per level, in forms:
 
 - Fields: name, date of birth, document number, address and others.
-- Documents: identity document, selfie, selfie with a handwritten note, proof of address. Each is required, optional or off.
-- The text of the handwritten note. The system adds a one-time code and the date.
+- Documents: identity document **front** and **back**, selfie, proof of address, [video](#10-video-verification-in-the-browser). Each is required, optional or off, by **country, customer level and risk**. The strictest matching rule wins.
+- A selfie with a handwritten note stays possible, off by default. The video replaces it.
 - Limits per level: per request, per day and per month.
 - Correction and rejection reasons and instructions, in three languages.
 - Document expiry reminders and retention periods.
@@ -57,7 +57,7 @@ Changes follow the approval rules in [ADMIN-CONFIGURATION.md](ADMIN-CONFIGURATIO
 
 - Documents beside the details the customer typed, with a "matches", "unclear" or "does not match" choice for each field.
 - Earlier submissions and decisions.
-- A checklist: security features, signs of editing, photo replacement, photo of a screen, machine-readable zone check digits, note code and date.
+- A checklist: security features, signs of editing, photo replacement, photo of a screen, machine-readable zone check digits. For a video: [its own list](#staff-review).
 - A sanctions and politically exposed person check must be recorded before approval. **No check, no approval.**
 - One reviewer works on a case at a time. Reviewers cannot choose their own cases, or review people they know.
 - A second reviewer for high limits, doubts and a random sample.
@@ -84,7 +84,9 @@ Weaker than it looks, and the limits should reflect that.
 - We found no standard that endorses a selfie with a handwritten note. It is a weak sign that the photo is recent.
 - FinCEN [reports AI-altered identity documents](https://www.fincen.gov/system/files/shared/FinCEN-Alert-DeepFakes-Alert508FINAL.pdf) used to open accounts.
 
-So: low limits for manually verified customers, a short live video call for higher ones, and counsel must confirm that manual review is acceptable in the first market.
+- A recorded video with a random text is better than a photo, but [not a certified liveness check](#what-it-proves-and-what-not) either.
+
+So: low limits for manually verified customers, a live video call for higher ones, and counsel must confirm that manual review is acceptable in the first market.
 
 ## 7. Iranian providers
 
@@ -126,3 +128,95 @@ Prices are per check. Conversion uses about 296,000 toman to the dollar ([S](htt
 ## 9. Integration boundary
 
 One interface: submit a case, receive a result, keep an evidence reference. A provider result is advice. A missing or failed result never approves anyone.
+
+## 10. Video verification in the browser
+
+**Confirmed** by the owner for the first release, without paid face recognition. Real recordings wait for gate G3. Built in PR 6b.
+
+### For the customer
+
+| Step | On screen |
+|---|---|
+| 1 | Front and back of the document, as the country's rule asks |
+| 2 | What will happen, how long it takes, who sees the video, when it is deleted. Consent |
+| 3 | The browser asks for camera and microphone. If refused: how to allow it, per browser |
+| 4 | A random text in large letters, for example: *"I am opening an account at PhoenixExchange. My number is 4 8 1 9. Now turn your head to the left."* |
+| 5 | Countdown 3, 2, 1. Recording with remaining time. It stops by itself |
+| 6 | Preview. "Record again" or "Send" |
+| 7 | Sent. Uploading shows progress and continues after a short loss of connection |
+
+English, Persian (right to left, Persian digits) and Turkish.
+
+### The challenge
+
+- Made by the **server** from approved sentences, random digits and a random movement. The browser cannot choose it.
+- Valid **once**, for one case, one sign-in and a limited time. Recording again after it expired gives a new one.
+- The recording must arrive before it expires. A used, expired or foreign challenge is refused.
+- Staff see the expected text beside the video.
+
+| Setting, per country and level | Example |
+|---|---|
+| Sentences and movements, per language | 5 sentences, 4 movements |
+| Length of the video | 8 to 25 seconds |
+| Largest file | 40 MB |
+| Time to use a challenge | 5 minutes |
+| Recordings before sending | 5 |
+| Submissions a day, then staff help | 3 |
+
+### Recording
+
+| Part | Choice | Why |
+|---|---|---|
+| Camera and recording | The browser's own [getUserMedia](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia) and MediaRecorder. **No library** | Available everywhere since [April 2021](https://developer.mozilla.org/en-US/docs/Web/API/MediaRecorder/isTypeSupported_static). HTTPS only |
+| Format | The page asks the browser what it can record | iPhone records [MP4 since iOS 14.3](https://webkit.org/blog/11353/mediarecorder-api/) and [WebM since Safari 18.4](https://webkit.org/blog/16574/webkit-features-in-safari-18-4/). Chrome on Android records WebM |
+| Size | 640 × 480, limited bit rate | 25 seconds are then about 3 to 5 MB (estimate) |
+| On the server | **FFmpeg**, called directly | Turns every recording into one format, corrects length and rotation, removes metadata |
+
+**FFmpeg is a target for attacks**: harmful files and [many security fixes](https://ffmpeg.org/security.html). So it runs in its own container without network, database or keys, as a normal user, with limits for time, memory, size and length, and with only the needed formats allowed. Security updates follow the same 48-hour rule. The raw file is never played to staff.
+
+**Licence:** FFmpeg is [LGPL, with parts under GPL](https://ffmpeg.org/legal.html). We run it as a separate program on our server and do not distribute it. The result is WebM with VP8 and Opus, which avoids creating H.264. Counsel confirms licence and patents before G3.
+
+| Library looked at | Facts, 2027-01-01 | Result |
+|---|---|---|
+| [RecordRTC](https://github.com/muaz-khan/RecordRTC) | MIT, last release March 2021 | Not maintained |
+| [react-media-recorder](https://github.com/giridharangm/react-media-recorder) | MIT, August 2025 | A thin layer over the browser function. Not needed |
+| [@uppy/webcam](https://uppy.io/docs/webcam/) | MIT, December 2026 | Good, but brings a whole upload system and its own look. **Fallback** |
+| [extendable-media-recorder](https://github.com/chrisguttandin/extendable-media-recorder) | MIT, August 2026 | For special audio formats. Not needed |
+| [Mediabunny](https://mediabunny.dev/) | MPL-2.0, December 2026 | Could convert in the browser. Kept in mind if uploads are too large |
+| fluent-ffmpeg | MIT, marked "no longer supported" | Refused |
+| ffmpeg-static | GPL-3.0 | Refused. The system package gets security updates |
+
+### When recording does not work
+
+1. Opened inside another app, such as Telegram or Instagram: "Open in Safari or Chrome".
+2. The browser cannot record: the phone's own camera app, through a file field. The same challenge and limits apply.
+3. No camera, a disability, or three failed tries: **assisted verification**. The customer chooses a time for a live call or comes to the office. Staff note method, date, challenge and checklist. A second person checks it if the rule says so. Which call tool may be used is part of gate G3.
+
+**Never** by Telegram, WhatsApp or ordinary email. If a customer sends documents there, staff answer with the link to the secure page, delete the message and note that it happened.
+
+### Staff review
+
+Documents, video with slow motion and single frames, expected text, details from the form, earlier tries. Then a list, each with "yes", "no" or "unclear":
+
+- The spoken text and digits match. The movement matches.
+- The face matches the document, in the reviewer's opinion.
+- Lips and sound fit together. No cuts, no edges around the face, no screen or paper in front of the camera.
+- One person, alone, not reading from someone else, no sign of pressure.
+- Document front and back belong together.
+
+One "no" blocks approval. "Unclear" means another video, a live call, or a second reviewer.
+
+### What it proves and what not
+
+It shows that someone who looks like the document read a fresh text in front of a camera. It makes old recordings and simple photos useless.
+
+**It is not a certified liveness check.** It does not reliably stop a live deepfake, a video fed into the browser by software, a very similar person, or someone acting under pressure. Nothing here was tested against the standard for such attacks, ISO/IEC 30107-3. Limits for these customers stay low, and a live call or a certified provider is the next step.
+
+### Storage and privacy
+
+- Same [rules as documents](#5-document-safety): encrypted per file, private volume, no direct link. Played through the API in short parts, only for a reviewer with the open case, with the viewer's name over the picture. No download button. Every view is recorded.
+- A screen recording by a dishonest reviewer cannot be prevented. The name on the picture and the record discourage it.
+- **No face templates, no automatic comparison, no voice analysis.** People look.
+- Retries that were not sent never leave the phone. The raw upload is deleted after conversion, at most 24 hours later. It is not kept as an original.
+- The video has its **own retention period**, which can be shorter than for documents. Deletion is automatic and recorded, and covers backups on their schedule.
+- Some countries treat face and voice recordings as specially protected. Consent, purpose and period are settled in D-6 before G3.

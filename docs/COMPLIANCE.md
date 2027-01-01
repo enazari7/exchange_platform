@@ -14,6 +14,11 @@ Licensing takes roughly 6 to 18 months [S] and is likely to outlast the software
 | **Holding customers' fiat balances, now the centre of v1** | Whether this is a payment, e-money or deposit activity, and how the money must be kept apart. Also whether [debts after a bank recall](LEDGER.md#4-when-a-bank-takes-money-back) may be taken from the wallet, and what happens to money nobody claims |
 | Exchanging currency for the public | Exchange office licence in the chosen country. Some countries allow it only in person |
 | Rial or toman wallets | Sanctions, in almost every banking relationship |
+| **Several receiving accounts for one payment** | Whether each account may receive customer money, also if the holder is not the company (D-29). Splitting to stay below a reporting or bank limit is an offence in many countries. The platform [counts the total](WORKFLOWS.md#payment-instructions) |
+| **Videos of faces and voices** | Whether they are specially protected data, the basis for consent, place and length of storage. Whether a recorded video is an accepted check at all |
+| Requests by phone or messenger | Which evidence of the order is needed. The customer always accepts in their own account |
+| Suppliers of currency | Their checks, contracts and screening. They are business partners, not customers |
+| Formal accounts | Accounting rules for open positions. [Seven questions](TREASURY-AND-PNL.md#9-questions-for-the-accountant-d-24) |
 
 The wallet can be built and tested without a licence. Using it with real customer money cannot. If counsel advises against stored balances at launch, a setting can require that each purchase is paid out at once, but the business would then differ from the confirmed model.
 
@@ -56,9 +61,10 @@ Country eligibility is **deny by default**. A country is opened only with a reco
 |---|---|---|
 | G1 | Start of building | Owner approves the baseline (D-16, D-18) |
 | G2 | Any public page or channel | Counsel clears the countries, languages and wording. Rate licences cover both surfaces |
-| G3 | Real personal data, first real customer | **Repository private** and its history scanned (D-20), entity, privacy basis, retention schedule, trained reviewers, staff passkeys, malware scanning or an equivalent control, contract with any KYC provider |
-| G4 | Real money | Licence or written legal basis, bank account, written rule for the company's external crypto wallet, rules for holding customer money, manual KYC accepted by counsel, screening in use, outside security and ledger reviews closed, written answer from counsel and bank on two-person approval (D-12), runbooks and restore drill |
+| G3 | Real personal data, first real customer | **Repository private** and its history scanned (D-20), entity, privacy basis, retention schedule **also for videos**, approved tool for live calls, FFmpeg licence check, trained reviewers, staff passkeys, malware scanning or an equivalent control, contract with any KYC provider |
+| G4 | Real money | Licence or written legal basis, bank account, **written right to use every receiving account** (D-29), written rule for the company's external crypto wallet, rules for holding customer money, manual KYC accepted by counsel, screening in use, outside security and ledger reviews closed, written answer from counsel and bank on two-person approval (D-12), runbooks and restore drill |
 | GR | Live Iranian rate source or provider, or IRR in public | Written sanctions opinion (D-17), and written permission from the source |
+| GS | Any other live rate source, by API or web page | Its [permission record](RATE-SOURCES.md#permission-for-web-pages), saved by an owner |
 | G5 | General launch | Limited pilot with low limits, reconciled daily without unexplained differences |
 | GX | Iranian IP work of any kind | Written opinion from sanctions counsel and a separate entity |
 

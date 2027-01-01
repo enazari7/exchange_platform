@@ -14,6 +14,7 @@ Every way money moves, with balanced entries. Answers the FIRST review findings 
 | **Customer debt** | What a customer owes us after a recall | The customer owes us. Never below zero |
 | **Payout error** | Money sent wrongly by us, being recovered | Someone owes us |
 | Currency position | Where two currencies meet | Ours |
+| Supplier, cashbox, coin stock, own money on its way, owner capital | The company's [own treasury](TREASURY-AND-PNL.md#6-ledger-entries) | Ours |
 | Commission income, bank costs, rounding, **bad debt loss** | Income and expense | Ours |
 
 Debit raises what we own or are owed. Credit raises what we owe or earn. Each journal sums to zero per currency.
@@ -27,7 +28,7 @@ One line on a bank statement is one **bank transaction**. It is recorded once an
 | Record | Holds | Rules |
 |---|---|---|
 | `bank_transactions` | Company account, direction, bank transaction ID, amount, booking time, sending time and its basis, payer or payee account, evidence, who recorded it | Unique on company account, direction and bank ID. Not updatable |
-| `payment_allocations` | Bank transaction, target (request, wallet, refund, debt), amount, journal | Allocated total can never exceed the transaction. Checked under a lock on the transaction, with a database check |
+| `payment_allocations` | Bank transaction, target (request **and payment instruction**, wallet, refund, debt), amount, journal | Allocated total can never exceed the transaction. Checked under a lock on the transaction, with a database check |
 | `payouts` | Kind (withdrawal, refund, crypto delivery), amount, locked destination | One open attempt at a time |
 | `payout_attempts` | Attempt ID, number, amount, person, start, result, proof | Never edited after its result. [Rules](WORKFLOWS.md#payout-attempts) |
 
@@ -68,6 +69,34 @@ Screens show the net effect: bank up, wallet up.
 | | Held for request, TRY | | 23,770.00 |
 
 Then "Settled" as above. The agreed price needs the **full** amount sent before the deadline.
+
+### One request, two company accounts
+
+[The example of 117,000,000 toman](WORKFLOWS.md#payment-instructions), in rial. The customer buys 20,800 TRY.
+
+| Step | Account | Debit | Credit |
+|---|---|---|---|
+| A arrives | Company bank 1, IRR | 600,000,000 | |
+| | Received, not allocated, IRR | | 600,000,000 |
+| Allocated to A | Received, not allocated, IRR | 600,000,000 | |
+| | Held for request, IRR | | 600,000,000 |
+| B arrives | Company bank 2, IRR | 570,000,000 | |
+| | Received, not allocated, IRR | | 570,000,000 |
+| Allocated to B | Received, not allocated, IRR | 570,000,000 | |
+| | Held for request, IRR | | 570,000,000 |
+| Settled, once | Held for request, IRR | 1,170,000,000 | |
+| | Currency position, IRR | | 1,170,000,000 |
+| | Currency position, TRY | 20,800.00 | |
+| | Wallet, available, TRY | | 20,800.00 |
+
+If B never comes, the 600,000,000 stays held until the customer accepts new terms or it is refunded:
+
+| Step | Account | Debit | Credit |
+|---|---|---|---|
+| Refund of A decided | Held for request, IRR | 600,000,000 | |
+| | Refund payable, IRR | | 600,000,000 |
+
+**Database rules:** allocations to one instruction never exceed its amount, allocations to a request never exceed its total, the sum of open and received instructions equals the total at every commit, and one bank transaction is one row whichever instruction it pays.
 
 ### Partial payment
 

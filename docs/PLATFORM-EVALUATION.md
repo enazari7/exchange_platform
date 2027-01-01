@@ -12,15 +12,19 @@ The money rules are ours. Almost everything around them can be assembled. **Reus
 
 | Module | Decision | Reused | We write | Alternative, and why not |
 |---|---|---|---|---|
-| Sign-in, reset, second factor, sessions | **Reuse** | Keycloak, Apache-2.0 | Theme, session link, permissions | Better Auth if memory is short. Authentik: section 4 |
+| Sign-in, reset, second factor, sessions | **Reuse** | Keycloak, Apache-2.0 | Theme, session link | Better Auth if memory is short. Authentik: section 4 |
 | Admin lists, forms, filters, export | **Reuse** | shadcn-admin-kit and ra-core, MIT | Field choices, special screens | React-admin, Refine. [Comparison](ADMIN-CONFIGURATION.md#7-tools-compared) |
 | Admin work queues and approval screens | Build on reused parts | Same kit | Queue, settlement, payout, price editor | No tool fits approval with our rules |
+| Staff permissions | Build on reused parts | `@nestjs/authorization`, MIT | Four tables, role editor, limits | CASL, Casbin, Cerbos: [comparison](PERMISSIONS.md#7-tools-compared) |
 | Customer site | Build on reused parts | Next.js, shadcn/ui, next-intl | Pages and flows | |
 | Ledger and wallets | **Build** | PostgreSQL, design ideas from pgledger | About ten posting rules | Section 2. Accounting programs do not reserve money or join our transaction |
 | Request workflow | **Build** | pg-boss for reminders | One table of steps, one function | Workflow engines such as Temporal: another service for a dozen states |
 | Price levels and rate engine | **Build** | An exact decimal library | Rules and checks | No product found that does levels, spreads and markets for an exchange office |
 | Rate sources | Small adapters | Frankfurter, manual, mocks | One small file per source | [RATE-SOURCES.md](RATE-SOURCES.md) |
-| KYC and customer accounts | Build on reused parts | Admin kit, sharp for images | Rules, review screen | Didit or others later. [KYC.md](KYC.md#8-other-low-cost-options) |
+| KYC and customer accounts | Build on reused parts | Admin kit, sharp for images (0.35.5 or newer, older ones have known faults) | Rules, review screen | Didit or others later. [KYC.md](KYC.md#8-other-low-cost-options) |
+| Video verification | Build on reused parts | Browser functions, FFmpeg | Challenge, recorder page, review screen | RecordRTC, Uppy and others: [comparison](KYC.md#recording) |
+| Treasury, matching, operational profit | **Build** | PostgreSQL | One matching function, suppliers, reports | Accounting programs such as ERPNext or Odoo value stock, but do not know open sales, our ledger transaction or price levels. They can receive our export |
+| Automation Center | **Build**, small | pg-boss run history | One page over our own tables | The pg-boss dashboard is made for developers |
 | Settings, history, approval | **Build once** | Zod for checks | One mechanism for all | Payload or Directus: second login, second set of permissions |
 | Forms from a schema | Not needed | | | react-jsonschema-form suits unknown schemas. Ours are known |
 | Files | Build on reused parts | Encrypted disk | Access rules | SeaweedFS or S3 later |

@@ -1,6 +1,6 @@
 # Reports and profit
 
-The report list is **confirmed**. The profit formula is open (D-24) and must come from the Product Owner.
+The report list is **confirmed**.
 
 ## 1. Principles
 
@@ -22,12 +22,13 @@ The report list is **confirmed**. The profit formula is open (D-24) and must com
 | Crypto deliveries | Coin, network, amount, price, delivery cost, reference | 13 |
 | Company accounts | Money in, out and expected balance per account | 13 |
 | Bank check | Every outgoing line against a payout attempt (simple version in PR 10). Ledger against the bank balance staff enter, with differences | 13 |
-| Currency position | What we hold against what we owe, per currency | 13 |
+| Currency position, open lots | What we hold against what we owe, and what is sold or bought and not yet matched | 13b. Amounts only in 13 |
+| Suppliers, own transfers, costs | Open, late, settled | 10b |
 | Income sources | Exchange margin, commission, and bank and transfer costs, each on its own | 9 simple, 13 full |
 | Commission | Charged, free by threshold, exempt, no rule: count and volume, by service, price level and partner level | 13 |
-| Staff activity | Who did what, and when | 13 |
+| Staff activity | Who did what, and when. Manual quotes, waived commissions, requests created and settled by one person | 13 |
 | Customer history | Statement for one customer | 13 |
-| Profit | Section 4 | After D-24 |
+| Operational result | Section 4 | 13b |
 
 **Periods:** today, yesterday, this week, this month, chosen dates. **Filters:** currency, pair, customer, price level, partner levels, commission result, bank account, staff member, type, status.
 
@@ -39,7 +40,7 @@ Exports with customer data need a separate permission and are recorded.
 
 ## 4. Profit and loss
 
-**No formula is assumed.** The profit screen says that it is not available yet.
+The owner has confirmed the operational model: a sale is compared with the purchase that replaces it, what is still open is carried on, and estimates are never called profit. Everything about it, with worked examples and tests: [TREASURY-AND-PNL.md](TREASURY-AND-PNL.md). The accountant still has to confirm [seven points](TREASURY-AND-PNL.md#9-questions-for-the-accountant-d-24) (D-24). Until then the screens say "operational result, not the accounts".
 
 What we save from the first request, because it cannot be rebuilt later:
 
@@ -49,20 +50,9 @@ What we save from the first request, because it cannot be rebuilt later:
 | Price level, rule version, adjustments | Request |
 | [Commission record](COMMISSIONS.md#7-charged-once), also when it is zero | Request |
 | Every version of the terms, and which one was final | Request |
+| Trade with side, amount, exact price and base value | Trade lot |
 | Reference price at the moment of settlement | Settlement |
-| What the company paid for the currency or coin, when staff enter it | Position record |
-| Bank and network costs | Expense linked to the request |
+| What the company paid for the currency or coin | Supplier trade |
+| Bank and network costs | Expense, linked to the deal when known |
 
-When the formula arrives it becomes a **versioned calculation**. Each result stores the version used, so a changed formula never rewrites an old report silently.
-
-Reports keep these four apart: **realised** result from completed deals, **unrealised** change in value of what we hold, **commission**, and **expenses**. Unrealised values are never shown as profit.
-
-**Exchange margin** is shown as a plain number: the customer price minus the reference price, times the amount. It is a source figure, not profit, until D-24 is decided.
-
-### Questions for the owner
-1. How do we value what we hold: average cost, first in first out, or another rule?
-2. Which currency is the reporting currency?
-3. Is the difference between reference price and customer price income at once, or only when we buy the currency back?
-4. Which costs belong to a deal, and which to the month?
-
-An accountant should confirm the answers.
+**Exchange margin** stays a plain number: the customer price minus the reference price, times the amount. It is a source figure, not the operational result.

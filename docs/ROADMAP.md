@@ -7,9 +7,9 @@ Dates, hours and costs are in [DELIVERY-PLAN.md](DELIVERY-PLAN.md).
 | Phase | Result | PRs | Real money? |
 |---|---|---|---|
 | 0 | Approved baseline | | |
-| **1** | **First release.** Registration, KYC, bank accounts, wallets, rates, price levels, purchase and deposit, Telegram alerts | 1 to 9 | No, test money |
-| 2 | Conversion, withdrawal, crypto purchase, channel posts | 10 to 12 | No |
-| 3 | Reports, exports, bank check, complete administration | 13, 14 | No |
+| **1** | **First release.** Registration, KYC with video, bank accounts, wallets, rates, price levels, purchase and deposit to one or several accounts, manual quotes and requests by staff, roles and limits, notifications, Telegram alerts, Automation Center | 1 to 9, 3b, 6b, 7b | No, test money |
+| 2 | Conversion, withdrawal, crypto purchase, treasury and suppliers, channel posts | 10 to 12, 10b | No |
+| 3 | Reports, exports, positions and results, complete administration | 13, 13b, 14 | No |
 | 4 | Feature-complete test system | 15 | No |
 | 5 | Pilot readiness: compliance controls, outside tests, runbooks | 16, 17 | No |
 | 6 | **Limited pilot**, few customers, low limits | After gates G2 to G4 | **Yes** |
@@ -34,7 +34,7 @@ Nothing here is built or paid for in v1. "Ready for it" says what v1 already doe
 
 | Item | Ready for it | Waits for |
 |---|---|---|
-| Customer Telegram bot | Requests take commands from any channel | Demand |
+| Customer Telegram bot | Requests take commands from any channel, notices have a column for it | Demand |
 | Approving inside Telegram | Same, with staff identity | [Conditions](RATES-AND-TELEGRAM.md#8-administrator-alerts) |
 | Automated KYC | Provider interface | D-6, volume |
 | Automatic bank settlement | Payment confirmation is one step with one interface | A bank that offers it |
@@ -46,7 +46,10 @@ Nothing here is built or paid for in v1. "Ready for it" says what v1 already doe
 | Advanced reports | Clean ledger, read-only copy | Use |
 | Customers selling crypto | New request type | Screening of incoming coins |
 | Mobile apps | API | Demand. The site works on phones |
-| Merchant services, advanced treasury | Ledger accounts | Licence |
+| Merchant services | Ledger accounts | Licence |
+| Accounting profit inside the platform | Complete export, separate numbers | Accountant's policy (D-24) |
+| Cash payments by customers | Cashbox accounts | D-28, licence |
+| Certified liveness, face comparison | Video step is one part behind an interface | Volume, cost, D-6 |
 | More languages and currencies | Settings | |
 | Custody, customer chain wallets, automatic chain deposits and withdrawals | Delivery method is an interface. Nothing else | Separate approval, licence and security project |
 | P2P, order book | Nothing prepared, on purpose | A different product |

@@ -51,11 +51,16 @@ IBM Plex Sans for Latin, Vazirmatn for Persian, both open licences and self-host
 |---|---|---|
 | Public | Home with calculator, rates at the public level, how it works, services, FAQ | 1, 5 |
 | Customer | Home with wallets, own rates and open requests | 4 to 7 |
-| | Buy currency, deposit, payment details, receipt upload | 7 |
+| | Buy currency, deposit, payment details for one or several accounts, receipt for each | 7 |
+| | Ask for a price, offers from staff | 7b |
+| | Video recording | 6b |
 | | Convert, withdraw. Buy crypto | 10, 11 |
 | | Bank accounts, verification, activity, receipts, notices, settings, security | 2 to 9 |
 | Admin | Overview with work queues, requests, customers, KYC, bank account checks | 6, 7 |
-| | Currencies and rates, price levels, company accounts, staff, audit | 2 to 5 |
+| | Currencies and rates, price levels, company accounts, staff and roles, audit | 2 to 5 |
+| | Enquiries, request for a customer | 7b |
+| | Automation Center | 9 |
+| | Treasury, suppliers. Open positions, results | 10b, 13b |
 | | Commissions | 5 |
 | | Alerts, support links, emails, reports, channel posts, content, languages, branding | 8 to 14 |
 
@@ -69,8 +74,15 @@ IBM Plex Sans for Latin, Vazirmatn for Persian, both open licences and self-host
 - **Price validity:** the same table and preview pattern, with one column for each market condition.
 - **Rate editor:** settings on one side, each calculation step on the other. History below.
 - **Payout and crypto delivery:** progress with names, locked address, one input, two buttons: "Record as sent" and "I am not sure it was sent".
-- **Reports:** period, filters, one table per currency. Profit says that it is not available yet.
-- **Channel posts:** template with insertable fields, live preview, and a clear choice for an unconfirmed post.
+- **Reports:** period, filters, one table per currency.
+- **Result:** matched result, commission and costs lead to one net number. Open positions and estimates stand apart, in another panel with the word "estimate".
+- **Payment instructions, staff:** one line per account, the sum and what is still missing always visible. "Send" works only when it adds up.
+- **Split payment, customer:** total on top, then one card per transfer with its own number, copy buttons, receipt and status. "1 of 2 received".
+- **Role editor:** permissions in groups with plain sentences, a summary in words, and who is affected.
+- **Automation Center:** problems first. Each line says what happened and has one clear button.
+- **Manual quote:** the last valid price and its age beside the input, the result for the customer below.
+- **Video:** one instruction at a time, large text, no small print while recording.
+- **Channel posts:** schedule in words with the next posts, template with insertable fields, live preview, and a clear choice for an unconfirmed post.
 - **Verification:** documents, comparison, and the reason the customer will read.
 
 ## 7. Accessibility

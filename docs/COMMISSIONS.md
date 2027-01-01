@@ -60,6 +60,7 @@ Exactly **one** rule is used, as a whole. Rules are never added together. The se
 - So at most one rule fits each cell, and the first cell with a rule wins. The preview also lists rules that were not considered and why.
 - Two active rules for the same cell and time are **refused when publishing**.
 - A special exemption is a rule for one customer that says "no commission", with a reason and an end date.
+- **Waiving or reducing in one case:** see [below](#one-case-only).
 - Price levels and commission rules are chosen separately. A Gold rate does not bring a Gold commission unless a rule says so.
 
 ### Both sides have a rule
@@ -72,6 +73,16 @@ A customer buys 300 USD for 13,164.00 TRY. There is a TRY rule (free from 10,000
 | Paid | TRY | 13,164 is above 10,000: **free** |
 
 The two never apply together. This is why the side is one clear setting, and why the preview shows the result for both sides. The owner chooses (D-26).
+
+### One case only
+
+An employee with the permission can waive or reduce the commission of **one** enquiry, quote or proposal. A rule is better when it happens often.
+
+- Only **before** the customer accepts. Afterwards it needs a [new version of the terms](WORKFLOWS.md#terms-and-proposals). A charged commission is never edited.
+- Reason from a list plus text. A limit per person and day, in money. Never below zero, and never an increase.
+- The calculation keeps the normal commission, the reduction, who and why. Reports show waived amounts per employee.
+
+**Rules cover everything else:** percent, fixed amount or both, minimum and maximum, per service, pair, customer, level or partner, with start and end. Who may edit them is a [permission](PERMISSIONS.md#3-permissions).
 
 ## 5. Worked example
 
@@ -103,7 +114,7 @@ Splitting a large purchase never avoids a commission, because small amounts are 
 - A recall or refund never edits it. A full recall gives the commission back in [its own entry](LEDGER.md#4-when-a-bank-takes-money-back).
 - The checks that stop customers from trading against us ([price rules](RATES-AND-TELEGRAM.md#checks-before-a-price-rule-can-be-published)) assume zero commission, so a free transaction is still safe.
 
-**Saved with every calculation:** terms version, whether it was charged, result (charged, free by threshold, exempt, no rule), rule and version, threshold, measured amount and currency, basis, percent, fixed amount, limits, commission amount and currency, final customer amount.
+**Saved with every calculation:** terms version, whether it was charged, result (charged, free by threshold, exempt, reduced, no rule), rule and version, threshold, measured amount and currency, basis, percent, fixed amount, limits, commission amount and currency, final customer amount.
 
 ## 8. For the administrator
 

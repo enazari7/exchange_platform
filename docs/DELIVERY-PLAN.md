@@ -1,41 +1,56 @@
 # Delivery plan
 
-Recalculated from zero for the final requirements. These are planning estimates. Nothing has been built yet, so they are measured again after PR 1 and after the first release. Tokens and cost: [TOKEN-BUDGET.md](TOKEN-BUDGET.md).
+Recalculated for the final product refinements. These are planning estimates. Nothing has been built yet, so they are measured again after PR 1 and after the first release. Tokens and cost: [TOKEN-BUDGET.md](TOKEN-BUDGET.md).
 
 ## 1. Summary, expected case
 
 | | Accelerated | **Expected** | Conservative |
 |---|---|---|---|
 | First running app (PR 1) | Day 1 | **Day 3** | Day 7 |
-| First useful sandbox: registration to wallet (PR 8) | Day 5 | **Day 11** | Day 34 |
-| Complete first release (PR 9) | Day 6 | **Day 13** | Day 37 |
-| All customer services (PR 12) | Day 7 | **Day 16** | Day 45 |
-| **Feature-complete test system** (PR 15) | Day 8 | **Day 19** | Day 53 |
-| Software ready for a pilot (PR 17), without outside waiting | Day 9 | **Day 21** | Day 60 |
-| Active Claude hours | 39 | **57** | 104 |
-| Pull requests | 17 | **17** | 17 |
-| Total token usage | 195 M | **412 M** | 993 M |
-| API-equivalent cost | $234 | **$433** | $965 |
+| First useful sandbox: registration to wallet (PR 1 to 8) | Day 6 | **Day 13** | Day 34 |
+| Complete first release (with 3b, 7b, 6b, 9) | Day 8 | **Day 18** | Day 49 |
+| All customer services and treasury (with 10 to 12) | Day 9 | **Day 21** | Day 56 |
+| **Feature-complete test system** (PR 15) | Day 11 | **Day 26** | Day 71 |
+| Software ready for a pilot (PR 17), without outside waiting | Day 12 | **Day 28** | Day 78 |
+| Active Claude hours | 54 | **79** | 144 |
+| Pull requests | 22 | **22** | 22 |
+| Total token usage | 270 M | **568 M** | 1366 M |
+| API-equivalent cost | $325 | **$599** | $1330 |
 | Monthly infrastructure while building | $0 to $2 | **$0 to $2** | $0 to $2 |
 | Earliest realistic pilot | Set by licence and bank, not by software | **Set by licence and bank, not by software** | Set by licence and bank, not by software |
 
 A "day" is a calendar day on which someone can pass work between the reviewers. Days count from your approval.
 
-**Suggested promise to others:** first release in 16 days, feature-complete test system in 25. That is the expected case with some room for problems. Day 13 for the first release has no spare time in it.
+**Suggested promise to others:** first release in 23 days, feature-complete test system in 34. That is the expected case with some room for problems. Day 18 for the first release has no spare time in it.
 
-**How the expected case changed.** Refinements: commission, price validity, email, refresh schedules, support button, claims. Corrections: the [FIRST review](reviews/PHASE-0-FIRST-REVIEW-RESPONSE.md).
+**How the expected case changed.** The final refinements add work that did not exist before: video verification, role editor, manual quotes and requests by staff, several payment instructions, Automation Center, treasury and matched results. Nothing was made faster to hide that.
 
-| | Revision 3 | With refinements | **With corrections, now** | Change by corrections |
+| | Revision 3 | After the FIRST review | **Now** | Change by the refinements |
 |---|---|---|---|---|
-| First useful sandbox, merged (PR 8) | Day 10 | Day 11 | **Day 11** | none |
-| First release (PR 9) | Day 11 | Day 13 | **Day 13** | none |
-| Feature-complete test system (PR 15) | Day 17 | Day 18 | **Day 19** | +1 day |
-| Active Claude hours | 49.2 | 53.7 | **57.1** | +3.4 |
-| Total tokens | 366 M | 393 M | **412 M** | +19 M |
-| API-equivalent cost | $386 | $414 | **$433** | +$19 |
+| Registration to credited wallet, merged (PR 1 to 8) | Day 10 | Day 11 | **Day 13** | +2 days |
+| Complete first release | Day 11 | Day 13 | **Day 18** | +5 days |
+| Feature-complete test system (PR 15) | Day 17 | Day 19 | **Day 26** | +7 days |
+| Software ready for a pilot | Day 19 | Day 21 | **Day 28** | +7 days |
+| Pull requests | 17 | 17 | **22** | +5 |
+| Active Claude hours | 49.2 | 57.1 | **78.7** | +21.6 |
+| Total tokens | 366 M | 412 M | **568 M** | +156 M |
+| API-equivalent cost | $386 | $433 | **$599** | +$166 |
 | Monthly services | $0 to $2 | $0 to $2 | **$0 to $2** | none |
 
-They are spread over existing pull requests. The number stays 17.
+| What costs how much, expected case | Hours | Tokens | API-equivalent |
+|---|---|---|---|
+| Video verification (6b) | 3.2 | 23 M | $24 |
+| Roles, limits, staff accounts, manual email check (2, 3b) | 3.1 | 24 M | $25 |
+| Manual quotes and requests by staff (7b) | 3.0 | 23 M | $25 |
+| Several payment instructions, notes (3, 7) | 1.1 | 6.8 M | $7 |
+| Rate source settings (5) | 0.6 | 4.7 M | $5 |
+| Customer notifications (8) | 0.7 | 6.3 M | $6 |
+| Automation Center (9) | 0.9 | 7.3 M | $7 |
+| Treasury and suppliers (4, 10b) | 3.9 | 30 M | $32 |
+| Matching and results (13b) | 3.3 | 22 M | $24 |
+| Telegram schedules (12) | 0.5 | 3.4 M | $3 |
+| Longer final tests, small changes (1, 10, 11, 13 to 17) | 1.2 | 6.5 M | $7 |
+| **Together** | **21.6** | **156 M** | **$166** |
 
 **Real customers are not on this clock.** Licence, bank account and legal opinions decide that, and licensing can take 6 to 18 months ([gates](COMPLIANCE.md#4-gates)).
 
@@ -54,29 +69,35 @@ They are spread over existing pull requests. The number stays 17.
 
 ## 2. Pull requests
 
-**17 pull requests** in five phases, down from 32. Money, sign-in, permissions, settlement and personal documents each keep their own (**critical**). The rest is grouped.
+**22 pull requests** in five phases. The numbers 1 to 17 stay as they were reviewed. New ones have a letter: 3b, 6b, 7b, 10b, 13b. **The order is the order of this table,** not of the numbers. Money, sign-in, permissions, settlement and personal documents each keep their own (**critical**). The rest is grouped.
 
 | PR | Deliverable | Reused | We write | Needs | Done when |
 |---|---|---|---|---|---|
-| | **Phase 1: first release** | | | | |
+| | **Phase 1a: core, registration to wallet** | | | | |
 | 1 | Project runs. Site and admin in three languages and themes | Next.js, NestJS, shadcn/ui, admin kit, Caddy | Structure, Phoenix theme, health, jobs | | One command starts it from a fresh copy |
-| 2 **critical** | Registration, **verified email, recovery, security notices**, sign-in, staff second factor, roles | Keycloak, Resend by SMTP | Neutral registration page, sessions, permissions, texts | 1 | Every role is refused what it may not do |
-| 3 **critical** | Settings with preview and history, approval rules (one person by default), **publishing as one group**, fresh sign-in, audit, currencies, company accounts | Admin kit, Zod | The settings mechanism | 2 | Sensitive settings refuse without a fresh sign-in |
-| 4 **critical** | Ledger, wallets, reservations, corrections, **entries for debt, refunds and returns** | PostgreSQL | Posting functions | 1 | Random and parallel tests never break the rules |
-| 5 **critical** | Rate sources, manual prices, price levels, **commission, price validity and exposure rules, market hours and refresh schedules**, preview, public and own rates | Frankfurter, decimal library | Price and commission engine | 3 | Preview equals result, also at the threshold. No leak of private prices |
-| 6 **critical** | Manual KYC with a **screening result typed in by the reviewer**, customer bank accounts, files | sharp, admin kit | Rules, review screens | 3 | No document opens outside its case |
-| 7 **critical** | **Purchase and deposit from request to wallet**, with claiming, commission, deadlines, late payment, **bank transactions, versions of terms, exposure limits, refund records** | pg-boss, admin kit | Workflow, settlement | 4, 5, 6 | One credit, even with two approvals at once |
-| 8 | Telegram alerts, site notices, **support button, email texts and branding** | grammY | Messages, delivery, two small editors | 3 | Every alert type arrives. No private data in it |
-| 9 | First reports, sample data, restore test, demonstration | Playwright, restic | Queries, guide | 7, 8 | The demonstration below runs without help |
+| 2 **critical** | Registration, verified email, recovery, security notices, sign-in, staff second factor, **permission list, closed by default, starting roles** | Keycloak, Resend by SMTP, `@nestjs/authorization` | Neutral registration page, sessions, permission checks, texts | 1 | Every role is refused what it may not do. A route without a check is closed |
+| 4 **critical** | Ledger, wallets, reservations, corrections, entries for debt, refunds and returns, **treasury accounts, opening balances** | PostgreSQL | Posting functions | 1 | Random and parallel tests never break the rules |
+| 3 **critical** | Settings with preview and history, approval rules (one person by default), publishing as one group, fresh sign-in, audit, currencies, company accounts **with fields per country** | Admin kit, Zod | The settings mechanism | 2 | Sensitive settings refuse without a fresh sign-in |
+| 5 **critical** | **Rate source settings with fallback, test, health, publishing by itself or after confirmation**, manual rates, price levels, commission, price validity and exposure rules, market hours, preview, public and own rates | Frankfurter, decimal library | Price and commission engine, readers against samples | 3 | Preview equals result, also at the threshold. No leak of private prices. Changed format leads to fallback, not to a wrong price |
+| 6 **critical** | Manual KYC with documents front and back, screening result typed in by the reviewer, customer bank accounts, files | sharp, admin kit | Rules, review screens | 3 | No document opens outside its case |
+| 8 | **Customer notifications: events, channels, texts, history.** Telegram alerts, site notices, support button | grammY | Messages, delivery, editors | 3 | Every alert type arrives. No private data in it. Security notices cannot be switched off |
+| 7 **critical** | Purchase and deposit from request to wallet, with claiming, commission, deadlines, late payment, bank transactions, versions of terms, exposure limits, refund records, **several payment instructions, trade records, notes** | pg-boss, admin kit | Workflow, settlement | 4, 5, 6 | One credit, even with two approvals at once and two transfers |
+| | **Phase 1b: complete first release** | | | | |
+| 3b **critical** | **Role editor, personal limits, staff accounts, history, confirming an email by hand** | Admin kit, Keycloak | Editor, protections | 3 | Nobody can raise their own rights, also not through the API |
+| 7b **critical** | **Enquiries: manual quotes, requests created by staff**, duplicates | Same workflow | Queue, quote editor, offers | 7, 8 | Nothing binds before the customer accepts |
+| 6b **critical** | **Video verification:** recording, challenge, conversion, review | Browser functions, FFmpeg | Recorder, review screen | 6 | Works on a real iPhone and a real Android phone. A used challenge is refused |
+| 9 | **Automation Center**, first reports, sample data, restore test, demonstration | Playwright, restic | Status page, queries, guide | 7, 8, 3b, 6b, 7b | The demonstration below runs without help |
 | | **Phase 2: all services** | | | | |
-| 10 **critical** | Conversion, withdrawal, **sending refunds, bank recalls, daily comparison** | Same workflow | Two new types, payout attempts, recall cases | 7 | Uncertain money is never released. No wallet below zero after a recall |
+| 10 **critical** | Conversion, withdrawal, sending refunds, bank recalls, daily comparison | Same workflow | Two new types, payout attempts, recall cases | 7 | Uncertain money is never released. No wallet below zero after a recall |
 | 11 **critical** | Crypto purchase and delivery, both ways to pay | Same workflow | Address checks, delivery steps | 10 | Nobody can send twice through the platform |
-| 12 | Channel posts on a schedule, per price level | grammY, pg-boss | Templates, schedule | 5, 8 | Never repeats by itself |
+| 10b **critical** | **Treasury: suppliers, purchases, outside trades, own transfers, costs** | Admin kit | Commands, reconciliation | 10 | Every bank line has an explanation |
+| 12 | Channel posts, **fixed times and repeating windows**, per price level, several channels | grammY, pg-boss | Templates, schedules | 5, 8 | Never repeats by itself |
 | | **Phase 3: reports and administration** | | | | |
-| 13 **critical** | Full reports, exports, bank check, expenses, profit data | ExcelJS, admin kit | Queries, checks | 11 | Every total equals the ledger. Margin, commission and costs stay apart |
-| 14 | Content, translations, branding, notice texts, custom roles, import and export | Admin kit | Editors | 9 | A non-technical person makes ten changes alone |
+| 13 **critical** | Full reports, exports, bank check | ExcelJS, admin kit | Queries, checks | 11, 10b | Every total equals the ledger. Margin, commission and costs stay apart |
+| 14 | Content, translations, branding, returned emails, import and export | Admin kit | Editors | 9 | A non-technical person makes ten changes alone |
+| 13b **critical** | **Matching, open positions, closing a day, operational result** | | Matching function, reports | 13 | The owner's examples give exactly 42,500,000 and 27,500,000 |
 | | **Phase 4: complete test system** | | | | |
-| 15 | Full journeys, speed, accessibility, defects | Playwright | Tests and fixes | 12, 13, 14 | All journeys pass in three languages and both themes |
+| 15 | Full journeys, speed, accessibility, defects | Playwright | Tests and fixes | 12, 13b, 14 | All journeys pass in three languages and both themes |
 | | **Phase 5: pilot readiness, software part** | | | | |
 | 16 **critical** | Screening, monitoring, retention, malware scan, passkeys, runbooks | ClamAV, Keycloak | Case steps, rules | 15 | Gate G3 and G4 software points met |
 | 17 | Fixes from the outside security test and accountant | | Fixes | 16 | No open critical or high finding |
@@ -93,119 +114,132 @@ They are spread over existing pull requests. The number stays 17.
 | Recalls after withdrawal need payouts | Entries and tests in PR 4, restrictions in PR 7, cases in PR 10 |
 | Payouts need a bank comparison, the full one is in PR 13 | Simple comparison of outgoing lines in PR 10 |
 | Channel posts need prices and Telegram | PR 5 and 8, as before |
+| Roles are needed in PR 2, the editor comes in 3b | Checks and starting roles in PR 2. The editor only changes data |
+| Results come in 13b, data is needed from the first deal | Accounts in PR 4, a trade record with every settlement from PR 7 |
+| Supplier purchases come in 10b, limits need stock figures in PR 7 | Opening balances and a dated figure entered by staff |
+| Staff offers need customer notices | 7b after 8 |
+| KYC rules can ask for a video before 6b exists | The rule cannot be published until then. Assisted check instead |
+| Automation Center needs jobs that come later | It lists what exists. Each later PR adds its lines |
 
 ### Time and usage per pull request, expected case
 
 | PR | Dev h | Test h | FIRST wait | SECOND wait | Fix h | Days, start to merge | Input | Output | Total usage | API-equivalent |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 | 1.2 | 0.6 | 0.3 | 0.3 | 0.5 | 1 to 3 | 3 K | 260 K | 21 M | $22 |
-| 2 | 1.4 | 1.2 | 0.45 | 0.45 | 1.0 | 2 to 5 | 3 K | 360 K | 29 M | $31 |
-| 3 | 1.5 | 0.9 | 0.45 | 0.45 | 0.8 | 3 to 6 | 3 K | 370 K | 30 M | $32 |
-| 4 | 1.2 | 1.4 | 0.45 | 0.45 | 1.0 | 2 to 7 | 3 K | 310 K | 25 M | $27 |
-| 5 | 1.9 | 1.8 | 0.45 | 0.45 | 1.4 | 5 to 8 | 4 K | 460 K | 38 M | $40 |
-| 6 | 1.2 | 0.8 | 0.45 | 0.45 | 0.7 | 6 to 10 | 3 K | 310 K | 25 M | $27 |
-| 7 | 1.9 | 2.2 | 0.45 | 0.45 | 1.6 | 8 to 11 | 4 K | 480 K | 39 M | $41 |
-| 8 | 0.9 | 0.8 | 0.3 | 0.3 | 0.6 | 7 to 10 | 2 K | 190 K | 16 M | $16 |
-| 9 | 0.9 | 1.2 | 0.3 | 0.3 | 0.8 | 10 to 13 | 2 K | 180 K | 15 M | $15 |
-| 10 | 1.6 | 1.9 | 0.45 | 0.45 | 1.4 | 11 to 15 | 4 K | 410 K | 33 M | $35 |
-| 11 | 1.2 | 1.2 | 0.45 | 0.45 | 0.9 | 13 to 16 | 3 K | 300 K | 24 M | $26 |
-| 12 | 0.6 | 0.5 | 0.3 | 0.3 | 0.4 | 9 to 13 | 1 K | 130 K | 11 M | $11 |
-| 13 | 1.3 | 1.1 | 0.45 | 0.45 | 0.9 | 15 to 18 | 3 K | 340 K | 27 M | $29 |
-| 14 | 1.3 | 0.8 | 0.3 | 0.3 | 0.6 | 12 to 15 | 3 K | 270 K | 22 M | $23 |
-| 15 | 1.1 | 2.0 | 0.3 | 0.3 | 1.2 | 16 to 19 | 2 K | 240 K | 20 M | $20 |
-| 16 | 1.3 | 1.2 | 0.45 | 0.45 | 1.0 | 18 to 20 | 3 K | 340 K | 27 M | $29 |
-| 17 | 0.5 | 1.0 | 0.3 | 0.3 | 0.6 | 19 to 21 | 1 K | 120 K | 9.8 M | $10 |
+| 2 | 1.5 | 1.3 | 0.45 | 0.45 | 1.1 | 2 to 5 | 3 K | 380 K | 31 M | $33 |
+| 3 | 1.5 | 0.9 | 0.45 | 0.45 | 0.9 | 4 to 7 | 3 K | 380 K | 31 M | $33 |
+| 4 | 1.3 | 1.5 | 0.45 | 0.45 | 1.1 | 2 to 7 | 3 K | 340 K | 28 M | $30 |
+| 5 | 2.1 | 2.0 | 0.45 | 0.45 | 1.6 | 5 to 9 | 5 K | 520 K | 42 M | $44 |
+| 6 | 1.2 | 0.8 | 0.45 | 0.45 | 0.7 | 7 to 10 | 3 K | 320 K | 26 M | $28 |
+| 7 | 2.2 | 2.6 | 0.45 | 0.45 | 1.9 | 9 to 13 | 5 K | 550 K | 44 M | $47 |
+| 8 | 1.2 | 1.0 | 0.3 | 0.3 | 0.7 | 7 to 12 | 3 K | 270 K | 22 M | $22 |
+| 3b | 1.0 | 1.0 | 0.45 | 0.45 | 0.8 | 10 to 14 | 2 K | 270 K | 21 M | $23 |
+| 7b | 1.1 | 1.1 | 0.45 | 0.45 | 0.8 | 11 to 15 | 3 K | 290 K | 23 M | $25 |
+| 6b | 1.0 | 1.2 | 0.45 | 0.45 | 0.9 | 12 to 16 | 2 K | 270 K | 22 M | $24 |
+| 9 | 1.3 | 1.5 | 0.3 | 0.3 | 1.0 | 15 to 18 | 3 K | 270 K | 22 M | $23 |
+| 10 | 1.7 | 1.9 | 0.45 | 0.45 | 1.4 | 13 to 17 | 4 K | 430 K | 34 M | $37 |
+| 11 | 1.2 | 1.2 | 0.45 | 0.45 | 0.9 | 16 to 19 | 3 K | 310 K | 25 M | $27 |
+| 10b | 1.3 | 1.3 | 0.45 | 0.45 | 1.0 | 17 to 20 | 3 K | 340 K | 27 M | $29 |
+| 12 | 0.8 | 0.7 | 0.3 | 0.3 | 0.5 | 18 to 21 | 2 K | 170 K | 14 M | $14 |
+| 13 | 1.3 | 1.1 | 0.45 | 0.45 | 0.9 | 19 to 22 | 3 K | 340 K | 28 M | $30 |
+| 13b | 1.0 | 1.3 | 0.45 | 0.45 | 0.9 | 21 to 24 | 2 K | 270 K | 22 M | $24 |
+| 14 | 1.2 | 0.8 | 0.3 | 0.3 | 0.6 | 20 to 23 | 3 K | 260 K | 21 M | $21 |
+| 15 | 1.3 | 2.4 | 0.3 | 0.3 | 1.5 | 22 to 26 | 3 K | 290 K | 23 M | $24 |
+| 16 | 1.4 | 1.2 | 0.45 | 0.45 | 1.0 | 24 to 27 | 3 K | 350 K | 28 M | $30 |
+| 17 | 0.6 | 1.0 | 0.3 | 0.3 | 0.6 | 26 to 28 | 1 K | 130 K | 11 M | $11 |
 
 ### Per phase, expected case
 
 | Phase | PRs | Dev h | Test h | FIRST waits | SECOND waits | Fix h | Finished: accelerated, **expected**, conservative | Input | Output | Total usage | API-equivalent |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 First release | 9 | 12.0 | 10.9 | 3.6 | 3.6 | 8.5 | 6, **13**, 37 | 27 K | 2.9 M | 237 M | $250 |
-| 2 All services | 3 | 3.4 | 3.6 | 1.2 | 1.2 | 2.7 | 7, **16**, 45 | 8 K | 0.8 M | 68 M | $72 |
-| 3 Reports, administration | 2 | 2.6 | 1.9 | 0.8 | 0.8 | 1.6 | 8, **18**, 49 | 6 K | 0.6 M | 50 M | $52 |
-| 4 Complete test system | 1 | 1.1 | 2.0 | 0.3 | 0.3 | 1.2 | 8, **19**, 53 | 2 K | 0.2 M | 20 M | $20 |
-| 5 Pilot readiness, software | 2 | 1.9 | 2.2 | 0.8 | 0.8 | 1.6 | 9, **21**, 60 | 4 K | 0.5 M | 37 M | $39 |
-| **Total** | 17 | 20.9 | 20.7 | 6.6 | 6.6 | 15.5 | 9, **21**, 60 | 48 K | 5.1 M | 412 M | $433 |
+| 1 First release | 12 | 16.8 | 15.6 | 5.0 | 5.0 | 12.0 | 8, **18**, 49 | 38 K | 4.1 M | 334 M | $353 |
+| 2 All services, treasury | 4 | 5.0 | 5.2 | 1.6 | 1.6 | 3.9 | 9, **21**, 56 | 11 K | 1.2 M | 100 M | $107 |
+| 3 Reports, results, administration | 3 | 3.6 | 3.2 | 1.2 | 1.2 | 2.5 | 10, **24**, 66 | 8 K | 0.9 M | 71 M | $75 |
+| 4 Complete test system | 1 | 1.3 | 2.4 | 0.3 | 0.3 | 1.5 | 11, **26**, 71 | 3 K | 0.3 M | 23 M | $24 |
+| 5 Pilot readiness, software | 2 | 2.0 | 2.2 | 0.8 | 0.8 | 1.6 | 12, **28**, 78 | 4 K | 0.5 M | 39 M | $41 |
+| **Total** | 22 | 28.6 | 28.6 | 8.8 | 8.8 | 21.4 | 12, **28**, 78 | 65 K | 7.0 M | 568 M | $599 |
 
 "Waits" are calendar days for one review each. "Days" is start to merge, including waits, so rows overlap and do **not** add up. "Total usage" is mostly cached text that is read again and costs little.
 
 ### Milestones
 
-Each pull request is counted once.
+Each pull request is counted once. "FIRST" and "SECOND" reviews follow every pull request. Work on top of it starts after its FIRST review.
 
 | Milestone | PRs | Accelerated | **Expected** | Conservative | Active hours, expected |
 |---|---|---|---|---|---|
 | A First running app | 1 | Day 1 | **Day 3** | Day 7 | 2.3 |
-| B First usable sandbox demonstration | 2, 3, 5, 6, 7, 8 | Day 5 | **Day 11** | Day 34 | 22.6 |
-| C Complete first customer and admin flow, polished | 9 | Day 6 | **Day 13** | Day 37 | 2.8 |
-| D Wallet and accounting core | 4 | Day 3 | **Day 7** | Day 18 | 3.6 |
-| E Conversion and withdrawal added | 10 | Day 6 | **Day 15** | Day 40 | 4.9 |
-| F Crypto purchase and delivery | 11 | Day 7 | **Day 16** | Day 45 | 3.3 |
-| G Reports and admin settings | 13, 14 | Day 8 | **Day 18** | Day 49 | 6.1 |
-| H Feature-complete test system | 12, 15 | Day 8 | **Day 19** | Day 53 | 5.8 |
-| I Pilot readiness, software part | 16, 17 | Day 9 | **Day 21** | Day 60 | 5.6 |
-| **Total** | 17 | Day 9 | **Day 21** | Day 60 | 57.1 |
+| B Registration to credited wallet | 2, 3, 5, 6, 8, 7 | Day 6 | **Day 13** | Day 34 | 25.3 |
+| C Complete first release | 3b, 7b, 6b, 9 | Day 8 | **Day 18** | Day 49 | 12.7 |
+| D Wallet and accounting core | 4 | Day 3 | **Day 7** | Day 19 | 4.0 |
+| E Conversion and withdrawal | 10 | Day 8 | **Day 17** | Day 47 | 5.1 |
+| F Crypto purchase and delivery | 11 | Day 8 | **Day 19** | Day 53 | 3.4 |
+| G Treasury | 10b | Day 9 | **Day 20** | Day 56 | 3.6 |
+| H Reports, results, admin settings | 13, 14, 13b | Day 10 | **Day 24** | Day 66 | 9.3 |
+| I Feature-complete test system | 12, 15 | Day 11 | **Day 26** | Day 71 | 7.2 |
+| J Pilot readiness, software part | 16, 17 | Day 12 | **Day 28** | Day 78 | 5.8 |
+| **Total** | 22 | Day 12 | **Day 28** | Day 78 | 78.7 |
 
 | Milestone | Split of expected hours: build | Self-review | Automated tests | FIRST fixes | SECOND fixes | Final regression | Review waits, days | Outside blockers |
 |---|---|---|---|---|---|---|---|---|
 | A | 1.0 | 0.2 | 0.6 | 0.2 | 0.1 | 0.2 | 0.6 | Server, D-18 |
-| B | 7.4 | 1.3 | 7.7 | 2.2 | 1.6 | 2.3 | 5.1 | None |
-| C | 0.7 | 0.1 | 1.2 | 0.2 | 0.2 | 0.3 | 0.6 | Your demonstration |
-| D | 1.0 | 0.2 | 1.4 | 0.4 | 0.3 | 0.4 | 0.9 | None |
-| E | 1.4 | 0.2 | 1.9 | 0.5 | 0.4 | 0.5 | 0.9 | None |
-| F | 1.0 | 0.2 | 1.2 | 0.3 | 0.2 | 0.4 | 0.9 | None |
-| G | 2.2 | 0.4 | 1.9 | 0.6 | 0.4 | 0.6 | 1.5 | Profit formula for that report |
-| H | 1.4 | 0.3 | 2.5 | 0.5 | 0.4 | 0.7 | 1.2 | None |
-| I | 1.6 | 0.3 | 2.2 | 0.5 | 0.4 | 0.6 | 1.5 | **Licence, bank, counsel, outside test** |
+| B | 8.3 | 1.5 | 8.7 | 2.5 | 1.8 | 2.6 | 5.1 | None |
+| C | 3.8 | 0.7 | 4.8 | 1.2 | 0.9 | 1.4 | 3.3 | Your demonstration |
+| D | 1.1 | 0.2 | 1.5 | 0.4 | 0.3 | 0.4 | 0.9 | None |
+| E | 1.4 | 0.3 | 1.9 | 0.5 | 0.4 | 0.6 | 0.9 | None |
+| F | 1.0 | 0.2 | 1.2 | 0.3 | 0.3 | 0.4 | 0.9 | None |
+| G | 1.1 | 0.2 | 1.3 | 0.4 | 0.3 | 0.4 | 0.9 | None |
+| H | 3.0 | 0.5 | 3.2 | 0.9 | 0.7 | 1.0 | 2.4 | Accountant, for the accounts only |
+| I | 1.8 | 0.3 | 3.1 | 0.6 | 0.5 | 0.9 | 1.2 | None |
+| J | 1.7 | 0.3 | 2.2 | 0.5 | 0.4 | 0.6 | 1.5 | **Licence, bank, counsel, outside test** |
 
 Installing on the test server and joining the parts is inside PR 1, 9, 15 and 16, and in the time for surprises.
 
 ## 3. The first ten days
 
-**Target: a real path from registration to a credited wallet, with test money.** In the expected case that path is merged on **Day 11**, and the polished release on Day 13. **Day 10 is a target for a demonstration from the branch,** before the last review is closed. It is not a promise and has nothing to do with real customers.
+**Target: a real path from registration to a credited wallet, with test money.** In the expected case that path is merged on **Day 13** (before: Day 11), and the complete first release on Day 18.
 
-| Priority | Shown on Day 10 | Comes from |
+**Is a Day 10 demonstration still possible? Only just.** PR 7 is expected to be finished on the branch **during** Day 10, before its first review. One lost review day moves it. We recommend to plan the demonstration for **Day 12** and to treat Day 10 as a bonus. Neither is a promise, and neither has to do with real customers.
+
+| Priority | Shown in the demonstration | Comes from |
 |---|---|---|
 | Must | Running site and admin, three languages, dark and light, phone and desktop | 1 |
-| Must | Registration with verified email, recovery, admin sign-in with second factor, roles | 2 |
+| Must | Registration with verified email, recovery, admin sign-in with second factor, starting roles | 2 |
 | Must | Currencies, company accounts, settings with history | 3 |
-| Must | Wallets on the real ledger, with test money | 4 |
-| Must | Manual and mock rates, price levels, commission and validity rules, refresh schedule, public and personal prices | 5 |
+| Must | Wallets on the real ledger, with test money and opening balances | 4 |
+| Must | Manual and mock rates with fallback, price levels, commission and validity rules, public and personal prices | 5 |
 | Must | Manual KYC and customer bank accounts, with sample documents | 6 |
-| Must | Purchase request, queue, payment details, receipt, bank check, one credit | 7 |
-| Must | Telegram alerts | 8 |
-| Should | Support button, email text editor | 8 |
-| Should | Simple reports, demonstration data, guide | 9, lands on Day 13 |
+| Must | Purchase request, queue, **one or two payment instructions**, receipts, bank check, one credit | 7 |
+| Must | Telegram alerts, customer notices | 8 |
+| After it | Role editor, requests by staff and manual quotes, video, Automation Center | 3b, 7b, 6b, 9 |
 
-**What comes next, in order:** conversion and withdrawal, crypto purchase, channel posts, full reports, remaining admin screens.
+**The smallest useful release is PR 1 to 8.** You can already work with it while 3b, 7b, 6b and 9 follow. They come in this order because the first two are needed in daily work, and video can be replaced by an assisted check until it is ready.
 
-**If it goes faster:** PR 12 (channel posts) is first, because it depends only on finished parts. **If it goes slower:** cut in this order: the email text editor (8, fixed texts remain), reports (9), configurable document rules (6, one fixed set instead), deposits as a separate button (7).
+**If it goes faster:** PR 12 (channel posts) is next, because it depends only on finished parts. **If it goes slower:** cut in this order: reports in 9, the text editor in 8 (fixed texts remain), configurable document rules in 6, deposits as a separate button in 7, video (6b) after the first release.
 
-**If the ledger review is still open on Day 8,** the demonstration runs from the branch and the screens say "review not finished". We do not replace the ledger with pretend balances.
+**If the ledger review is still open on Day 9,** the demonstration runs from the branch and the screens say "review not finished". We do not replace the ledger with pretend balances.
 
-| Day | Work | Reviews running | Result |
-|---|---|---|---|
-| 1 | PR 1, start PR 2 | 1 | Project runs |
-| 2 | PR 2, PR 4 | 1, 2 | Site and admin open in three languages |
-| 3 | PR 4, PR 3 | 2, 4 | Sign-in works |
-| 4 | PR 3 and fixes | 2, 4, 3 | Wallet and ledger pass their tests |
-| 5 | PR 5 | 3, 4 | Settings and company accounts work. **Scope check with you** |
-| 6 | PR 5, PR 6 | 3, 5 | Prices and commissions per level |
-| 7 | PR 6, PR 7, PR 8 | 5, 6 | KYC and bank accounts work |
-| 8 | PR 7, PR 8 | 6, 8 | Alerts arrive |
-| 9 | PR 7, fixes | 7, 8 | First full purchase on the branch |
-| 10 | Demonstration from the branch, fixes | 7, 9 | **Registration to wallet, shown** |
-| 11 | Fixes | 9 | Registration to wallet, merged |
-| 12, 13 | Fixes, full test run | 9 | First release |
+| Day | Work | Result |
+|---|---|---|
+| 1 | PR 1, start PR 2 | Project runs |
+| 2, 3 | PR 2, PR 4 | Sign-in, wallet and ledger on the branch |
+| 4 | PR 3 and fixes | Settings and company accounts work |
+| 5, 6 | PR 5 | Prices, commissions, sources. **Scope check with you** |
+| 7, 8 | PR 6, PR 8 | KYC, bank accounts, notices, alerts |
+| 9, 10 | PR 7, start PR 3b | First full purchase on the branch. **Earliest demonstration** |
+| 11, 12 | Fixes, PR 7b, start PR 6b | **Recommended demonstration, Day 12** |
+| 13 | Fixes, PR 6b | **Registration to wallet, merged** |
+| 14 to 16 | Fixes, PR 10 begins, PR 9 | Roles, manual quotes and video merged |
+| 17, 18 | Fixes, full test run | Complete first release |
 
 ### Demonstration
 1. A customer registers in Persian on a phone, confirms the email, sends sample documents and a bank account.
 2. A Telegram alert arrives. A reviewer asks for a correction, then approves.
 3. An administrator changes a price level. The customer's rate changes, the public one does not.
-4. The customer sees a commission for 999 USD and none for 1,000 USD, and requests 1,000 USD. Staff send payment details. The customer uploads a receipt.
+4. The customer sees a commission for 999 USD and none for 1,000 USD, and requests 1,000 USD. A second request is paid to **two** accounts: staff send both details, the customer uploads two receipts.
 5. **Two staff members approve at the same moment. The wallet is credited once.**
 6. The receipt, history, ledger entries and report all show the same numbers.
-7. The rate source is switched off. Quotes stop and an alert arrives.
+7. The rate source is switched off. Automatic quotes stop, an alert arrives, and the rest of the site works.
+8. Complete first release: the customer asks for a price, an employee sends a manual quote, and the customer accepts. An administrator repairs the source in the Automation Center.
 
 ### Critical path
 
@@ -214,15 +248,18 @@ flowchart LR
   P1[1 Foundation] --> P2[2 Sign-in] --> P3[3 Settings] --> P5[5 Prices] --> P7[7 Purchase]
   P1 --> P4[4 Ledger] --> P7
   P3 --> P6[6 KYC] --> P7
-  P3 --> P8[8 Alerts] --> P9[9 Release]
-  P7 --> P9
-  P7 --> P10[10 Convert, withdraw] --> P11[11 Crypto] --> P13[13 Reports] --> P15[15 Complete]
+  P6 --> P6b[6b Video] --> P9[9 First release]
+  P3 --> P8[8 Notices, alerts] --> P7b[7b Manual quotes] --> P9
+  P7 --> P7b
+  P3 --> P3b[3b Roles] --> P9
+  P7 --> P10[10 Convert, withdraw] --> P11[11 Crypto] --> P13[13 Reports] --> P13b[13b Result] --> P15[15 Complete]
+  P10 --> P10b[10b Treasury] --> P13
   P8 --> P12[12 Channel] --> P15
   P9 --> P14[14 Admin] --> P15
-  P15 --> P16[16 Pilot controls]
+  P15 --> P16[16 Pilot controls] --> P17[17 Fixes]
 ```
 
-Can run beside the main line: 4 with 2 and 3, 6 with 5, 8 with 7, 12 and 14 with 10 to 13. A second Claude session could build these at the same time. It would save about two days but double the review traffic, so we do not plan on it.
+Can run beside the main line: 4 with 2 and 3, 6 with 5, 8 with 7, 3b and 6b with 7 and 7b, 12 and 14 with 10 to 13. A second Claude session could build these at the same time. It would save about two days but double the review traffic, so we do not plan on it.
 
 ## 4. Reviews
 
@@ -271,13 +308,16 @@ GitHub runs tests free for public repositories. After the repository becomes pri
 | 8 | Price moves while a transfer is on its way | High | Loss on a trade | Validity rules per pair and market condition, margins, [exposure limits](WORKFLOWS.md#10-exposure-limits) | Finance |
 | 9 | Wrong price level, or partner price leaks | Medium | Lost margin, lost trust | Checks before publishing, preview, separate address | Administrator |
 | 10 | Bank takes money back after it was credited | Medium | Loss | Verified accounts, limits for new customers, [debt and recovery rules](LEDGER.md#4-when-a-bank-takes-money-back) | Finance |
-| 11 | False identity documents pass a manual check | High | Fraud | Low limits, video call, automated second opinion later | Compliance |
+| 11 | False identity documents or a fake video pass a manual check | High | Fraud | Random challenge, low limits, live call, automated second opinion later | Compliance |
 | 12 | Keycloak or the admin kit takes longer than planned | Medium | One to three days | Better Auth or own layout as fallback, decided by the end of PR 2 | Claude |
 | 13 | Serious flaw in Keycloak or Next.js | High over a year | Account takeover | Named person, patches within days | Product Owner |
 | 14 | Own server fails | Medium | Downtime, data loss | Second server, tested restore | Product Owner |
-| 15 | Profit formula arrives late | Medium | No profit report | Data saved from the start | Product Owner |
+| 15 | The accountant sees the result model differently | Medium | Report changes | All trades saved, policy has versions, accounting profit kept apart | Product Owner |
 | 16 | Test system mistaken for a real exchange | Medium | Legal and trust damage | Access control, banner, test money only | Product Owner |
 | 17 | One person makes a mistake or cheats, and nobody else looks | Medium | Direct loss | [One-person operation](SECURITY.md#9-one-person-operation). Second approval before the pilot, on advice | Product Owner |
 | 18 | Public repository shows design details, or a secret slips in | Medium | Easier attack | Scans before commit and in CI, private before real customers | Claude, Product Owner |
 | 19 | Resend stops the account or the daily limit is reached | Medium | Nobody can register or recover | Spare SMTP provider, count and alert, priority for sign-in emails | Claude |
-| 20 | Estimates are wrong | Medium | Dates move | Measured after PR 1, new plan after PR 9 | Claude |
+| 20 | Video recording fails on some phones or inside other apps | Medium | Customers give up | Test on real phones, camera app as second way, assisted check | Claude |
+| 21 | A receiving account may not be used for customer money, or splitting is seen as avoiding limits | Medium | Account closed, legal trouble | D-29, limits on the total, compliance review | Product Owner |
+| 22 | Scope grows again before the first release | High | Each addition moves the end | New wishes go to the roadmap after PR 1 starts | Product Owner |
+| 23 | Estimates are wrong | Medium | Dates move | Measured after PR 1, new plan after PR 9 | Claude |

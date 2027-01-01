@@ -4,16 +4,16 @@ How much Claude usage the project needs, what it would cost, and how to keep it 
 
 ## 1. Result
 
-| Whole project, PR 1 to 17 | Optimistic | **Expected** | Conservative |
+| Whole project, PR 1 to 17 with 3b, 6b, 7b, 10b, 13b | Optimistic | **Expected** | Conservative |
 |---|---|---|---|
-| Input, not cached | 31 K | **48 K** | 89 K |
-| Output, thinking included | 3.5 M | **5.1 M** | 9.2 M |
-| Cache read | 173 M | **372 M** | 906 M |
-| Cache write | 18 M | **34 M** | 77 M |
-| Total usage | 195 M | **412 M** | 993 M |
-| API-equivalent cost, all Opus 5.6 | $234 | **$433** | $965 |
-| With Sonnet 5.6 for ordinary work | $204 | **$375** | $831 |
-| Sessions | 17 | **25 to 30** | 40 to 50 |
+| Input, not cached | 43 K | **65 K** | 122 K |
+| Output, thinking included | 4.8 M | **7.0 M** | 13 M |
+| Cache read | 239 M | **513 M** | 1247 M |
+| Cache write | 26 M | **48 M** | 107 M |
+| Total usage | 270 M | **568 M** | 1366 M |
+| API-equivalent cost, all Opus 5.6 | $325 | **$599** | $1330 |
+| With Sonnet 5.6 for ordinary work | $291 | **$531** | $1172 |
+| Sessions | 22 | **32 to 40** | 55 to 70 |
 
 **These are estimates with wide error.** Expect them to be wrong by a third in either direction until PR 1 has been measured.
 
@@ -25,11 +25,11 @@ Phase 0 is the only real data. Read from the session's own usage records, up to 
 
 | Phase 0 | Input | Output | Cache read | Cache write | API-equivalent |
 |---|---|---|---|---|---|
-| Main sessions | 182 | 422,621 | 21.7 M | 2.3 M | $31 |
+| Main sessions | 213 | 496,526 | 25.9 M | 2.8 M | $38 |
 | Research subagents | 88 | 113,612 | 5.5 M | 2.0 M | $13 |
-| **Total** | 270 | 536,233 | 27.2 M | 4.3 M | **$44** |
+| **Total** | 301 | 610,138 | 31.5 M | 4.9 M | **$51** |
 
-- About $83 of cost for every million tokens written, everything included.
+- About $84 of cost for every million tokens written, everything included.
 - Thinking is counted inside output and cannot be separated in the records.
 - Most of the volume is text read again from the cache, at 5% of the normal input price.
 - Phase 0 was research and writing. Coding has more, smaller steps. That is why the ratios below are assumptions, not measurements.
@@ -38,15 +38,15 @@ Phase 0 is the only real data. Read from the session's own usage records, up to 
 
 | | Optimistic | Expected | Conservative |
 |---|---|---|---|
-| Written tokens, all 17 pull requests before review fixes | 2.7 M | 3.8 M | 6.5 M |
-| Fixes after FIRST and SECOND, of written tokens | 15% | 21% | 31% |
+| Written tokens, all 22 pull requests before review fixes | 3.7 M | 5.2 M | 8.9 M |
+| Fixes after FIRST and SECOND, of written tokens | 15% | 21% | 32% |
 | Final regression | 3% | 4% | 6% |
 | Cache reads for each written token | 50 | 75 | 100 |
 | Cache writes for each written token | 4 | 6 | 8 |
 | Review rounds | 1 | 1 | 2 |
 | Extra review by a fresh subagent | 2 for each critical pull request, about 0.7 M tokens and $2 each | | |
 
-Also assumed: one or two sessions for each pull request, a working context of 60,000 to 120,000 tokens, prompt caching on, and a repository of about 35,000 to 50,000 lines at the end. Written tokens per pull request range from 100,000 to 350,000 and cover thinking, code, tests, commands and explanations.
+Also assumed: one or two sessions for each pull request, a working context of 60,000 to 120,000 tokens, prompt caching on, and a repository of about 45,000 to 65,000 lines at the end. Written tokens per pull request range from 110,000 to 405,000 and cover thinking, code, tests, commands and explanations.
 
 ## 4. Usage by phase
 
@@ -54,54 +54,55 @@ Expected case, all on Opus 5.6:
 
 | Phase | Input | Output | Cache read | Cache write | Total | API-equivalent | Sessions |
 |---|---|---|---|---|---|---|---|
-| 1 First release | 27 K | 2.9 M | 215 M | 20 M | 237 M | $250 | 13 to 16 |
-| 2 All services | 8 K | 0.8 M | 62 M | 5.8 M | 68 M | $72 | 4 to 5 |
-| 3 Reports, administration | 6 K | 0.6 M | 45 M | 4.1 M | 50 M | $52 | 3 to 4 |
-| 4 Complete test system | 2 K | 0.2 M | 18 M | 1.4 M | 20 M | $20 | 2 |
-| 5 Pilot readiness, software | 4 K | 0.5 M | 33 M | 3.1 M | 37 M | $39 | 3 |
-| **Total** | 48 K | 5.1 M | 372 M | 34 M | 412 M | $433 | 25 to 30 |
+| 1 First release | 38 K | 4.1 M | 302 M | 28 M | 334 M | $353 | 17 to 21 |
+| 2 All services, treasury | 11 K | 1.2 M | 91 M | 8.6 M | 100 M | $107 | 6 to 7 |
+| 3 Reports, results, administration | 8 K | 0.9 M | 64 M | 6.0 M | 71 M | $75 | 4 to 6 |
+| 4 Complete test system | 3 K | 0.3 M | 21 M | 1.7 M | 23 M | $24 | 2 to 3 |
+| 5 Pilot readiness, software | 4 K | 0.5 M | 35 M | 3.3 M | 39 M | $41 | 3 |
+| **Total** | 65 K | 7.0 M | 513 M | 48 M | 568 M | $599 | 32 to 40 |
 
 Range by phase:
 
 | Phase | Optimistic | Expected | Conservative |
 |---|---|---|---|
-| 1 First release | 113 M, $135 | 237 M, $250 | 572 M, $557 |
-| 2 All services | 33 M, $40 | 68 M, $72 | 164 M, $160 |
-| 3 Reports, administration | 23 M, $28 | 50 M, $52 | 120 M, $116 |
-| 4 Complete test system | 8.9 M, $10 | 20 M, $20 | 48 M, $46 |
-| 5 Pilot readiness, software | 18 M, $21 | 37 M, $39 | 89 M, $87 |
-| **Total** | 195 M, $234 | 412 M, $433 | 993 M, $965 |
+| 1 First release | 159 M, $192 | 334 M, $353 | 804 M, $784 |
+| 2 All services, treasury | 48 M, $58 | 100 M, $107 | 241 M, $235 |
+| 3 Reports, results, administration | 34 M, $41 | 71 M, $75 | 169 M, $165 |
+| 4 Complete test system | 11 M, $12 | 23 M, $24 | 57 M, $55 |
+| 5 Pilot readiness, software | 19 M, $22 | 39 M, $41 | 94 M, $91 |
+| **Total** | 270 M, $325 | 568 M, $599 | 1366 M, $1330 |
 
 By milestone, expected case:
 
 | Milestone | Input | Output | Cache read | Cache write | Total | API-equivalent |
 |---|---|---|---|---|---|---|
 | A First running app | 3 K | 260 K | 20 M | 1.6 M | 21 M | $22 |
-| B First usable sandbox demonstration | 20 K | 2.2 M | 158 M | 15 M | 176 M | $186 |
-| C Complete first customer and admin flow, polished | 2 K | 180 K | 14 M | 1.1 M | 15 M | $15 |
-| D Wallet and accounting core | 3 K | 310 K | 23 M | 2.3 M | 25 M | $27 |
-| E Conversion and withdrawal added | 4 K | 410 K | 30 M | 2.9 M | 33 M | $35 |
-| F Crypto purchase and delivery | 3 K | 300 K | 22 M | 2.2 M | 24 M | $26 |
-| G Reports and admin settings | 6 K | 610 K | 45 M | 4.1 M | 50 M | $52 |
-| H Feature-complete test system | 4 K | 370 K | 28 M | 2.2 M | 30 M | $31 |
-| I Pilot readiness, software part | 4 K | 460 K | 33 M | 3.1 M | 37 M | $39 |
+| B Registration to credited wallet | 23 K | 2.4 M | 177 M | 16 M | 196 M | $207 |
+| C Complete first release | 10 K | 1.1 M | 80 M | 7.8 M | 89 M | $95 |
+| D Wallet and accounting core | 3 K | 340 K | 25 M | 2.4 M | 28 M | $30 |
+| E Conversion and withdrawal | 4 K | 430 K | 31 M | 2.9 M | 34 M | $37 |
+| F Crypto purchase and delivery | 3 K | 310 K | 22 M | 2.2 M | 25 M | $27 |
+| G Treasury | 3 K | 340 K | 24 M | 2.4 M | 27 M | $29 |
+| H Reports, results, admin settings | 8 K | 870 K | 64 M | 6.0 M | 71 M | $75 |
+| I Feature-complete test system | 5 K | 460 K | 34 M | 2.7 M | 38 M | $38 |
+| J Pilot readiness, software part | 4 K | 480 K | 35 M | 3.3 M | 39 M | $41 |
 
 Written tokens by activity, expected case:
 
 | Activity | Output tokens | Share |
 |---|---|---|
-| Planning and short research | 340 K | 7% |
-| Code | 1.3 M | 26% |
-| Finding and reading code | 380 K | 8% |
-| Tests | 840 K | 17% |
-| Debugging | 530 K | 11% |
-| Refactoring and self-review | 270 K | 5% |
-| Documents | 150 K | 3% |
-| Fixes after FIRST | 510 K | 10% |
-| Fixes after SECOND | 270 K | 5% |
-| Final regression | 150 K | 3% |
-| Review subagents | 320 K | 6% |
-| **Total** | 5.1 M | 100% |
+| Planning and short research | 470 K | 7% |
+| Code | 1.8 M | 25% |
+| Finding and reading code | 520 K | 7% |
+| Tests | 1.1 M | 16% |
+| Debugging | 730 K | 10% |
+| Refactoring and self-review | 370 K | 5% |
+| Documents | 210 K | 3% |
+| Fixes after FIRST | 710 K | 10% |
+| Fixes after SECOND | 380 K | 5% |
+| Final regression | 210 K | 3% |
+| Review subagents | 480 K | 7% |
+| **Total** | 7.0 M | 100% |
 
 The split is a planning assumption. Nothing is counted twice: subagents are their own line, and the fixes are not part of the build lines.
 
@@ -128,7 +129,7 @@ Main work is counted with 1-hour cache writes and subagents with 5-minute ones, 
 | Fixes after a review | The model that built it, same context rules | |
 | Translation checks, renaming, sorting log output | Haiku 5.5 | Very cheap |
 
-Using Sonnet for the ordinary pull requests brings the expected $433 to about **$375**.
+Using Sonnet for the ordinary pull requests brings the expected $599 to about **$531**.
 
 ## 6. Subscription or API
 
@@ -141,13 +142,13 @@ Using Sonnet for the ordinary pull requests brings the expected $433 to about **
 
 Sources: [plans](https://claude.com/pricing), [limits](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), [extra use](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans.md).
 
-**Can it fit a subscription? Probably yes with Max, but we cannot prove it.** Anthropic does not publish the limits in tokens. Expected use is about $19 of API-equivalent on each day of the first release. Anthropic reports an [average of about $13 per developer and active day](https://code.claude.com/docs/en/costs), with 90% below $30, so our plan is a normal to heavy load, not an extreme one. Pro is likely to stop the work often.
+**Can it fit a subscription? Probably yes with Max, but we cannot prove it.** Anthropic does not publish the limits in tokens. Expected use is about $20 of API-equivalent on each day of the first release. Anthropic reports an [average of about $13 per developer and active day](https://code.claude.com/docs/en/costs), with 90% below $30, so our plan is a normal to heavy load, not an extreme one. Pro is likely to stop the work often.
 
 **What we need from you (D-25):** the plan name, and the weekly bar from `/usage` before and after PR 1. From that we can calculate how many pull requests fit in a week.
 
 **Where limits will hurt:** Days 3 to 8, when several critical parts and their fixes overlap. Limits are shared with normal chats on claude.ai. If a limit is reached, work waits for the reset, or continues at API prices if you allow it.
 
-**Suggested spending limit:** stop and ask at **$200** of API-equivalent before PR 5 is merged (expected: about $151 for PR 1 to 5), or **$600** for the whole project.
+**Suggested spending limit:** stop and ask at **$220** of API-equivalent before PR 5 is merged (expected: about $162 for PR 1 to 5), or **$800** for the whole project.
 
 ## 7. Using less
 

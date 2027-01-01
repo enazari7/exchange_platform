@@ -8,8 +8,8 @@ Rebuilt around the final requirements: an online exchange office with wallets, n
 2. **Build the exchange rules, reuse the rest.**
 3. **No crypto keys anywhere in the platform.**
 4. **A setting is data, not code**, and it is versioned.
-5. **Stop when in doubt.** Missing or stale data refuses the action.
-6. **Fewest parts.** Six containers run everything in v1.
+5. **Stop the automatic step when in doubt, never the office.** Missing or stale data refuses the action and offers [a manual way](OPERATIONS.md).
+6. **Fewest parts.** Seven containers run everything in v1.
 7. **One service per action.** The website, the admin and later Telegram send the same command to the same code.
 
 ## 2. System view
@@ -27,18 +27,20 @@ flowchart LR
     KC[Keycloak<br/>customer and staff realms]
     PG[(PostgreSQL)]
     F[(Encrypted files)]
+    MD[Video conversion<br/>no network, no keys]
   end
   CA --> W & AD & API & KC
   W --> API
   API --> PG & F & KC
   WK --> PG
+  WK --> MD
   WK --> R[Rate sources]
   WK --> T[Telegram, email]
   KC --> T
   OP[Staff] -.->|bank transfers and crypto, outside the platform| X[Bank, external wallet]
 ```
 
-The containers are Caddy (which also serves the static admin files), web, API, worker, Keycloak and PostgreSQL.
+The containers are Caddy (which also serves the static admin files), web, API, worker, Keycloak, PostgreSQL, and a small one for [converting videos](KYC.md#recording), without network or database.
 
 ## 3. Stack
 
@@ -51,7 +53,8 @@ The containers are Caddy (which also serves the static admin files), web, API, w
 | Data access | Prisma 7, plus SQL functions for the ledger | Prisma 8 became stable only this month. Confirm in PR 1 |
 | Jobs and schedules | pg-boss | No Redis |
 | Rates in the browser | HTTP polling with caching | No WebSocket |
-| Identity | Keycloak 26.8.4 or later, standard theme with our colours | Reset, sessions, second factor and roles ready-made |
+| Identity | Keycloak 26.8.4 or later, standard theme with our colours | Reset, sessions and second factor ready-made |
+| Staff permissions | Own tables, enforced with `@nestjs/authorization` | [One list of rights](PERMISSIONS.md#1-two-questions-two-systems), closed by default |
 | Forms and rules | React Hook Form with Zod 4 | One schema for form, API and import |
 | Excel export | ExcelJS on the server | Mature. Last release December 2024, so it stays behind one small module |
 | Interface | shadcn/ui, Tailwind, next-intl, next-themes | RTL and both themes |
@@ -76,14 +79,15 @@ infrastructure/  docs/
 
 | Module | Owns | PR |
 |---|---|---|
-| identity, access | Sessions, roles, permissions | 2 |
+| identity, access | Sessions, roles, permissions, limits | 2, 3b |
 | configuration, audit | Drafts, versions, approvals, permanent record | 3 |
-| treasury | Company bank accounts, limits, instructions | 3, 13 |
+| treasury | Company accounts, suppliers, purchases, own transfers, costs, [matching and results](TREASURY-AND-PNL.md) | 3, 10b, 13b |
 | ledger | Accounts, entries, reservations, balances, corrections | 4 |
 | rates, pricing | Sources, checks, snapshots, price levels, customer prices | 5 |
-| kyc, bank accounts, files | Cases, documents, customer accounts | 6 |
-| requests | Purchase, deposit, conversion, withdrawal, crypto. All states and commands | 7, 10, 11 |
-| notify | Outbox, Telegram, email, notices on the site | 8 |
+| kyc, bank accounts, files | Cases, documents, videos, customer accounts | 6, 6b |
+| requests | [Enquiries](OPERATIONS.md#1-enquiries-one-door-for-manual-prices-and-staff-created-requests), purchase, deposit, conversion, withdrawal, crypto. All states and commands | 7, 7b, 10, 11 |
+| notify | Outbox, Telegram, [email, notices on the site](NOTIFICATIONS.md) | 8 |
+| automation | State of every job, [Automation Center](OPERATIONS.md#3-automation-center) | 9 |
 | reporting | Queries, exports, bank check, profit layer | 9, 13 |
 | publishing | Channel posts | 12 |
 | content | Website text, translations, branding | 14 |
@@ -101,6 +105,7 @@ Modules talk through their public functions, never through each other's tables. 
 - What a customer owes us, after a bank recall for example, is a separate debt account. It is never a negative wallet.
 - Mistakes are corrected with a new journal, with reason and evidence. History is never edited.
 - Crypto never appears as a customer balance.
+- Every exchange with a customer or supplier is also a **trade lot**. [Matching them](TREASURY-AND-PNL.md) gives the operational result.
 
 **A customer buys 1,000.00 USD at 43.77 and pays 43,770.00 TRY by bank transfer**, free of commission. This is the net effect when staff confirm the money. The steps in between, refunds, recalls and payouts are in [LEDGER.md](LEDGER.md):
 
@@ -121,7 +126,7 @@ Modules talk through their public functions, never through each other's tables. 
 | | Currency position, TRY | | 21,915.00 |
 | | Commission income, TRY | | 150.00 |
 
-If refused, the first journal is reversed in full. The coins we deliver are tracked in a separate stock record for accounting, not as a wallet.
+If refused, the first journal is reversed in full. The coins we deliver come from "Coin stock", a ledger account of the **company**. It is not a customer wallet, and the platform holds no keys.
 
 **Why the ledger is now in the first release.** Revision 2 postponed balances. The final requirements make the wallet the centre of every flow, so pretend balances would be thrown away and would hide the hardest problems. With custody removed, the ledger is small: about twenty kinds of entry. It keeps its own review and its own tests.
 

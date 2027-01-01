@@ -6,27 +6,33 @@ This describes the model. It is not a migration.
 
 | Area | Tables | PR |
 |---|---|---|
-| People | `customers`, `staff`, `sessions`, `staff_roles` | 2 |
+| People | `customers`, `staff`, `sessions`, `roles`, `role_permissions`, `staff_roles` | 2 |
+| Limits, manual email checks | `staff_limits`, `limit_usage`, `email_confirmations` (method, evidence, person, reason) | 3b |
 | Settings | `config_revisions` (kind, key, version, state, content, author, approver, reason, times) | 3 |
 | Audit and jobs | `audit_log`, `outbox`, `idempotency_keys`, pg-boss tables | 1, 3 |
-| Company accounts | `company_accounts`, `company_account_usage` | 3 |
+| Company accounts | `company_accounts` (bank, cashbox, coin stock), `company_account_usage` | 3 |
 | Publications | `config_publications`: one rising number for each publication, and the revisions in it | 3 |
 | Ledger | Section 2 | 4 |
-| Rates and prices | `rate_observations`, `rate_snapshots`, `price_levels`, `customer_price_level` (with history) | 5 |
+| Rates and prices | `rate_observations`, `rate_snapshots`, `source_health`, `price_levels`, `customer_price_level` (with history) | 5 |
 | KYC | `kyc_cases`, `kyc_documents`, `kyc_decisions`, `document_views` | 6 |
+| Video | `video_challenges`, `kyc_videos` | 6b |
 | Customer accounts | `customer_bank_accounts`, `bank_account_checks` | 6 |
-| Requests | `quotes`, `requests`, `request_terms`, `request_claims`, `commission_calculations`, `request_events`, `approvals`, `payment_instructions`, `receipts`, `settlements` | 7 |
+| Requests | `quotes`, `requests`, `request_terms`, `request_claims`, `commission_calculations`, `request_events`, `approvals`, `payment_instructions` (version, state), `receipts`, `settlements`, `internal_notes` | 7 |
+| Trades | `trade_lots`: one row for each settlement, conversion, delivery, supplier trade, opening stock | 7 |
+| Enquiries | `enquiries` (origin, conversation reference, creator, state), manual quotes are rows in `quotes` | 7b |
 | Exposure | `exposure_counters`, `exposure_holds` | 7 |
 | Incoming money | `bank_transactions`, `payment_allocations` | 7 |
 | Restrictions | `customer_restrictions` (what is blocked, reason, case, start, end) | 7 |
 | Outgoing money | `payouts` (withdrawal, refund, crypto), `payout_attempts` | Refund records 7, sending 10, crypto 11 |
 | Recalls | `recall_cases`, `debt_actions` | 10 |
-| Email | `email_deliveries` (template, state, attempts, no content) | 2 |
+| Email and notices | `email_deliveries` (template, state, attempts, reason, no content) | 2, 8 |
+| Jobs | `automation_state` (last success, next run, failure, paused until) | 9 |
 | Telegram | `notification_destinations`, `notification_deliveries`, `channel_posts` | 8, 12 |
-| Reports | `bank_balances`, `reconciliation_items`, `expenses`, `stock_lots`, `profit_rules` | 13 |
+| Treasury | `suppliers`, `treasury_trades`, `treasury_settlements`, `own_transfers`, `expenses`, `bank_balances`, `reconciliation_items` | 10b |
+| Results | `lot_matches`, `report_runs` (policy version, cut-off, totals) | 13b |
 | Compliance | `screening_results`, `monitoring_alerts` | 16 |
 
-Currencies, pairs, sources, price rules, commission rules, validity rules, exposure and payout limits, market calendars, refresh schedules, approval rules, support links, limits, templates, KYC rules, account field lists, FAQ and banners are kinds of `config_revisions`. There is no separate settings table to keep in step.
+Currencies, pairs, sources, price rules, commission rules, validity rules, exposure and payout limits, market calendars, refresh schedules, approval rules, support links, limits, templates, notification events, post schedules, matching policy, KYC and video rules, account field lists, FAQ and banners are kinds of `config_revisions`. There is no separate settings table to keep in step.
 
 **Terms are versioned.** Each accepted or proposed version is one unchangeable row in `request_terms`, with its state and the customer's [acceptance evidence](WORKFLOWS.md#terms-and-proposals). Version 1 is what the customer first accepted.
 
@@ -61,6 +67,14 @@ There are **no** tables for crypto balances, deposit addresses or keys.
 | Money from a bank transaction is used once | Allocated total never above its amount, checked by the database under a lock |
 | Refunds, returns and recalls never exceed their source | Running total on the source row, with a check |
 | Accepted promises stay within limits | [Counters](WORKFLOWS.md#10-exposure-limits) locked and raised in the acceptance transaction |
+| Payment instructions add up | Checked at commit under the request lock: open and received instructions equal the total. Allocations never above instruction or request |
+| A sent instruction never changes | No update right except its state. A new version is a new row |
+| One enquiry for one conversation | Unique origin and conversation reference. One request per quote |
+| A video challenge works once | Unique row, used under lock, bound to case and session |
+| The last owner stays | Lock on the owner list, count checked in the same transaction |
+| Personal limits hold | `limit_usage` locked and raised in the same transaction |
+| A trade is matched once | Matched amounts never above the lot, under a lock for each currency. One trade row per journal |
+| Published results never change | No update right on `report_runs` and the matches in it |
 | A receipt is not used twice | Unique file checksum, warning to staff |
 | One person sends a payout | One open row in `payout_attempts` per payout, taken under a row lock. It has no expiry |
 | Two people do not work on one request | One active claim per request, with expiry. A claim never replaces the other rules |

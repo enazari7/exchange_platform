@@ -79,7 +79,25 @@ Source, market, reference prices and time, level, rule version, adjustments, [co
 
 ## 3. Sources and settings
 
-Per pair: main source, ordered fallbacks, refresh schedule, maximum age, maximum change, symbol and unit mapping (for example toman to rial), decimals, minimum and maximum amount, active switch. How long a price holds has [its own rules](WORKFLOWS.md#3-price-validity). All go through [draft, preview and publishing](ADMIN-CONFIGURATION.md).
+**Two kinds of automatic source are confirmed by the owner:** an official interface (API), and a public web page where the operator allows it. Each source stays off until its [permission](RATE-SOURCES.md#permission-for-web-pages) is recorded.
+
+| Per pair, set by staff | Example |
+|---|---|
+| Main source and fallbacks in order | AlanChand, then Istanbul Exchange, then manual |
+| Reader | Chosen from a list. Market and symbol chosen from what the reader finds |
+| Reference for buying and for selling | Can come from different fields, or one value for both |
+| Unit | Toman or rial, per 1 or per 100 |
+| First adjustment of the reference | Percent and fixed, apart for buying and selling. Then [levels and special prices](#2-price-levels) |
+| Rounding, decimals, smallest and largest amount | |
+| Maximum age, maximum change | 40 minutes, 2% |
+| Opening hours, refresh | [Schedule](#refresh-schedules) |
+| **Publishing** | By itself, or after a person confirms |
+| Manual rate | With end time |
+
+**Test:** reads the source once and shows raw value, mapped value and final prices for each level, without publishing. **Health:** last success, last failure in words, age, success rate of the last days, history of values.
+
+**If a source changes its format,** the reader refuses the answer instead of guessing. Staff choose the fallback or a manual rate. No release is needed. [What needs a developer](OPERATIONS.md#4-where-staff-end-and-a-developer-begins). Staff cannot type a web address or a page pattern: a wrong pattern can silently deliver a wrong number, and a free address can be used to attack our own network.
+ Active switch per pair. How long a price holds has [its own rules](WORKFLOWS.md#3-price-validity). All go through [draft, preview and publishing](ADMIN-CONFIGURATION.md).
 
 **Every source belongs to a market:** Istanbul, Tehran or international. These prices can differ by far more than our margin.
 
@@ -87,7 +105,7 @@ Per pair: main source, ordered fallbacks, refresh schedule, maximum age, maximum
 |---|---|
 | Same market | Automatic, if the administrator allows it. Alert sent |
 | Another market | **Never automatic.** A person sees both prices and decides |
-| Nothing valid | A manual price, or quotes stop |
+| Nothing valid | A manual rate, or [enquiries answered one by one](OPERATIONS.md#1-enquiries-one-door-for-manual-prices-and-staff-created-requests). Automatic quotes stop |
 
 **Automatic refresh needs no person each time.** People set the rules, and the system applies them within limits. Adapters are written in code and chosen from a list. Nobody can type a web address.
 
@@ -144,8 +162,10 @@ A refresh never changes a price already promised to a customer.
 |---|---|
 | Website | Always shows the last successful update. When too old, shows "temporarily unavailable". Hides the calculator result |
 | Channel | Skips the post |
-| Quotes | Refused |
-| Administrators | Critical alert |
+| Automatic quotes | **Refused, always** |
+| Customer | Can [ask for a manual price](OPERATIONS.md#2-when-prices-are-old), not binding until accepted |
+| Accepted requests and all other services | Continue |
+| Administrators | Critical alert and a task |
 
 ## 5. Snapshot
 
@@ -157,7 +177,7 @@ A rate is information. A **quote** is an offer to one customer: both amounts, ra
 
 | Code | Customer sees |
 |---|---|
-| `RATE_STALE` | We cannot price this now. Try again later |
+| `RATE_STALE` | No automatic price right now. "Ask for a price" |
 | `PAIR_PAUSED`, `SERVICE_DISABLED` | This service is paused |
 | `AMOUNT_TOO_SMALL`, `AMOUNT_TOO_LARGE` | The limit, with the number |
 | `LIMIT_REACHED` | The daily or monthly limit and when it resets |
@@ -174,11 +194,34 @@ Staff can refuse a request for a listed reason. They can never change its price,
 
 Built in PR 12.
 
-- Settings: channel, language, **price level**, currencies and pairs, one or more daily times, time zone, template. Preview uses the current snapshot.
+- Settings: channel, language, **price level**, currencies and pairs, [schedule](#post-schedules), time zone, template, "only when changed". Preview uses the current snapshot. Several channels, each with its own settings.
 - Times are stored as local time plus a named zone such as `Europe/Istanbul`. A time skipped by a clock change runs at the next valid minute, and a repeated one runs once.
 - At post time the worker takes the current snapshot, stores its number with the post, and sends.
 - "Publish now" uses the approved template and current snapshot. It has its own slot, so it does not replace the scheduled post.
-- A late worker posts only within 15 minutes of the planned time. After that it marks the slot as missed.
+- A late worker posts only within 15 minutes of the planned time, and never after the next slot has begun. After that it marks the slot as missed. Missed posts are not sent later.
+
+### Post schedules
+
+A channel can have several schedules. Each is one of two kinds:
+
+| Kind | Example |
+|---|---|
+| Fixed times | 09:00 and 18:00 |
+| **Repeating in a window** | Every 15 minutes from 09:00 to 21:00, both included: 49 slots |
+
+Each has weekdays, holidays yes or no, a named time zone, start and end date. The form shows the next ten posts and the number per day. The shortest interval is a setting, example 5 minutes.
+
+| Rule | Detail |
+|---|---|
+| Own clock | Separate from fetching, publishing and [price validity](#refresh-schedules). A post never makes a price binding |
+| Two schedules at the same minute | One post. The database allows one per channel and minute |
+| Clock change | Skipped local times are not posted in a repeating window. A repeated hour is posted once |
+| **Only when changed** | No post if every shown price equals the last confirmed post. Optional: at least one post every few hours |
+| No valid price for some pairs | Those lines are left out, or the post is skipped. A setting. An old price is never shown as current |
+| No valid price at all | Skipped. **One** alert when it starts and one when it is over, not one per slot |
+| Uncertain result | That slot stays `unconfirmed` and is [never repeated](#9-delivery-and-uncertain-results). The next slot runs normally. "Only when changed" compares with the last **confirmed** post |
+| Telegram asks to slow down | Waits as told, inside the slot |
+| Private levels | A channel has one level. The safeguards in [section 2](#private-prices-stay-private) apply to every schedule |
 
 ## 8. Administrator alerts
 
@@ -186,10 +229,10 @@ Alerts go to a private staff group from PR 8. Each later module adds its own.
 
 | Subject | Events |
 |---|---|
-| Customers | New registration, identity check waiting, bank account waiting |
+| Customers | New registration, identity check or video waiting, bank account waiting, **price asked for** |
 | Requests | New purchase, deposit, conversion, withdrawal or crypto purchase. Receipt uploaded. Waiting too long. Uncertain |
 | Settlement | Payment waiting too long. Deadline near without payment details. Late payment found. Bank reference used before. Second approval waiting, if switched on |
-| Sensitive actions | Company account, role, approval rule or ledger correction changed: to all owners |
+| Sensitive actions | Company account, role, personal limit, manual email confirmation, opening balance, approval rule or ledger correction changed: to all owners |
 | Rates | Source failed, price stale, sources disagree, change held, fallback used |
 | Money checks | Ledger check failed, bank difference found |
 | System | Started, failed, recovered, job failed, channel post unconfirmed, email limit nearly used |
